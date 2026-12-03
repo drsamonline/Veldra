@@ -210,8 +210,13 @@ function setupCameraControls(canvas) {
   const keys = new Set();
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' && e.isPrimary) {
+      dragging = true; state.dragging = true; state.panMoved = 0; lastX = e.clientX; lastY = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* not captured */ }
+      return;
+    }
     if (e.button === 2 || e.button === 1 || e.shiftKey) {
-      dragging = true; state.dragging = true; lastX = e.clientX; lastY = e.clientY;
+      dragging = true; state.dragging = true; state.panMoved = 0; lastX = e.clientX; lastY = e.clientY;
       canvas.setPointerCapture(e.pointerId);
     }
   });
@@ -219,6 +224,7 @@ function setupCameraControls(canvas) {
     if (!dragging) return;
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
     lastX = e.clientX; lastY = e.clientY;
+    state.panMoved = (state.panMoved || 0) + Math.hypot(dx, dy);
     const k = state.cameraDistance * 0.0016;
     const right = new THREE.Vector3(Math.cos(state.cameraYaw), 0, -Math.sin(state.cameraYaw));
     const fwd = new THREE.Vector3(Math.sin(state.cameraYaw), 0, Math.cos(state.cameraYaw));
@@ -234,7 +240,7 @@ function setupCameraControls(canvas) {
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
-    zoomBy(Math.sign(e.deltaY) * 0.12);
+    zoomBy(Math.sign(e.deltaY) * 0.16);
   }, { passive: false });
 
   // Middle-drag zooms, so a trackpad or a mouse without a wheel can still pull back.
@@ -268,7 +274,7 @@ function setupCameraControls(canvas) {
       const [a, b] = [...touches.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       if (!pinchDist) { pinchDist = d; pinchStart = state.cameraDistance; }
-      else state.cameraDistance = THREE.MathUtils.clamp(pinchStart * (pinchDist / d), 22, 150);
+      else state.cameraDistance = THREE.MathUtils.clamp(pinchStart * (pinchDist / d), 12, 260);
       updateCamera();
     }
   });
@@ -310,7 +316,7 @@ export function followTarget(x, z, dt, strength = 3.2) {
 }
 
 export function zoomBy(factor) {
-  state.cameraDistance = THREE.MathUtils.clamp(state.cameraDistance * (1 + factor), 22, 150);
+  state.cameraDistance = THREE.MathUtils.clamp(state.cameraDistance * (1 + factor), 12, 260);
   updateCamera();
 }
 

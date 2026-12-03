@@ -58,6 +58,16 @@ Last updated: 3 December 2026.
 | 42 | New-map control and seed shown in the build stamp | Done | `play/index.html` | pending push |
 | 43 | Balance: hero damage down, horde power +9% a night; hero now falls on nights 2 and 3 | Done | `play/src/config.js`, `play/src/sim.js` | pending push |
 
+| 44 | Fixed: lumber camp and quarry had no model, so they were invisible | Done | `play/src/config.js` | pending push |
+| 45 | Fixed: any building whose model fails to load now falls back to a visible block | Done | `play/src/sim.js` | pending push |
+| 46 | Walls are a rotatable 2 m x 4 m segment and tile into continuous runs | Done | `play/src/config.js`, `play/src/sim.js` | pending push |
+| 47 | Brush rotation with `R`; every non-square plot can face either way | Done | `play/src/main.js` | pending push |
+| 48 | Zoom range widened to 12-260 m with a larger step per notch | Done | `play/src/world.js` | pending push |
+| 49 | Touch: drag pans, pinch zooms, tap places; panels collapse behind a toggle on phones | Done | `play/src/main.js`, `play/index.html` | pending push |
+| 50 | Hero spawns at the settlement instead of the map origin | Done | `play/src/hero.js`, `play/src/main.js` | pending push |
+| 51 | Demolish with `X`, refunding half the build cost | Done | `play/src/main.js` | pending push |
+| 52 | Dusk announces the incoming wave size; walls mend 25% at dawn | Done | `play/src/sim.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

@@ -25,7 +25,7 @@ let mouseWorld = { x: 0, z: 0 };
 export function heroKeys() { return keys; }
 export function setMouseWorld(p) { if (p) mouseWorld = p; }
 
-export function initHero(classId) {
+export function initHero(classId, spawn) {
   const def = HERO.classes[classId];
   if (!def) return null;
   hero.cls = classId;
@@ -40,8 +40,9 @@ export function initHero(classId) {
   hero.points = 0;
   hero.cooldowns = {};
   hero.alive = true;
-  hero.x = 0;
-  hero.z = 0;
+  hero.x = spawn ? spawn.x : 0;
+  hero.z = spawn ? spawn.z : 0;
+  hero.home = { x: hero.x, z: hero.z };
 
   const m = model('Enemy_Small');
   if (m) {
@@ -230,7 +231,7 @@ export function reviveHero() {
   hero.alive = true;
   hero.hp = hero.maxHp * 0.6;
   if (hero.mesh) hero.mesh.visible = true;
-  hero.x = 0; hero.z = 0;
+  if (hero.home) { hero.x = hero.home.x; hero.z = hero.home.z; }
 }
 
 // ---------------------------------------------------------------- sites

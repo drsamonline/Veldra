@@ -212,19 +212,27 @@ function occupy(b, v) {
 function placeBuildingMesh(b, modelName) {
   const pos = cellCentre(b.cx + b.w / 2 - 0.5, b.cz + b.h / 2 - 0.5);
   if (b.mesh) state.scene.remove(b.mesh);
-  const m = model(modelName);
-  if (!m) return;
+  let m = model(modelName);
+  if (!m) {
+    // never leave an invisible building behind
+    m = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ color: 0x9a8f7a, roughness: 0.9 })
+    );
+    m.userData.placeholder = true;
+  }
   m.position.set(pos.x, 0, pos.z);
   const box = new THREE.Box3().setFromObject(m);
   const size = new THREE.Vector3();
   box.getSize(size);
   // Fit the plot, but never let a wide model blow up into a deck: cap the height too.
-  const plot = b.w * GRID.cellSize * 0.9;
+  const plot = Math.max(b.w, b.h) * GRID.cellSize * 0.9;
   const widest = Math.max(size.x, size.z, 0.01);
   const cap = ZONES[b.type]?.heightCap || TOWN_CENTRE.heightCap || 8;
-  const s = Math.min(plot / widest, cap / Math.max(size.y, 0.01));
+  const s = Math.max(0.2, Math.min(plot / widest, cap / Math.max(size.y, 0.01)));
   m.scale.setScalar(s);
   m.position.y = terrainHeight(pos.x, pos.z) - box.min.y * s;
+  if (b.rot) m.rotation.y = (b.rot % 4) * (Math.PI / 2);
   state.scene.add(m);
   b.mesh = m;
   b.modelName = modelName;
@@ -232,10 +240,17 @@ function placeBuildingMesh(b, modelName) {
 
 // ---------------------------------------------------------------- placement
 
-export function canPlace(type, cx, cz) {
+export function zoneDims(type, rot = 0) {
+  const z = ZONES[type];
+  if (!z) return [1, 1];
+  const [w, h] = z.footprint;
+  return rot % 2 ? [h, w] : [w, h];
+}
+
+export function canPlace(type, cx, cz, rot = 0) {
   const z = ZONES[type];
   if (!z) return false;
-  const [w, h] = z.footprint;
+  const [w, h] = zoneDims(type, rot);
   if (cx < 0 || cz < 0 || cx + w > N || cz + h > N) return false;
   for (let zz = cz; zz < cz + h; zz++) {
     for (let xx = cx; xx < cx + w; xx++) {
@@ -272,17 +287,17 @@ function clearScenery(cx, cz, w, h) {
   }
 }
 
-export function placeZone(type, worldX, worldZ) {
+export function placeZone(type, worldX, worldZ, rot = 0) {
   const z = ZONES[type];
   if (!z) return null;
-  const [w, h] = z.footprint;
+  const [w, h] = zoneDims(type, rot);
   const c = worldToCell(worldX, worldZ);
   const cx = c.cx - Math.floor(w / 2);
   const cz = c.cz - Math.floor(h / 2);
-  if (!canPlace(type, cx, cz)) { message('Not enough clear ground there', 'warn'); return null; }
+  if (!canPlace(type, cx, cz, rot)) { message('Not enough clear ground there', 'warn'); return null; }
 
   clearScenery(cx, cz, w, h);
-  const zone = { id: sim.zones.length, type, cx, cz, w, h, slots: [] };
+  const zone = { id: sim.zones.length, type, cx, cz, w, h, rot, slots: [] };
   sim.zones.push(zone);
   occupy({ cx, cz, w, h }, 1);
   sim.flowDirty = true;
@@ -294,7 +309,7 @@ export function placeZone(type, worldX, worldZ) {
       for (let cix = 0; cix < cols; cix++) {
         const b = {
           type: 'house', zone, cx: cx + cix * sw, cz: cz + r * sh,
-          w: sw, h: sh, tier: 0, built: false, progress: 0,
+          w: sw, h: sh, rot, tier: 0, built: false, progress: 0,
           hp: 100, maxHp: 100, buildSeconds: ECON.buildSeconds.house,
         };
         zone.slots.push(b);
@@ -304,7 +319,7 @@ export function placeZone(type, worldX, worldZ) {
     }
   } else {
     const b = {
-      type, zone, cx, cz, w, h, tier: 0, built: false, progress: 0,
+      type, zone, cx, cz, w, h, rot, tier: 0, built: false, progress: 0,
       hp: z.hp ? z.hp[0] : 100, maxHp: z.hp ? z.hp[0] : 100,
       buildSeconds: z.buildSeconds || ECON.buildSeconds.zone,
     };
@@ -785,6 +800,9 @@ export function setPhase(p) {
     sim.enemies.forEach((e) => { if (e.mesh) state.scene.remove(e.mesh); });
     sim.enemies = [];
     if (mods().dawnRepair) repairWalls();
+    for (const b of sim.buildings) {
+      if (b.type === 'wall' && b.built) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.25);
+    }
     if (!hero.alive) { reviveHero(); message('The hero returns at dawn', 'good'); }
     audio.play('time/dawn_bell', 0.7);
     message(`Dawn. Day ${sim.dayNumber}.`, 'good');
@@ -792,7 +810,13 @@ export function setPhase(p) {
     sim.awaitingDraft = true;
     sim.running = false;
   }
-  if (p === 'dusk') audio.play('time/dusk_horn', 0.7);
+  if (p === 'dusk') {
+    audio.play('time/dusk_horn', 0.7);
+    const next = sim.waveNumber + 1;
+    const budget = Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, next - 1));
+    sim.incoming = budget;
+    message(`Dusk. Around ${Math.ceil(budget / 6)} of them are coming.`, 'warn');
+  }
   if (p === 'night') {
     if (!sim.waveSpawnedThisNight) { sim.waveSpawnedThisNight = true; spawnWave(); }
     maintainGarrison();

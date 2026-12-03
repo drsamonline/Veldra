@@ -5,7 +5,7 @@ import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL, HERO, MAP,
 import { initWorld, state, pickGround, panCamera, audio, updateCamera, scatterResources, terrainHeight, followTarget, makeRng, showCandidates } from './world.js';
 import {
   sim, initSim, placeZone, canPlace, updateSim, phaseLength,
-  message, cellCentre, worldToCell, builders, setPhase,
+  message, cellCentre, worldToCell, builders, setPhase, zoneDims,
   takeCard, canAdvanceAge, advanceAge, mods,
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld } from './hero.js';
@@ -14,6 +14,9 @@ const BUILD = 'v0.7.0 · 2026-12-03';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
+let brushRot = 0;
+let demolish = false;
+const HINT = document.getElementById('hint') ? document.getElementById('hint').textContent : '';
 let rendering = true;
 let simLoop = true;
 let ghost = null;
@@ -51,6 +54,8 @@ async function boot() {
     buildPalette();
     makeGhost();
     bindHeroKeys();
+    bindSpeedButtons();
+    bindUiToggle();
     renderClassPicker();
   });
 
@@ -59,6 +64,45 @@ async function boot() {
   el('biome').textContent = biome.name;
   el('loading').classList.add('hidden');
   requestAnimationFrame(frame);
+}
+
+function demolishAt(p) {
+  const hit = sim.buildings.find((b) => {
+    if (!b.built || !b.mesh || b.type === 'centre') return false;
+    const x0 = -GRID.half + b.cx * GRID.cellSize;
+    const z0 = -GRID.half + b.cz * GRID.cellSize;
+    return p.x >= x0 && p.x <= x0 + b.w * GRID.cellSize && p.z >= z0 && p.z <= z0 + b.h * GRID.cellSize;
+  });
+  if (!hit) return false;
+  const z = ZONES[hit.type] || ZONES.housing;
+  for (const [res, amt] of Object.entries(z.cost)) {
+    sim.resources[res] = Math.min(sim.storage[res] || 300, (sim.resources[res] || 0) + amt * 0.5);
+  }
+  if (hit.mesh) state.scene.remove(hit.mesh);
+  for (let zz = hit.cz; zz < hit.cz + hit.h; zz++) {
+    for (let xx = hit.cx; xx < hit.cx + hit.w; xx++) {
+      if (xx >= 0 && zz >= 0 && xx < GRID.cells && zz < GRID.cells) sim.blocked[zz * GRID.cells + xx] = 0;
+    }
+  }
+  sim.buildings = sim.buildings.filter((b) => b !== hit);
+  sim.queue = sim.queue.filter((b) => b !== hit);
+  sim.flowDirty = true;
+  message('Demolished', 'warn');
+  audio.play('build/build_start', 0.4);
+  return true;
+}
+
+function bindSpeedButtons() {
+  document.querySelectorAll('.spd[data-speed]').forEach((b) => {
+    b.addEventListener('click', () => setSpeed(Number(b.dataset.speed)));
+  });
+  setSpeed(1);
+}
+
+function bindUiToggle() {
+  el('ui-toggle').addEventListener('click', () => document.body.classList.toggle('ui-collapsed'));
+  // phones start with the panels out of the way
+  if (window.innerWidth < 760) document.body.classList.add('ui-collapsed');
 }
 
 function makeCandidates(rng) {
@@ -113,7 +157,9 @@ function renderClassPicker() {
     </button>`).join('');
   wrap.querySelectorAll('.rcard').forEach((b) => {
     b.addEventListener('click', () => {
-      initHero(b.dataset.cls);
+      const t = sim.townCentre;
+      const home = t ? cellCentre(t.cx + t.w / 2 - 0.5, t.cz + t.h / 2 - 0.5) : { x: 0, z: 0 };
+      initHero(b.dataset.cls, home);
       el('pickclass').classList.remove('shown');
       el('hero-bar').classList.add('shown');
       document.body.classList.add('has-hero');
@@ -184,24 +230,29 @@ function bindInput(canvas) {
     const p = pickGround(e.clientX, e.clientY);
     if (!p) { ghost.visible = false; return; }
     ghost.visible = true;
-    const z = ZONES[selectedZone];
-    const [w, h] = z.footprint;
+    const [w, h] = zoneDims(selectedZone, brushRot);
     const c = worldToCell(p.x, p.z);
     const cx = c.cx - Math.floor(w / 2), cz = c.cz - Math.floor(h / 2);
     const centre = cellCentre(cx + w / 2 - 0.5, cz + h / 2 - 0.5);
     ghost.position.set(centre.x, terrainHeight(centre.x, centre.z) + 0.12, centre.z);
     ghost.scale.set(w * GRID.cellSize, 1, h * GRID.cellSize);
-    ghost.material.color.setHex(canPlace(selectedZone, cx, cz) ? 0x66ddaa : 0xdd6666);
+    ghost.material.color.setHex(canPlace(selectedZone, cx, cz, brushRot) ? 0x66ddaa : 0xdd6666);
   });
 
   // The brush stays active after a placement, so a wall run or a row of farms is one
   // selection. Escape or a right-click clears it.
   canvas.addEventListener('click', (e) => {
     audio.resume();
+    if (demolish && e.button !== 2) {
+      const p = pickGround(e.clientX, e.clientY);
+      if (p && demolishAt(p)) return;
+    }
     if (!selectedZone || e.button === 2) return;
+    // a drag that ended here was a pan, not a tap
+    if ((state.panMoved || 0) > 12) { state.panMoved = 0; return; }
     const p = pickGround(e.clientX, e.clientY);
     if (!p) return;
-    placeZone(selectedZone, p.x, p.z);
+    placeZone(selectedZone, p.x, p.z, brushRot);
   });
 
   canvas.addEventListener('contextmenu', (e) => {
@@ -221,6 +272,10 @@ function bindInput(canvas) {
       if (castAbility(idx, sim.enemies, sim.soldiers)) updateHud(1);
       return;
     }
+    if (k === 'r' && selectedZone) { brushRot = (brushRot + 1) % 4; return; }
+    if (k === 'x') { demolish = !demolish; el('hint').textContent = demolish
+      ? 'Demolish: click a building to remove it and recover half its cost'
+      : HINT; return; }
     if (k === ',' || k === '-') setSpeed(Math.max(1, sim.speed - 1));
     if (k === '.' || k === '=') setSpeed(Math.min(3, sim.speed + 1));
   });

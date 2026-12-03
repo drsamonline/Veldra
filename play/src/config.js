@@ -21,13 +21,13 @@ export const CLOCK = {
 export const ZONES = {
   lumber: {
     label: 'Lumber Camp', key: '1', footprint: [5, 5], colour: 0x6b8e4e, heightCap: 7,
-    cost: { wood: 30 }, output: { wood: 0.5 },
-    needs: 'forest', models: null, cat: 'econ',
+    cost: { wood: 30 }, output: { wood: 0.5 }, needs: 'forest', cat: 'econ',
+    models: ['Houses_FirstAge_1_Level1', 'Houses_FirstAge_1_Level2', 'Houses_FirstAge_1_Level3'],
   },
   quarry: {
     label: 'Quarry', key: '2', footprint: [4, 4], colour: 0x8a8a8a, heightCap: 5,
-    cost: { wood: 20, stone: 10 }, output: { stone: 0.35 },
-    needs: 'rock', models: null, cat: 'econ',
+    cost: { wood: 20, stone: 10 }, output: { stone: 0.35 }, needs: 'rock', cat: 'econ',
+    models: ['Mine', 'Mine', 'Mine'],
   },
   farm: {
     label: 'Farm', key: '3', footprint: [6, 6], colour: 0xc9b458, heightCap: 3,
@@ -66,7 +66,7 @@ export const ZONES = {
     archerCap: [4, 7, 10],
   },
   wall: {
-    label: 'Wall', key: '9', footprint: [2, 2], colour: 0x9d9d9d, heightCap: 3,
+    label: 'Wall', key: '9', footprint: [1, 2], colour: 0x9d9d9d, heightCap: 3, rotatable: true,
     cost: { stone: 15, wood: 5 }, output: {}, cat: 'mil',
     models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
     hp: [400, 400, 400], buildSeconds: 30,
