@@ -7,7 +7,8 @@ settlement grows on its own — people arrive, houses go up, buildings upgrade t
 the stockpile allows. By night the horde comes out of the dark and everything you built has
 to hold without you, because you are at the wall with a blade in your hand.
 
-**Status:** design phase. No engine code yet.
+**Status:** design and asset phase. Documentation, asset audit and audio complete; no engine
+code yet. Full record in [`docs/STATUS.md`](docs/STATUS.md).
 
 ---
 
@@ -17,6 +18,7 @@ to hold without you, because you are at the wall with a blade in your hand.
 |---|---|
 | `docs/Veldra_Design_Plan.pdf` | The design plan — read this one, 15 pages |
 | `docs/Veldra_Design_Plan.docx` | Same document, editable, for tuning numbers |
+| `docs/STATUS.md` | Every step taken so far, what is open, and the commit that carries each |
 | `docs/ASSET_MANIFEST.md` | Every asset the game needs, mapped to a specific kit and file, with its state |
 | `docs/AUDIO.md` | The soundtrack question (Flow licensing and looping), the SFX event map, mix targets, Three.js wiring |
 | `assets/audio/` | 82 files: 39 generated one-shots, 5 rain ambience beds, 31 hero voice lines, 7 optional retro UI sounds — all CC0 or generated |
@@ -66,11 +68,11 @@ against those repositories.
 original Aethelgard art in `GAMEASSETS/own/` is PolyForm Noncommercial 1.0.0, so it is fine
 for a free build and not for a paid one.
 
-**Audio.** The one-shot effects are synthesised, not sampled — built from noise, oscillators and
-filters in `tools/gen_sfx.py`, so there is no licence to track. The ambience, hero voice and
-retro UI sets come from three CC0 packs now recorded in `GAMEASSETS` as kits. Music comes from
-Google Flow; see `docs/AUDIO.md` for what its terms do and do not grant, and for how to loop it
-without a seam.
+**Audio.** The one-shot effects are synthesised rather than sampled, built from noise,
+oscillators and filters in `tools/gen_sfx.py`, so there is no licence to track. The ambience,
+hero voice and retro UI sets come from three CC0 packs recorded in `GAMEASSETS` as kits. Music
+comes from Google Flow; `docs/AUDIO.md` records what its terms do and do not grant, and how a
+track is prepared for looping.
 
 ---
 

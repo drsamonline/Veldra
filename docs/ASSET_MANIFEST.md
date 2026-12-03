@@ -1,5 +1,7 @@
 # Asset Manifest
 
+**State: complete.** Three audio kits have since been added to `GAMEASSETS`; see section 8.
+
 Every asset Veldra needs, mapped to a specific kit and file in
 [GAMEASSETS](https://github.com/drsamonline/GAMEASSETS) and
 [GAMEASSETS2](https://github.com/drsamonline/GAMEASSETS2).
@@ -124,8 +126,7 @@ Male_Ranger_Acc_Pauldron      Female_Ranger_Acc_Pauldrons
 Female_Ranger_Head_Hood
 ```
 
-Two outfit sets exist: **Peasant** for villagers, **Ranger** for soldiers and archers. There is
-also a pre-joined `Male_Peasant.gltf` if you do not need swappable parts.
+Two outfit sets exist: **Peasant** for villagers, **Ranger** for soldiers and archers. A pre-joined `Male_Peasant.gltf` exists for cases where swappable parts are unnecessary.
 
 That is the whole visual variety for townsfolk. The hero is a ranger with different colouring.
 Accept it or plan new outfits.
@@ -263,11 +264,9 @@ Two further packs were supplied and **not** added: the Warrior Voice Pack (page 
 CC0, description prohibits redistribution — used in the game only) and FreeSFX (no licence,
 no author, no readme). Both are documented in `docs/AUDIO.md`.
 
-After adding kits, regenerate the catalogue in the asset repo:
-
-```bash
-python3 tools/build_catalog.py
-```
+Adding a kit requires the catalogue to be regenerated in the asset repository
+(`python3 tools/build_catalog.py`); `CATALOG.md`, `catalog.json` and `by-type/` are all
+generated and should not be edited by hand.
 
 ---
 
