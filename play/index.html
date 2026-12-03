@@ -75,7 +75,7 @@
   .bar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
   .q-empty { color: var(--dim); font-size: 12px; }
 
-  #msgs { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
+  #msgs { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; transition: bottom .2s; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
   .msg { padding: 6px 14px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); font-size: 12.5px; }
   .msg.good { color: var(--good); border-color: rgba(111,191,115,.4); }
   .msg.bad { color: var(--bad); border-color: rgba(212,100,90,.4); }
@@ -123,6 +123,47 @@
     border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; display: none;
   }
   #age-btn.shown { display: block; }
+
+  /* hero bar */
+  #hero-bar {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; width: 420px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 9px 12px; display: none;
+  }
+  #hero-bar.shown { display: block; }
+  body.has-hero #msgs { bottom: 178px; }
+  .hero-top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 5px; }
+  .hero-name { font-weight: 700; font-size: 13px; }
+  .hero-lvl { font-family: var(--mono); font-size: 10.5px; color: var(--accent); letter-spacing: .08em; }
+  .hero-xp-label { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+  .hero-hp, .hero-xp { height: 6px; border-radius: 3px; background: rgba(232,226,214,.13); overflow: hidden; margin-bottom: 4px; }
+  .hero-hp i { display: block; height: 100%; background: #c0503f; transition: width .15s; }
+  .hero-xp i { display: block; height: 100%; background: #6fbf73; transition: width .2s; }
+  .abilities { display: flex; gap: 6px; margin-top: 7px; }
+  .ab {
+    flex: 1; position: relative; text-align: center; padding: 5px 3px 4px;
+    border: 1px solid var(--line); border-radius: 7px; font-size: 10.5px; overflow: hidden;
+  }
+  .ab .k { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--accent); letter-spacing: .1em; }
+  .ab .n { display: block; color: var(--ink); margin-top: 1px; }
+  .ab .cd { position: absolute; inset: 0; background: rgba(0,0,0,.62); color: var(--ink); display: grid; place-items: center; font-family: var(--mono); font-size: 12px; }
+  .ab.ready { border-color: rgba(216,154,78,.5); }
+  .ab.dead .cd { background: rgba(120,20,20,.75); }
+
+  /* class picker */
+  #pickclass {
+    position: fixed; inset: 0; display: none; place-items: center; z-index: 26;
+    background: rgba(6, 9, 7, 0.86); backdrop-filter: blur(4px);
+  }
+  #pickclass.shown { display: grid; }
+  .pick-card { padding: 28px 32px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); max-width: 720px; }
+  .pick-card h2 { margin: 0 0 4px; font-size: 20px; }
+  .pick-card .sub { margin: 0 0 18px; color: var(--dim); font-size: 13px; }
+  .pick-card .rcard { width: 200px; }
+
+  @media (max-width: 620px) {
+    #hero-bar { width: calc(100vw - 24px); }
+  }
 
   /* dawn draft */
   #draft {
@@ -244,6 +285,25 @@
     <h2>Dawn</h2>
     <p class="sub">One choice. Choose what the town becomes next.</p>
     <div class="cards" id="cards"></div>
+  </div>
+</div>
+
+<div id="hero-bar">
+  <div class="hero-top">
+    <span class="hero-name" id="hero-name">—</span>
+    <span class="hero-lvl" id="hero-lvl">Lv 1</span>
+    <span class="hero-xp-label" id="hero-xp-label">0 / 90</span>
+  </div>
+  <div class="hero-hp"><i id="hero-hp-fill"></i></div>
+  <div class="hero-xp"><i id="hero-xp-fill"></i></div>
+  <div class="abilities" id="abilities"></div>
+</div>
+
+<div id="pickclass">
+  <div class="pick-card">
+    <h2>Choose your hero</h2>
+    <p class="sub">One unit you drive. The town fights without it; the night is easier with it.</p>
+    <div class="cards" id="class-cards"></div>
   </div>
 </div>
 

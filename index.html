@@ -160,6 +160,8 @@
       <div class="card"><span class="tag">Clock</span><h3>Day is for the economy, night is for the horde</h3><p>Dawn, day, dusk and night on a four-minute cycle at 1×, up to 3×. Night is capped at 2× so combat stays readable.</p></div>
       <div class="card"><span class="tag">Research</span><h3>One card, every dawn</h3><p>Three cards drawn, one from each branch — Economy, Military, Mysteries. Twenty-four unlocks, and the choice is the whole system.</p></div>
       <div class="card"><span class="tag">Defence</span><h3>The town fights without you</h3><p>Soldiers and archers raise from barracks and archery ranges, towers fire on their own, walls block pathing and break when hit.</p></div>
+      <div class="card"><span class="tag">Hero</span><h3>One unit you drive</h3><p>Warden, Bastion or Ember, four abilities each on Q E R F. Enemies within 13 m break off the town and come for you instead.</p></div>
+      <div class="card"><span class="tag">Exploration</span><h3>Fourteen sites outside the walls</h3><p>Caches, ruins, survivors and lairs, collected by walking up to them. Every one is a reason to leave the town during the day.</p></div>
       <div class="card"><span class="tag">Pressure</span><h3>Every loss carries</h3><p>Each dead soldier is one population gone, so a bad night is felt all through the next day. Only a fallen town centre ends the run.</p></div>
     </div>
   </div>
@@ -171,7 +173,7 @@
     <table>
       <tr><th>Phase</th><th>Length at 1×</th><th>What happens</th></tr>
       <tr><td>Dawn</td><td>20 s</td><td>The game stops and offers three research cards. Pick one, the game resumes.</td></tr>
-      <tr><td>Day</td><td>180 s</td><td>Build, produce, upgrade. Houses fill, population grows, stockpiles rise.</td></tr>
+      <tr><td>Day</td><td>180 s</td><td>Build, produce, upgrade — and walk the hero out to the sites beyond the walls.</td></tr>
       <tr><td>Dusk</td><td>15 s</td><td>The horn sounds. The garrison mans the walls.</td></tr>
       <tr><td>Night</td><td>90 s</td><td>The wave arrives on a budget that compounds 1.45× a night. Hold, or lose the centre.</td></tr>
     </table>
@@ -202,9 +204,9 @@
 python3 serve.py
 <span class="c"># open http://localhost:8080/play/</span></pre>
     <p style="color:var(--dim);margin:16px 0 0;font-size:14px">
-      Click a zone, then the ground. Number keys select zones, <b>Shift</b>-click places a run of walls,
-      right-drag pans, the wheel zooms, <b>Space</b> pauses, <b>1</b>–<b>3</b> set speed. Click a row in the
-      build queue to pin it.
+      Pick a zone, then click the ground — the brush stays armed until <b>Esc</b> or right-click.
+      <b>W A S D</b> moves the hero, <b>Q E R F</b> cast abilities. Right-drag pans, the wheel or middle-drag
+      zooms, <b>Space</b> pauses, <b>,</b> and <b>.</b> change speed. Click a queue row to pin it.
     </p>
   </div>
 </section>

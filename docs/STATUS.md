@@ -47,16 +47,20 @@ Last updated: 3 December 2026.
 | 33 | Ground extended 320 m past the map edge, fog pushed out, so no sky shows | Done | `play/src/world.js` | pending push |
 | 34 | Responsive layout: no panel overlap at 900×600, 1280×720 or 1600×900 | Done | `play/index.html` | pending push |
 
+| 35 | Hero: three classes, twelve abilities, auto-attack, aggro, levels, dawn revival | Done | `play/src/hero.js` | pending push |
+| 36 | Exploration: fourteen sites with four reward types | Done | `play/src/hero.js` | pending push |
+| 37 | Class picker, hero bar with health, experience and cooldown slots | Done | `play/index.html`, `play/src/main.js` | pending push |
+| 38 | Camera follows the hero, yielding while the player drags | Done | `play/src/world.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |
 |---|---|---|
-| Hero (M4) | Not started | Exploration, abilities, the action layer |
 | Music | External. Flow soundtrack not in the repository; looping not prepared | Final mix |
 | Interface art licence | Decision. Aethelgard art is PolyForm Noncommercial | Any paid release |
 | Engine milestones M0 to M2 | Done, in prototype form | — |
-| Engine milestone M3 | Done | — |
-| Engine milestones M4 to M6 | Not started | Hero, map generation, campaign |
+| Engine milestones M3 and M4 | Done | — |
+| Engine milestones M5 and M6 | Not started | Map generation, campaign |
 | Interface panels and fonts | Not started | Playable build |
 | Particle VFX | Not started | Visual polish |
 | Enemy animation | Not started | Horde legibility |

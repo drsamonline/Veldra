@@ -6,6 +6,7 @@ import {
   RESEARCH, AGE2,
 } from './config.js';
 import { state, model, audio, setDaylight, terrainHeight } from './world.js';
+import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 
 const N = GRID.cells;
 let garrisonTimer = 0;
@@ -189,6 +190,10 @@ export function initSim() {
   occupy(centre, 1);
   sim.townCentre = centre;
   sim.buildings.push(centre);
+
+  let seed = 991;
+  const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  placeSites(rng, onSiteTaken);
 }
 
 function occupy(b, v) {
@@ -441,6 +446,25 @@ function stepUpgrades() {
   }
 }
 
+function onSiteTaken(kind, x, z) {
+  if (kind === 'cache') {
+    const r = ['wood', 'stone', 'food'][Math.floor(Math.random() * 3)];
+    sim.resources[r] = Math.min(sim.storage[r] || 300, (sim.resources[r] || 0) + 250);
+    message(`Cache found: 250 ${r}`, 'good');
+  } else if (kind === 'ruin') {
+    addXp(60);
+    message('Ruin explored: experience', 'good');
+  } else if (kind === 'survivors') {
+    sim.population += 4;
+    message('Survivors joined the town', 'good');
+  } else {
+    addXp(90);
+    sim.resources.gold = Math.min(sim.storage.gold || 300, sim.resources.gold + 80);
+    message('Lair cleared: 80 gold', 'good');
+  }
+  audio.play('world/discovery', 0.6);
+}
+
 // ---------------------------------------------------------------- horde
 
 function flowField() {
@@ -569,6 +593,10 @@ function stepCombat(dt) {
   for (const e of sim.enemies) {
     if (e.dead) continue;
 
+    // the hero pulls aggro when close, then soldiers, then walls
+    const hd = hero.cls && hero.alive ? Math.hypot(hero.x - e.x, hero.z - e.z) : Infinity;
+    if (hd < 2.8) { damageHero(e.damage * dt); continue; }
+
     // soldiers in reach are fought first
     let foe = null, foeD = Infinity;
     for (const so of sim.soldiers) {
@@ -597,6 +625,22 @@ function stepCombat(dt) {
         sim.flowDirty = true;
         audio.play('combat/wall_break', 0.6);
         message('A wall segment has fallen', 'bad');
+      }
+      continue;
+    }
+
+    // close enough to the hero: walk at the hero instead of the centre
+    if (hd < 13) {
+      const dx = hero.x - e.x, dz = hero.z - e.z;
+      const len = Math.hypot(dx, dz) || 1;
+      const rooted = (e.rooted || 0) > 0;
+      if (!rooted) {
+        e.x += (dx / len) * e.speed * dt;
+        e.z += (dz / len) * e.speed * dt;
+      }
+      if (e.mesh) {
+        e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + (e.flying ? 2.6 : 0), e.z);
+        e.mesh.rotation.y = Math.atan2(dx, dz);
       }
       continue;
     }
@@ -658,7 +702,8 @@ function stepCombat(dt) {
         s.x += (dx / len) * s.speed * dt;
         s.z += (dz / len) * s.speed * dt;
       } else {
-        best.hp -= s.damage * dt;
+        const rally = (hero.buffs && hero.buffs.rally > 0 && Math.hypot(s.x - hero.x, s.z - hero.z) < 10) ? 1.3 : 1;
+        best.hp -= s.damage * rally * dt;
         if (s.kind === 'soldier') audio.play('combat/sword_hit', 0.12, 0.9 + Math.random() * 0.3);
       }
     }
@@ -685,9 +730,16 @@ function stepCombat(dt) {
 
   // reap
   for (const e of sim.enemies) {
+    if (e.rooted) e.rooted = Math.max(0, e.rooted - dt);
+    if (e.burn) {
+      e.hp -= e.burn.dps * dt;
+      e.burn.seconds -= dt;
+      if (e.burn.seconds <= 0) e.burn = null;
+    }
     if (!e.dead && e.hp <= 0) {
       e.dead = true;
       if (e.mesh) state.scene.remove(e.mesh);
+      addXp(28);
     }
   }
   for (const s of sim.soldiers) {
@@ -721,6 +773,7 @@ export function setPhase(p) {
     sim.enemies.forEach((e) => { if (e.mesh) state.scene.remove(e.mesh); });
     sim.enemies = [];
     if (mods().dawnRepair) repairWalls();
+    if (!hero.alive) { reviveHero(); message('The hero returns at dawn', 'good'); }
     audio.play('time/dawn_bell', 0.7);
     message(`Dawn. Day ${sim.dayNumber}.`, 'good');
     drawCards();
@@ -746,6 +799,7 @@ export function updateSim(dt) {
   }
 
   stepAge(scaled);
+  stepHero(scaled, sim.enemies, sim.soldiers);
 
   if (sim.phase !== 'night') {
     stepBuildQueue(scaled);

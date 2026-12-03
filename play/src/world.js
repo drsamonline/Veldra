@@ -182,7 +182,7 @@ function setupCameraControls(canvas) {
 
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button === 2 || e.button === 1 || e.shiftKey) {
-      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      dragging = true; state.dragging = true; lastX = e.clientX; lastY = e.clientY;
       canvas.setPointerCapture(e.pointerId);
     }
   });
@@ -199,7 +199,7 @@ function setupCameraControls(canvas) {
     updateCamera();
   });
   canvas.addEventListener('pointerup', (e) => {
-    dragging = false;
+    dragging = false; state.dragging = false;
     try { canvas.releasePointerCapture(e.pointerId); } catch { /* not captured */ }
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -268,6 +268,16 @@ export function panCamera(dt) {
   if (k.has('a') || k.has('arrowleft')) { state.cameraTarget.addScaledVector(right, -speed); moved = true; }
   if (k.has('d') || k.has('arrowright')) { state.cameraTarget.addScaledVector(right, speed); moved = true; }
   if (moved) { clampTarget(); updateCamera(); }
+}
+
+// Ease the camera onto a moving point, so the hero stays on screen.
+export function followTarget(x, z, dt, strength = 3.2) {
+  if (state.dragging) return;
+  const k = Math.min(1, dt * strength);
+  state.cameraTarget.x += (x - state.cameraTarget.x) * k;
+  state.cameraTarget.z += (z - state.cameraTarget.z) * k;
+  clampTarget();
+  updateCamera();
 }
 
 export function zoomBy(factor) {

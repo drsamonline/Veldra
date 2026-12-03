@@ -1,13 +1,14 @@
 // Veldra — bootstrap, frame loop, interface.
 
 import * as THREE from 'three';
-import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL } from './config.js';
-import { initWorld, state, pickGround, panCamera, audio, updateCamera, scatterResources, terrainHeight } from './world.js';
+import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL, HERO } from './config.js';
+import { initWorld, state, pickGround, panCamera, audio, updateCamera, scatterResources, terrainHeight, followTarget } from './world.js';
 import {
   sim, initSim, placeZone, canPlace, updateSim, phaseLength,
   message, cellCentre, worldToCell, builders, setPhase,
   takeCard, canAdvanceAge, advanceAge, mods,
 } from './sim.js';
+import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld } from './hero.js';
 
 const BUILD = 'v0.6.0 · 2026-12-03';
 
@@ -32,10 +33,12 @@ async function boot() {
   );
   window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
     takeCard, canAdvanceAge, advanceAge, mods, setSpeed,
-    setRendering: (v) => { rendering = v; },
+    hero, setRendering: (v) => { rendering = v; },
     setSimLoop: (v) => { simLoop = v; } };
   buildPalette();
   makeGhost();
+  bindHeroKeys();
+  renderClassPicker();
   document.querySelectorAll('.spd').forEach((b) => {
     b.addEventListener('click', () => setSpeed(Number(b.dataset.speed)));
   });
@@ -44,6 +47,42 @@ async function boot() {
   el('build-stamp').textContent = BUILD;
   el('loading').classList.add('hidden');
   requestAnimationFrame(frame);
+}
+
+function renderClassPicker() {
+  const wrap = el('class-cards');
+  wrap.innerHTML = Object.entries(HERO.classes).map(([id, c]) => `
+    <button class="rcard" data-cls="${id}">
+      <span class="branch" style="color:#d89a4e">${c.hp} HP · ${c.ranged ? 'ranged' : 'melee'}</span>
+      <span class="rname">${c.name}</span>
+      <span class="rdesc">${c.blurb}</span>
+    </button>`).join('');
+  wrap.querySelectorAll('.rcard').forEach((b) => {
+    b.addEventListener('click', () => {
+      initHero(b.dataset.cls);
+      el('pickclass').classList.remove('shown');
+      el('hero-bar').classList.add('shown');
+      document.body.classList.add('has-hero');
+      audio.resume();
+    });
+  });
+  el('pickclass').classList.add('shown');
+}
+
+function renderAbilityBar() {
+  const def = heroDef();
+  if (!def) return;
+  const wrap = el('abilities');
+  const sig = def.abilities.map((a) => a.id + (hero.cooldowns[a.id] > 0 ? Math.ceil(hero.cooldowns[a.id]) : '')).join('|');
+  if (wrap.dataset.sig === sig) return;
+  wrap.dataset.sig = sig;
+  wrap.innerHTML = def.abilities.map((a) => {
+    const cd = hero.cooldowns[a.id] || 0;
+    return `<div class="ab${cd > 0 ? '' : ' ready'}" data-ab="${a.id}">
+      <span class="k">${a.key}</span><span class="n">${a.name}</span>
+      ${cd > 0 ? `<span class="cd">${Math.ceil(cd)}</span>` : ''}
+    </div>`;
+  }).join('');
 }
 
 function buildPalette() {
@@ -86,6 +125,7 @@ function makeGhost() {
 
 function bindInput(canvas) {
   canvas.addEventListener('pointermove', (e) => {
+    setMouseWorld(pickGround(e.clientX, e.clientY));
     if (!selectedZone) { ghost.visible = false; return; }
     const p = pickGround(e.clientX, e.clientY);
     if (!p) { ghost.visible = false; return; }
@@ -122,6 +162,11 @@ function bindInput(canvas) {
     }
     if (k === 'escape' && selectedZone) selectZone(selectedZone);
     if (k === ' ') { sim.running = !sim.running; e.preventDefault(); }
+    if (['q', 'e', 'r', 'f'].includes(k)) {
+      const idx = ['q', 'e', 'r', 'f'].indexOf(k);
+      if (castAbility(idx, sim.enemies, sim.soldiers)) updateHud(1);
+      return;
+    }
     if (k === ',' || k === '-') setSpeed(Math.max(1, sim.speed - 1));
     if (k === '.' || k === '=') setSpeed(Math.min(3, sim.speed + 1));
   });
@@ -139,6 +184,7 @@ function frame(now) {
     }
   }
   panCamera(dt);
+  if (hero.cls && hero.alive) followTarget(hero.x, hero.z, dt);
   updateHud(dt);
   if (rendering) state.renderer.render(state.scene, state.camera);
   requestAnimationFrame(frame);
@@ -217,6 +263,18 @@ function updateHud(dt) {
         updateHud(1);
       });
     });
+  }
+
+  if (hero.cls) {
+    const d = heroDef();
+    el('hero-name').textContent = d.name;
+    el('hero-lvl').textContent = `Lv ${hero.level}`;
+    const nextXp = HERO.xpPerLevel[hero.level] || hero.xp;
+    el('hero-xp-label').textContent = `${Math.floor(hero.xp)} / ${nextXp}`;
+    el('hero-hp-fill').style.width = `${Math.max(0, (hero.hp / hero.maxHp) * 100)}%`;
+    const prevXp = HERO.xpPerLevel[hero.level - 1] || 0;
+    el('hero-xp-fill').style.width = `${Math.min(100, Math.max(0, ((hero.xp - prevXp) / Math.max(1, nextXp - prevXp)) * 100))}%`;
+    renderAbilityBar();
   }
 
   renderDraft();

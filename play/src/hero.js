@@ -1,0 +1,267 @@
+// Veldra — the hero: the one unit the player drives.
+
+import * as THREE from 'three';
+import { HERO, SITE_COUNT, GRID } from './config.js';
+import { state, model, audio, terrainHeight } from './world.js';
+
+export const hero = {
+  cls: null,
+  x: 0, z: 0,
+  hp: 0, maxHp: 0, damage: 0, range: 0, speed: 0, ranged: false,
+  level: 1, xp: 0, points: 0,
+  cooldowns: {},
+  buffs: { shield: 0, mark: 0, rally: 0, ward: 0 },
+  mesh: null,
+  alive: true,
+  facing: 0,
+  attacking: 0,
+  sites: [],
+  collected: 0,
+};
+
+const keys = new Set();
+let mouseWorld = { x: 0, z: 0 };
+
+export function heroKeys() { return keys; }
+export function setMouseWorld(p) { if (p) mouseWorld = p; }
+
+export function initHero(classId) {
+  const def = HERO.classes[classId];
+  if (!def) return null;
+  hero.cls = classId;
+  hero.maxHp = def.hp;
+  hero.hp = def.hp;
+  hero.damage = def.damage;
+  hero.range = def.range;
+  hero.speed = def.speed;
+  hero.ranged = !!def.ranged;
+  hero.level = 1;
+  hero.xp = 0;
+  hero.points = 0;
+  hero.cooldowns = {};
+  hero.alive = true;
+  hero.x = 0;
+  hero.z = 0;
+
+  const m = model('Enemy_Small');
+  if (m) {
+    const box = new THREE.Box3().setFromObject(m);
+    const h = Math.max(box.max.y - box.min.y, 0.01);
+    m.scale.setScalar(2.0 / h);
+    m.traverse((o) => {
+      if (o.isMesh && o.material) {
+        o.material = o.material.clone();
+        o.material.color.setHex(def.colour);
+        o.material.emissive = new THREE.Color(def.colour);
+        o.material.emissiveIntensity = 0.35;
+      }
+    });
+    m.position.set(hero.x, terrainHeight(hero.x, hero.z), hero.z);
+    state.scene.add(m);
+    hero.mesh = m;
+  }
+  return def;
+}
+
+export function heroDef() {
+  return hero.cls ? HERO.classes[hero.cls] : null;
+}
+
+export function heroAbilities() {
+  const d = heroDef();
+  return d ? d.abilities : [];
+}
+
+// ---------------------------------------------------------------- movement
+
+export function bindHeroKeys() {
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['w', 'a', 's', 'd'].includes(k)) keys.add(k);
+  });
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (['w', 'a', 's', 'd'].includes(k)) keys.delete(k);
+  });
+  window.addEventListener('blur', () => keys.clear());
+}
+
+export function stepHero(dt, enemies, soldiers) {
+  if (!hero.cls || !hero.alive) return;
+  const def = heroDef();
+
+  // cooldowns and buffs
+  for (const k of Object.keys(hero.cooldowns)) {
+    hero.cooldowns[k] = Math.max(0, hero.cooldowns[k] - dt);
+  }
+  for (const k of Object.keys(hero.buffs)) {
+    hero.buffs[k] = Math.max(0, hero.buffs[k] - dt);
+  }
+
+  // movement, relative to the camera yaw
+  let dx = 0, dz = 0;
+  if (keys.has('w')) dz -= 1;
+  if (keys.has('s')) dz += 1;
+  if (keys.has('a')) dx -= 1;
+  if (keys.has('d')) dx += 1;
+  if (dx || dz) {
+    const len = Math.hypot(dx, dz);
+    const yaw = state.cameraYaw;
+    const fwd = { x: Math.sin(yaw), z: Math.cos(yaw) };
+    const right = { x: Math.cos(yaw), z: -Math.sin(yaw) };
+    const mx = (fwd.x * -dz + right.x * dx) / len;
+    const mz = (fwd.z * -dz + right.z * dx) / len;
+    hero.x += mx * hero.speed * dt;
+    hero.z += mz * hero.speed * dt;
+    hero.facing = Math.atan2(mx, mz);
+    const lim = GRID.half - 3;
+    hero.x = THREE.MathUtils.clamp(hero.x, -lim, lim);
+    hero.z = THREE.MathUtils.clamp(hero.z, -lim, lim);
+  }
+
+  // auto-attack the nearest enemy in reach
+  hero.attacking = Math.max(0, hero.attacking - dt);
+  let target = null, bestD = Infinity;
+  for (const e of enemies) {
+    const d = Math.hypot(e.x - hero.x, e.z - hero.z);
+    if (d < hero.range && d < bestD) { bestD = d; target = e; }
+  }
+  if (target) {
+    const mult = 1 + (hero.buffs.mark > 0 ? 0.5 : 0);
+    target.hp -= hero.damage * mult * dt;
+    hero.attacking = 0.2;
+    if (Math.random() < dt * 2.2) audio.play('voice/hero/melee_attack1', 0.18, 0.95 + Math.random() * 0.2);
+  }
+
+  // pick up exploration sites
+  for (const s of hero.sites) {
+    if (s.taken) continue;
+    if (Math.hypot(s.x - hero.x, s.z - hero.z) < HERO.pickupRadius) {
+      s.taken = true;
+      hero.collected += 1;
+      if (s.mesh) state.scene.remove(s.mesh);
+      s.onTake();
+    }
+  }
+
+  if (hero.mesh) {
+    hero.mesh.position.set(hero.x, terrainHeight(hero.x, hero.z), hero.z);
+    hero.mesh.rotation.y = hero.facing;
+    const bob = hero.attacking > 0 ? Math.sin(performance.now() * 0.02) * 0.12 : 0;
+    hero.mesh.position.y += bob;
+  }
+}
+
+// ---------------------------------------------------------------- abilities
+
+export function castAbility(index, enemies, soldiers, effects) {
+  const def = heroDef();
+  if (!def || !hero.alive) return false;
+  const ab = def.abilities[index];
+  if (!ab) return false;
+  if ((hero.cooldowns[ab.id] || 0) > 0) return false;
+
+  const near = enemies.filter((e) => Math.hypot(e.x - hero.x, e.z - hero.z) <= (ab.radius || ab.dash || 8));
+  hero.cooldowns[ab.id] = ab.cooldown;
+  audio.play('hero/ability_cast', 0.5);
+
+  if (ab.damage && ab.targets) {
+    near.sort((a, b) => Math.hypot(a.x - hero.x, a.z - hero.z) - Math.hypot(b.x - hero.x, b.z - hero.z));
+    for (const e of near.slice(0, ab.targets)) e.hp -= ab.damage;
+  } else if (ab.damage) {
+    for (const e of near) e.hp -= ab.damage;
+  }
+  if (ab.root) for (const e of near) e.rooted = Math.max(e.rooted || 0, ab.root);
+  if (ab.mark) hero.buffs.mark = ab.mark;
+  if (ab.block) hero.buffs.shield = ab.seconds;
+  if (ab.armour) hero.buffs.ward = ab.seconds;
+  if (ab.buff) hero.buffs.rally = ab.seconds;
+  if (ab.heal) {
+    const amount = ab.heal > 1 ? ab.heal : hero.maxHp * ab.heal;
+    hero.hp = Math.min(hero.maxHp, hero.hp + amount);
+    if (ab.radius) {
+      for (const s of soldiers) {
+        if (Math.hypot(s.x - hero.x, s.z - hero.z) < ab.radius) s.hp = Math.min(s.maxHp, s.hp + amount);
+      }
+    }
+  }
+  if (ab.burn) {
+    for (const e of near) e.burn = { dps: ab.burn, seconds: ab.seconds };
+  }
+  if (ab.dash) {
+    const dx = mouseWorld.x - hero.x, dz = mouseWorld.z - hero.z;
+    const len = Math.hypot(dx, dz) || 1;
+    hero.x += (dx / len) * ab.dash;
+    hero.z += (dz / len) * ab.dash;
+  }
+  if (effects) effects.push({ x: hero.x, z: hero.z, r: ab.radius || ab.dash || 3, t: 0.45 });
+  return true;
+}
+
+// ---------------------------------------------------------------- progress
+
+export function addXp(amount) {
+  hero.xp += amount;
+  const table = HERO.xpPerLevel;
+  while (hero.level < table.length && hero.xp >= table[hero.level]) {
+    hero.level += 1;
+    hero.points += 1;
+    hero.maxHp += 12;
+    hero.hp = hero.maxHp;
+    hero.damage += 2;
+    audio.play('hero/hero_levelup', 0.6);
+  }
+}
+
+export function damageHero(amount) {
+  if (!hero.alive) return;
+  const block = hero.buffs.shield > 0 ? 0.6 : 0;
+  const armour = hero.buffs.ward > 0 ? 0.2 : 0;
+  hero.hp -= amount * (1 - block) * (1 - armour);
+  if (hero.hp <= 0) {
+    hero.hp = 0;
+    hero.alive = false;
+    audio.play('voice/hero/melee_death1', 0.6);
+  }
+}
+
+export function reviveHero() {
+  hero.alive = true;
+  hero.hp = hero.maxHp * 0.6;
+  hero.x = 0; hero.z = 0;
+}
+
+// ---------------------------------------------------------------- sites
+
+export function placeSites(rng, onTake) {
+  hero.sites = [];
+  const kinds = ['cache', 'ruin', 'survivors', 'lair'];
+  for (let i = 0; i < SITE_COUNT; i++) {
+    const a = rng() * Math.PI * 2;
+    const r = 26 + rng() * (GRID.half - 34);
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const kind = kinds[Math.floor(rng() * kinds.length)];
+
+    const geo = new THREE.CylinderGeometry(0.5, 0.9, 2.2, 6);
+    const mat = new THREE.MeshStandardMaterial({
+      color: kind === 'ruin' ? 0x8a7ad0 : kind === 'lair' ? 0x9a4a4a : kind === 'survivors' ? 0x5aa0d0 : 0xd8a84e,
+      emissive: kind === 'ruin' ? 0x3a2a70 : 0x402010,
+      emissiveIntensity: 0.6,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, terrainHeight(x, z) + 1.1, z);
+    state.scene.add(mesh);
+
+    hero.sites.push({ x, z, kind, mesh, taken: false, onTake: () => onTake(kind, x, z) });
+  }
+}
+
+export function resetHero() {
+  if (hero.mesh) state.scene.remove(hero.mesh);
+  for (const s of hero.sites) if (s.mesh) state.scene.remove(s.mesh);
+  hero.mesh = null;
+  hero.sites = [];
+  hero.collected = 0;
+  hero.cls = null;
+  hero.alive = true;
+}

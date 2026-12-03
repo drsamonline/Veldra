@@ -170,3 +170,46 @@ export const AGE2 = {
   research: 'charter',
   seconds: 60,
 };
+
+// ---------------------------------------------------------------- hero
+// One unit the player drives. Three classes, four abilities each.
+
+export const HERO = {
+  speed: 5.4,
+  pickupRadius: 6,
+  xpPerLevel: [0, 90, 220, 400, 640, 950, 1340, 1820, 2400, 3100],
+  classes: {
+    warden: {
+      name: 'Warden', blurb: 'Ranged control. Best at the wall, weakest alone outside it.',
+      hp: 130, damage: 13, range: 11, speed: 5.4, colour: 0x2f7f6e, ranged: true,
+      abilities: [
+        { id: 'volley', name: 'Volley', key: 'Q', cooldown: 9, damage: 22, radius: 7, targets: 3, desc: 'Hits three enemies within 7 m' },
+        { id: 'snare', name: 'Snare', key: 'E', cooldown: 12, root: 3, radius: 6, desc: 'Roots enemies for 3 s' },
+        { id: 'mark', name: 'Mark', key: 'R', cooldown: 14, mark: 6, desc: 'Target takes +50% damage for 6 s' },
+        { id: 'evade', name: 'Evade', key: 'F', cooldown: 7, dash: 9, desc: 'Dash 9 m toward the cursor' },
+      ],
+    },
+    bastion: {
+      name: 'Bastion', blurb: 'Holds a breach. The class that makes walls matter more.',
+      hp: 210, damage: 17, range: 2.6, speed: 4.6, colour: 0x8a5a3a, ranged: false,
+      abilities: [
+        { id: 'shield', name: 'Shield Wall', key: 'Q', cooldown: 13, block: 0.6, seconds: 4, desc: 'Blocks 60% of damage for 4 s' },
+        { id: 'cleave', name: 'Cleave', key: 'E', cooldown: 8, damage: 26, radius: 4.5, desc: 'Hits everything within 4.5 m' },
+        { id: 'rally', name: 'Rally', key: 'R', cooldown: 18, buff: 0.3, seconds: 8, desc: 'Nearby soldiers deal +30% damage' },
+        { id: 'laststand', name: 'Last Stand', key: 'F', cooldown: 30, heal: 0.45, desc: 'Heal 45% of maximum' },
+      ],
+    },
+    ember: {
+      name: 'Ember', blurb: 'Area denial. Best against Swarm and Flier nights.',
+      hp: 150, damage: 12, range: 4.5, speed: 5.0, colour: 0xb04a2a, ranged: false,
+      abilities: [
+        { id: 'blast', name: 'Emberblast', key: 'Q', cooldown: 8, damage: 30, radius: 5, desc: 'Burst for 30 within 5 m' },
+        { id: 'ward', name: 'Ward', key: 'E', cooldown: 15, armour: 0.2, seconds: 6, desc: 'Allies take 20% less for 6 s' },
+        { id: 'kindle', name: 'Kindle', key: 'R', cooldown: 12, heal: 40, radius: 6, desc: 'Heal yourself and nearby soldiers 40' },
+        { id: 'dawnfire', name: 'Dawnfire', key: 'F', cooldown: 20, burn: 15, seconds: 5, radius: 6, desc: 'Burns everything within 6 m for 5 s' },
+      ],
+    },
+  },
+};
+
+export const SITE_COUNT = 14;
