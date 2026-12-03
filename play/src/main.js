@@ -9,6 +9,7 @@ import {
   takeCard, canAdvanceAge, advanceAge, mods,
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld } from './hero.js';
+import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 
 const BUILD = 'v0.7.0 · 2026-12-03';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
@@ -29,6 +30,13 @@ const el = (id) => document.getElementById(id);
 async function boot() {
   const canvas = el('view');
 
+  const saved = hasSave() ? readSave() : null;
+  if (saved) {
+    const resume = await askResume(saved);
+    if (resume) { await startFromSave(canvas, saved); return; }
+    clearSave();
+  }
+
   const params = new URLSearchParams(location.search);
   const seed = Number(params.get('seed')) || Math.floor(Math.random() * 1e9);
   const rng = makeRng(seed);
@@ -41,12 +49,14 @@ async function boot() {
   scatterResources(seed, biome);
 
   window.__map = { seed, biomeKey, biome };
+  window.__save = { writeSave, clearSave, readSave };
 
   const candidates = makeCandidates(rng);
   const markers = showCandidates(candidates, cellCentre);
   renderSitePicker(candidates, biome, (chosen) => {
     state.scene.remove(markers);
     initSim({ site: chosen, biome, seed });
+    sim.biomeKey = biomeKey;
     window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
       takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero,
       setRendering: (v) => { rendering = v; },
@@ -56,6 +66,8 @@ async function boot() {
     bindHeroKeys();
     bindSpeedButtons();
     bindUiToggle();
+    bindSaveButton();
+    sim.onDawn = () => { writeSave(); };
     renderClassPicker();
   });
 
@@ -90,6 +102,68 @@ function demolishAt(p) {
   message('Demolished', 'warn');
   audio.play('build/build_start', 0.4);
   return true;
+}
+
+function askResume(saved) {
+  return new Promise((resolve) => {
+    el('resume-detail').textContent =
+      `Day ${saved.clock?.dayNumber || 1} · ${saved.biomeKey || 'map'} · seed ${saved.seed}`;
+    el('resume').classList.add('shown');
+    el('resume-continue').addEventListener('click', () => {
+      el('resume').classList.remove('shown');
+      resolve(true);
+    }, { once: true });
+    el('resume-new').addEventListener('click', () => {
+      el('resume').classList.remove('shown');
+      resolve(false);
+    }, { once: true });
+  });
+}
+
+async function startFromSave(canvas, data) {
+  const biomeKey = data.biomeKey && MAP.biomes[data.biomeKey] ? data.biomeKey : 'temperate';
+  const biome = MAP.biomes[biomeKey];
+  await initWorld(canvas, { seed: data.seed, biome });
+  scatterResources(data.seed, biome);
+  window.__map = { seed: data.seed, biomeKey, biome };
+  window.__save = { writeSave, clearSave, readSave };
+
+  initSim({ site: data.site, biome, seed: data.seed });
+  sim.biomeKey = biomeKey;
+  restore(data);
+
+  window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
+    takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero,
+    setRendering: (v) => { rendering = v; },
+    setSimLoop: (v) => { simLoop = v; } };
+
+  buildPalette();
+  makeGhost();
+  bindHeroKeys();
+  bindSpeedButtons();
+  bindUiToggle();
+  bindSaveButton();
+  sim.onDawn = () => { writeSave(); };
+
+  if (hero.cls) {
+    el('hero-bar').classList.add('shown');
+    document.body.classList.add('has-hero');
+  } else {
+    renderClassPicker();
+  }
+
+  bindInput(canvas);
+  el('build-stamp').textContent = `${BUILD} · seed ${data.seed}`;
+  el('biome').textContent = biome.name;
+  el('loading').classList.add('hidden');
+  requestAnimationFrame(frame);
+}
+
+function bindSaveButton() {
+  el('save').addEventListener('click', () => {
+    const ok = !!writeSave();
+    message(ok ? 'Run saved' : 'Could not save', ok ? 'good' : 'warn');
+  });
 }
 
 function bindSpeedButtons() {
@@ -410,7 +484,7 @@ function updateHud(dt) {
 }
 
 el('restart').addEventListener('click', () => location.reload());
-el('newmap').addEventListener('click', () => { location.search = ''; });
+el('newmap').addEventListener('click', () => { clearSave(); location.search = ''; });
 el('age-btn').addEventListener('click', () => { advanceAge(); updateHud(1); });
 
 boot().catch((err) => {

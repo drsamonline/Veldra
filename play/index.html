@@ -160,6 +160,12 @@
   .ab.dead .cd { background: rgba(120,20,20,.75); }
 
   /* class picker */
+  #resume {
+    position: fixed; inset: 0; display: none; place-items: center; z-index: 28;
+    background: rgba(6, 9, 7, 0.9); backdrop-filter: blur(4px);
+  }
+  #resume.shown { display: grid; }
+
   #picksite {
     position: fixed; inset: 0; display: none; place-items: center; z-index: 27;
     background: rgba(6, 9, 7, 0.86); backdrop-filter: blur(4px);
@@ -306,6 +312,7 @@
   <button class="spd" data-speed="1">1×</button>
   <button class="spd" data-speed="2">2×</button>
   <button class="spd" data-speed="3">3×</button>
+  <button class="spd" id="save" title="Save now">💾</button>
   <button class="spd" id="newmap" title="New map, new seed">⟳</button>
 </div>
 
@@ -328,6 +335,25 @@
   <div class="hero-hp"><i id="hero-hp-fill"></i></div>
   <div class="hero-xp"><i id="hero-xp-fill"></i></div>
   <div class="abilities" id="abilities"></div>
+</div>
+
+<div id="resume">
+  <div class="pick-card">
+    <h2>Welcome back</h2>
+    <p class="sub" id="resume-sub">A run in progress.</p>
+    <div class="cards">
+      <button class="rcard" id="resume-continue">
+        <span class="branch" style="color:#7fa85c">continue</span>
+        <span class="rname">Resume</span>
+        <span class="rdesc" id="resume-detail">—</span>
+      </button>
+      <button class="rcard" id="resume-new">
+        <span class="branch" style="color:#d89a4e">new</span>
+        <span class="rname">New run</span>
+        <span class="rdesc">Discards the saved run and generates a new map.</span>
+      </button>
+    </div>
+  </div>
 </div>
 
 <div id="picksite">

@@ -68,6 +68,10 @@ Last updated: 3 December 2026.
 | 51 | Demolish with `X`, refunding half the build cost | Done | `play/src/main.js` | pending push |
 | 52 | Dusk announces the incoming wave size; walls mend 25% at dawn | Done | `play/src/sim.js` | pending push |
 
+| 53 | Save and load: one slot in localStorage, exact restore of seed, site, zones, tiers, research, population and hero | Done | `play/src/save.js` | pending push |
+| 54 | Autosave at every dawn, manual save button, resume prompt on load, new-run discard | Done | `play/src/main.js` | pending push |
+| 55 | Restored buildings swap back to their finished models | Done | `play/src/sim.js`, `play/src/save.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

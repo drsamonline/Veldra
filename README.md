@@ -42,6 +42,7 @@ You are not the town. You are the one person in it who can fight.
 | **Horde** | Budget of **40 × 1.45^(n−1)** spent across five unit types with per-night unlocks · one wave per night from a random map edge · **BFS flow-field pathing** to the town centre, rebuilt when walls change |
 | **Defence** | Soldiers and archers raised from barracks and ranges, capped by tier, **refilling during the night** · towers fire on their own · walls block pathing, carry hit points and break · **enemies fight soldiers in reach** rather than walking past · each dead soldier costs one population |
 | **Hero** | **One unit you drive.** Three classes — Warden (ranged control), Bastion (holds a breach), Ember (area denial) — each with **four abilities** on `Q E R F` · auto-attacks the nearest enemy in reach · levels from kills, +12 HP and +2 damage a level · **pulled aggro**: enemies within 13 m break off the town and come for you · revived at dawn |
+| **Saves** | **One slot in the browser.** Autosaves at every dawn, plus a 💾 button for a manual save · reload and the run resumes exactly — seed, settlement, every building and its tier, research, population, hero · **New run** discards it |
 | **Input** | Mouse and keyboard, or **touch**: drag pans, pinch zooms, tap places · on a phone the panels start collapsed behind a `☰` toggle · zoom runs 12 m to 260 m |
 | **Map** | **Every run is a new map.** A seed picks the biome — Temperate, Boreal, Arid oasis, Blighted or Meadow — and the biome sets tree density, ground colour, sky and every yield · three settlement sites offered, each with its own surroundings · `?seed=1234` reproduces a map exactly |
 | **Exploration** | **Fourteen sites** scattered outside the town — caches, ruins, survivors, lairs — collected by walking within 6 m · caches give 250 of a resource, ruins give experience, survivors add 4 population, lairs pay 80 gold |
@@ -89,6 +90,7 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 | Move the hero | `W A S D` | | Hero abilities | `Q` `E` `R` `F` |
 | Pick research | Click a card at dawn | | Enter Age 2 | Button when eligible | | New map | `⟳` in the top right |
 | Rotate the brush | `R` | | Demolish a building | `X`, then click it |
+| Save now | 💾 | | Resume | Prompted on load |
 | Panels on a phone | `☰` | | Place on touch | Tap |
 
 ---
@@ -105,6 +107,7 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 | 24 research unlocks with a dawn draft | Instancing for the 240 trees; enemy animation |
 | Hero, three classes, twelve abilities, fourteen exploration sites | Save and load; touch input |
 | Seeded maps, five biomes, settlement choice | Fifteen-mission campaign |
+| Save and resume, autosaved at dawn | Cloud or exported saves |
 
 Full breakdown of every delivered item and roughly a hundred enhancements with priority and effort: **[docs/BACKLOG.md](docs/BACKLOG.md)**.
 Design plan: **[docs/Veldra_Design_Plan.pdf](docs/Veldra_Design_Plan.pdf)**.

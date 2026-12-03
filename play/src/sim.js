@@ -238,6 +238,14 @@ function placeBuildingMesh(b, modelName) {
   b.modelName = modelName;
 }
 
+// Swap a building's model to match its current type and tier.
+export function refreshBuildingMesh(b) {
+  if (!b || b.type === 'centre') return;
+  const models = b.type === 'house' ? ZONES.housing.models : ZONES[b.type]?.models;
+  if (!models) return;
+  placeBuildingMesh(b, builtModel(models, b.tier || 0));
+}
+
 // ---------------------------------------------------------------- placement
 
 export function zoneDims(type, rot = 0) {
@@ -292,8 +300,13 @@ export function placeZone(type, worldX, worldZ, rot = 0) {
   if (!z) return null;
   const [w, h] = zoneDims(type, rot);
   const c = worldToCell(worldX, worldZ);
-  const cx = c.cx - Math.floor(w / 2);
-  const cz = c.cz - Math.floor(h / 2);
+  return placeAtCell(type, c.cx - Math.floor(w / 2), c.cz - Math.floor(h / 2), rot);
+}
+
+export function placeAtCell(type, cx, cz, rot = 0) {
+  const z = ZONES[type];
+  if (!z) return null;
+  const [w, h] = zoneDims(type, rot);
   if (!canPlace(type, cx, cz, rot)) { message('Not enough clear ground there', 'warn'); return null; }
 
   clearScenery(cx, cz, w, h);
@@ -809,6 +822,7 @@ export function setPhase(p) {
     drawCards();
     sim.awaitingDraft = true;
     sim.running = false;
+    if (sim.onDawn) sim.onDawn();
   }
   if (p === 'dusk') {
     audio.play('time/dusk_horn', 0.7);
