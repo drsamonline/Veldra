@@ -52,6 +52,12 @@ Last updated: 3 December 2026.
 | 37 | Class picker, hero bar with health, experience and cooldown slots | Done | `play/index.html`, `play/src/main.js` | pending push |
 | 38 | Camera follows the hero, yielding while the player drags | Done | `play/src/world.js` | pending push |
 
+| 39 | Seeded maps: seed picks the biome and every scatter; `?seed=` reproduces a map exactly | Done | `play/src/world.js`, `play/src/main.js` | pending push |
+| 40 | Five biomes changing tree density, scale, ground colour, sky and yields | Done | `play/src/config.js` | pending push |
+| 41 | Three settlement sites offered at start, with beacons in the world | Done | `play/src/main.js` | pending push |
+| 42 | New-map control and seed shown in the build stamp | Done | `play/index.html` | pending push |
+| 43 | Balance: hero damage down, horde power +9% a night; hero now falls on nights 2 and 3 | Done | `play/src/config.js`, `play/src/sim.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |
@@ -60,7 +66,8 @@ Last updated: 3 December 2026.
 | Interface art licence | Decision. Aethelgard art is PolyForm Noncommercial | Any paid release |
 | Engine milestones M0 to M2 | Done, in prototype form | — |
 | Engine milestones M3 and M4 | Done | — |
-| Engine milestones M5 and M6 | Not started | Map generation, campaign |
+| Engine milestone M5 | Done | — |
+| Engine milestone M6 | Not started | Fifteen-mission campaign |
 | Interface panels and fonts | Not started | Playable build |
 | Particle VFX | Not started | Visual polish |
 | Enemy animation | Not started | Horde legibility |

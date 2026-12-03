@@ -207,7 +207,7 @@ export function addXp(amount) {
     hero.level += 1;
     hero.points += 1;
     hero.maxHp += 12;
-    hero.hp = hero.maxHp;
+    if (hero.alive) hero.hp = hero.maxHp;
     hero.damage += 2;
     audio.play('hero/hero_levelup', 0.6);
   }
@@ -221,6 +221,7 @@ export function damageHero(amount) {
   if (hero.hp <= 0) {
     hero.hp = 0;
     hero.alive = false;
+    if (hero.mesh) hero.mesh.visible = false;
     audio.play('voice/hero/melee_death1', 0.6);
   }
 }
@@ -228,6 +229,7 @@ export function damageHero(amount) {
 export function reviveHero() {
   hero.alive = true;
   hero.hp = hero.maxHp * 0.6;
+  if (hero.mesh) hero.mesh.visible = true;
   hero.x = 0; hero.z = 0;
 }
 

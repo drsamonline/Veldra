@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { GRID, NODE_DENSITY } from './config.js';
+import { GRID, NODE_DENSITY, MAP } from './config.js';
 
 export const state = {
   scene: null, camera: null, renderer: null, sun: null, hemi: null,
@@ -27,7 +27,15 @@ const MODEL_NAMES = [
   'Resource_Tree1', 'Resource_Rock_1', 'Resource_Gold_1', 'Mine', 'Enemy_Small', 'Wolf',
 ];
 
-export async function initWorld(canvas) {
+export function makeRng(seed) {
+  let s = (seed >>> 0) || 1;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+export async function initWorld(canvas, opts = {}) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x8fb3d9);
   scene.fog = new THREE.Fog(0x8fb3d9, 130, 330);
@@ -57,7 +65,9 @@ export async function initWorld(canvas) {
   state.scene = scene; state.camera = camera; state.renderer = renderer;
   state.sun = sun; state.hemi = hemi;
 
-  buildTerrain(scene);
+  state.biome = opts.biome || MAP.biomes.temperate;
+  state.seed = opts.seed || 1;
+  buildTerrain(scene, state.biome);
   buildGrid(scene);
 
   window.addEventListener('resize', () => {
@@ -77,16 +87,17 @@ export function terrainHeight(x, z) {
   return h * 0.35;
 }
 
-function buildTerrain(scene) {
+function buildTerrain(scene, biome) {
   const seg = 48;
   const geo = new THREE.PlaneGeometry(GRID.size + 320, GRID.size + 320, seg, seg);
   geo.rotateX(-Math.PI / 2);
 
   const pos = geo.attributes.position;
   const colours = [];
-  const c1 = new THREE.Color(0x5d7f42);   // grass
-  const c2 = new THREE.Color(0x6d8f4a);
-  const c3 = new THREE.Color(0x516f3a);
+  const [g1, g2, g3] = biome.grass;
+  const c1 = new THREE.Color(g1);
+  const c2 = new THREE.Color(g2);
+  const c3 = new THREE.Color(g3);
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
     const h = Math.sin(x * 0.06) * Math.cos(z * 0.05) * 0.7 + Math.sin(x * 0.17 + z * 0.11) * 0.28;
@@ -139,12 +150,9 @@ export function model(name) {
 }
 
 // Place scattered resource nodes: trees, rocks, gold outcrops.
-export function scatterResources(seed) {
-  let s = seed >>> 0;
-  const rnd = () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
+export function scatterResources(seed, biome) {
+  const b = biome || MAP.biomes.temperate;
+  const rnd = makeRng(seed);
   const nodes = [];
   const push = (type, modelName, count, minR, maxR, targetHeight) => {
     for (let i = 0; i < count; i++) {
@@ -167,11 +175,32 @@ export function scatterResources(seed) {
       nodes.push({ type, x, z, obj, alive: true });
     }
   };
-  push('tree', 'Resource_Tree1', NODE_DENSITY.trees, 22, GRID.half - 6, 4.6);
-  push('rock', 'Resource_Rock_1', NODE_DENSITY.rocks, 24, GRID.half - 6, 1.7);
-  push('gold', 'Resource_Gold_1', NODE_DENSITY.gold, 44, GRID.half - 6, 1.6);
+  push('tree', 'Resource_Tree1', b.trees, 22, GRID.half - 6, 4.6 * b.treeScale);
+  push('rock', 'Resource_Rock_1', b.rocks, 24, GRID.half - 6, 1.7);
+  push('gold', 'Resource_Gold_1', b.gold, 44, GRID.half - 6, 1.6);
   state.nodes = nodes;
   return nodes;
+}
+
+export function showCandidates(cells, cellCentre) {
+  const group = new THREE.Group();
+  for (const c of cells) {
+    const p = cellCentre(c.cx, c.cz);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(3.4, 4.2, 24),
+      new THREE.MeshBasicMaterial({ color: 0xd89a4e, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(p.x, terrainHeight(p.x, p.z) + 0.15, p.z);
+    const post = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.18, 6, 6),
+      new THREE.MeshBasicMaterial({ color: 0xd89a4e, transparent: true, opacity: 0.55 })
+    );
+    post.position.set(p.x, terrainHeight(p.x, p.z) + 3, p.z);
+    group.add(ring, post);
+  }
+  state.scene.add(group);
+  return group;
 }
 
 // ---------------------------------------------------------------- camera

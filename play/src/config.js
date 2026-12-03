@@ -107,6 +107,8 @@ export const ECON = {
 export const HORDE = {
   baseBudget: 40,
   growth: 1.45,
+  // each night makes the horde itself tougher, not just more numerous
+  powerPerNight: 0.09,
   units: {
     raider: { name: 'Raider', cost: 6, hp: 30, damage: 6, speed: 3.6, model: 'Enemy_Small', height: 1.9, unlock: 1, colour: 0x8a4a4a },
     swarm:  { name: 'Swarm',  cost: 3, hp: 15, damage: 3, speed: 5.5, model: 'Enemy_Small', height: 1.2, unlock: 2, colour: 0x6a5a8a },
@@ -181,7 +183,7 @@ export const HERO = {
   classes: {
     warden: {
       name: 'Warden', blurb: 'Ranged control. Best at the wall, weakest alone outside it.',
-      hp: 130, damage: 13, range: 11, speed: 5.4, colour: 0x2f7f6e, ranged: true,
+      hp: 130, damage: 9, range: 11, speed: 5.4, colour: 0x2f7f6e, ranged: true,
       abilities: [
         { id: 'volley', name: 'Volley', key: 'Q', cooldown: 9, damage: 22, radius: 7, targets: 3, desc: 'Hits three enemies within 7 m' },
         { id: 'snare', name: 'Snare', key: 'E', cooldown: 12, root: 3, radius: 6, desc: 'Roots enemies for 3 s' },
@@ -191,7 +193,7 @@ export const HERO = {
     },
     bastion: {
       name: 'Bastion', blurb: 'Holds a breach. The class that makes walls matter more.',
-      hp: 210, damage: 17, range: 2.6, speed: 4.6, colour: 0x8a5a3a, ranged: false,
+      hp: 210, damage: 12, range: 2.6, speed: 4.6, colour: 0x8a5a3a, ranged: false,
       abilities: [
         { id: 'shield', name: 'Shield Wall', key: 'Q', cooldown: 13, block: 0.6, seconds: 4, desc: 'Blocks 60% of damage for 4 s' },
         { id: 'cleave', name: 'Cleave', key: 'E', cooldown: 8, damage: 26, radius: 4.5, desc: 'Hits everything within 4.5 m' },
@@ -201,7 +203,7 @@ export const HERO = {
     },
     ember: {
       name: 'Ember', blurb: 'Area denial. Best against Swarm and Flier nights.',
-      hp: 150, damage: 12, range: 4.5, speed: 5.0, colour: 0xb04a2a, ranged: false,
+      hp: 150, damage: 9, range: 4.5, speed: 5.0, colour: 0xb04a2a, ranged: false,
       abilities: [
         { id: 'blast', name: 'Emberblast', key: 'Q', cooldown: 8, damage: 30, radius: 5, desc: 'Burst for 30 within 5 m' },
         { id: 'ward', name: 'Ward', key: 'E', cooldown: 15, armour: 0.2, seconds: 6, desc: 'Allies take 20% less for 6 s' },
@@ -213,3 +215,44 @@ export const HERO = {
 };
 
 export const SITE_COUNT = 14;
+
+// ---------------------------------------------------------------- world generation
+
+export const MAP = {
+  // Only one tree model ships in the prototype, so biomes differ by density,
+  // scale, ground colour and yield rather than by species.
+  biomes: {
+    temperate: {
+      name: 'Temperate', trees: 150, treeScale: 1.0, rocks: 55, gold: 14,
+      grass: [0x5d7f42, 0x6d8f4a, 0x516f3a], sky: 0x8fb3d9,
+      wood: 1.0, food: 1.0, stone: 1.0, goldYield: 1.0,
+      note: 'Baseline. Wood and food in balance.',
+    },
+    boreal: {
+      name: 'Boreal', trees: 215, treeScale: 1.15, rocks: 42, gold: 10,
+      grass: [0x47664a, 0x527a52, 0x3a553c], sky: 0x9db4cc,
+      wood: 1.3, food: 0.9, stone: 1.0, goldYield: 0.9,
+      note: 'Thick timber, thin harvest. A fast start and a hungry middle.',
+    },
+    arid: {
+      name: 'Arid oasis', trees: 58, treeScale: 0.85, rocks: 95, gold: 26,
+      grass: [0x9a8a52, 0xa89a62, 0x877744], sky: 0xc9b98a,
+      wood: 0.6, food: 0.85, stone: 1.25, goldYield: 1.25,
+      note: 'Little wood, plenty of stone and gold.',
+    },
+    blighted: {
+      name: 'Blighted', trees: 105, treeScale: 0.9, rocks: 72, gold: 16,
+      grass: [0x4a4a3c, 0x555546, 0x3b3b30], sky: 0x6a6a72,
+      wood: 0.75, food: 0.8, stone: 1.0, goldYield: 1.0,
+      note: 'Dead ground. Everything yields less and the nights feel longer.',
+    },
+    meadow: {
+      name: 'Meadow', trees: 118, treeScale: 1.0, rocks: 34, gold: 12,
+      grass: [0x6f9550, 0x7fa85c, 0x5d8044], sky: 0x9fc4e0,
+      wood: 0.9, food: 1.2, stone: 0.85, goldYield: 1.0,
+      note: 'Open and generous with food, poor in stone.',
+    },
+  },
+  siteCount: 3,
+  minSiteGap: 26,
+};

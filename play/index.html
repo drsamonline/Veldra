@@ -151,6 +151,12 @@
   .ab.dead .cd { background: rgba(120,20,20,.75); }
 
   /* class picker */
+  #picksite {
+    position: fixed; inset: 0; display: none; place-items: center; z-index: 27;
+    background: rgba(6, 9, 7, 0.86); backdrop-filter: blur(4px);
+  }
+  #picksite.shown { display: grid; }
+
   #pickclass {
     position: fixed; inset: 0; display: none; place-items: center; z-index: 26;
     background: rgba(6, 9, 7, 0.86); backdrop-filter: blur(4px);
@@ -255,6 +261,7 @@
   <div class="sep"></div>
   <div class="stat"><span class="phase" id="phase">DAWN</span><span class="v" id="timer">0s</span></div>
   <div class="stat"><span class="v" id="day">Day 1</span></div>
+  <div class="stat"><span class="v" id="biome" style="color:var(--dim);font-size:11px">—</span></div>
 </div>
 
 <div id="palette-panel" class="panel">
@@ -276,6 +283,7 @@
   <button class="spd" data-speed="1">1×</button>
   <button class="spd" data-speed="2">2×</button>
   <button class="spd" data-speed="3">3×</button>
+  <button class="spd" id="newmap" title="New map, new seed">⟳</button>
 </div>
 
 <button id="age-btn">Enter Age 2</button>
@@ -297,6 +305,14 @@
   <div class="hero-hp"><i id="hero-hp-fill"></i></div>
   <div class="hero-xp"><i id="hero-xp-fill"></i></div>
   <div class="abilities" id="abilities"></div>
+</div>
+
+<div id="picksite">
+  <div class="pick-card">
+    <h2>Where do you settle?</h2>
+    <p class="sub" id="picksite-sub">Three sites. Each one decides what the town can reach.</p>
+    <div class="cards" id="site-cards"></div>
+  </div>
 </div>
 
 <div id="pickclass">

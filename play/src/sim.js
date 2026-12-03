@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
-  RESEARCH, AGE2,
+  RESEARCH, AGE2, MAP,
 } from './config.js';
-import { state, model, audio, setDaylight, terrainHeight } from './world.js';
+import { state, model, audio, setDaylight, terrainHeight, makeRng } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 
 const N = GRID.cells;
@@ -162,7 +162,7 @@ function stepAge(dt) {
 
 // ---------------------------------------------------------------- setup
 
-export function initSim() {
+export function initSim(opts = {}) {
   sim.buildings.length = 0;
   sim.zones.length = 0;
   sim.queue.length = 0;
@@ -181,8 +181,13 @@ export function initSim() {
   sim.running = true;
   sim.waveSpawnedThisNight = false;
 
+  const site = opts.site || { cx: Math.floor(N / 2) - 3, cz: Math.floor(N / 2) - 3 };
+  sim.biome = opts.biome || MAP.biomes.temperate;
+  sim.seed = opts.seed || 1;
+  sim.rng = makeRng((opts.seed || 1) ^ 0x9e3779b9);
+
   const centre = {
-    type: 'centre', tier: 0, cx: N / 2 - 5, cz: N / 2 - 5,
+    type: 'centre', tier: 0, cx: site.cx, cz: site.cz,
     w: TOWN_CENTRE.footprint[0], h: TOWN_CENTRE.footprint[1],
     built: true, hp: TOWN_CENTRE.hp, maxHp: TOWN_CENTRE.hp, progress: 1,
   };
@@ -357,8 +362,13 @@ function stepProduction(dt) {
     const z = ZONES[b.type];
     if (!z) continue;
     const mult = (ECON.tierOutput[b.tier] || 1) * outputMultiplier(b.type, m);
+    const bio = sim.biome || MAP.biomes.temperate;
     for (const [res, rate] of Object.entries(z.output || {})) {
       let r = rate * mult;
+      if (res === 'wood') r *= bio.wood;
+      else if (res === 'food') r *= bio.food;
+      else if (res === 'stone') r *= bio.stone;
+      else if (res === 'gold') r *= bio.goldYield;
       if (res === 'gold' && b.type === 'market') r += m.marketGold;
       sim.resources[res] = Math.min(sim.storage[res] ?? ECON.baseStorage,
         (sim.resources[res] ?? 0) + r * dt);
@@ -499,13 +509,13 @@ function spawnWave() {
   const n = sim.waveNumber;
   let budget = Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, n - 1));
   const roster = Object.entries(HORDE.units).filter(([, u]) => u.unlock <= n);
-  const edge = Math.floor(Math.random() * 4);
+  const edge = Math.floor(sim.rng() * 4);
   audio.play('horde/horde_roar', 0.7);
 
   while (budget > 0) {
     const affordable = roster.filter(([, u]) => u.cost <= budget);
     if (affordable.length === 0) break;   // nothing left the budget can buy
-    const [key, u] = affordable[Math.floor(Math.random() * affordable.length)];
+    const [key, u] = affordable[Math.floor(sim.rng() * affordable.length)];
     budget -= u.cost;
     const p = edgePoint(edge);
     sim.enemies.push(makeEnemy(key, u, p.x, p.z));
@@ -533,8 +543,10 @@ function makeEnemy(key, u, x, z) {
     m.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(u.colour); } });
     state.scene.add(m);
   }
+  const power = 1 + HORDE.powerPerNight * Math.max(0, sim.waveNumber - 1);
   return {
-    kind: 'enemy', key, hp: u.hp, maxHp: u.hp, damage: u.damage, speed: u.speed,
+    kind: 'enemy', key, hp: u.hp * power, maxHp: u.hp * power,
+    damage: u.damage * power, speed: u.speed,
     flying: !!u.flying, x, z, mesh: m, dead: false, target: null,
   };
 }

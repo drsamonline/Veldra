@@ -1,8 +1,8 @@
 // Veldra — bootstrap, frame loop, interface.
 
 import * as THREE from 'three';
-import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL, HERO } from './config.js';
-import { initWorld, state, pickGround, panCamera, audio, updateCamera, scatterResources, terrainHeight, followTarget } from './world.js';
+import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL, HERO, MAP, RESEARCH } from './config.js';
+import { initWorld, state, pickGround, panCamera, audio, updateCamera, scatterResources, terrainHeight, followTarget, makeRng, showCandidates } from './world.js';
 import {
   sim, initSim, placeZone, canPlace, updateSim, phaseLength,
   message, cellCentre, worldToCell, builders, setPhase,
@@ -10,7 +10,8 @@ import {
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld } from './hero.js';
 
-const BUILD = 'v0.6.0 · 2026-12-03';
+const BUILD = 'v0.7.0 · 2026-12-03';
+const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
 let rendering = true;
@@ -24,29 +25,82 @@ const el = (id) => document.getElementById(id);
 
 async function boot() {
   const canvas = el('view');
-  await initWorld(canvas);
-  scatterResources(20261203);
-  initSim();
-  // Test and debug handle. Not part of the interface.
-  window.__RESEARCH_BY_ID = Object.fromEntries(
-    (await import('./config.js')).RESEARCH.map((r) => [r.id, r])
-  );
-  window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
-    takeCard, canAdvanceAge, advanceAge, mods, setSpeed,
-    hero, setRendering: (v) => { rendering = v; },
-    setSimLoop: (v) => { simLoop = v; } };
-  buildPalette();
-  makeGhost();
-  bindHeroKeys();
-  renderClassPicker();
-  document.querySelectorAll('.spd').forEach((b) => {
-    b.addEventListener('click', () => setSpeed(Number(b.dataset.speed)));
+
+  const params = new URLSearchParams(location.search);
+  const seed = Number(params.get('seed')) || Math.floor(Math.random() * 1e9);
+  const rng = makeRng(seed);
+  const biomeKeys = Object.keys(MAP.biomes);
+  const biomeKey = params.get('biome') && MAP.biomes[params.get('biome')]
+    ? params.get('biome') : biomeKeys[Math.floor(rng() * biomeKeys.length)];
+  const biome = MAP.biomes[biomeKey];
+
+  await initWorld(canvas, { seed, biome });
+  scatterResources(seed, biome);
+
+  window.__map = { seed, biomeKey, biome };
+
+  const candidates = makeCandidates(rng);
+  const markers = showCandidates(candidates, cellCentre);
+  renderSitePicker(candidates, biome, (chosen) => {
+    state.scene.remove(markers);
+    initSim({ site: chosen, biome, seed });
+    window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
+      takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero,
+      setRendering: (v) => { rendering = v; },
+      setSimLoop: (v) => { simLoop = v; } };
+    buildPalette();
+    makeGhost();
+    bindHeroKeys();
+    renderClassPicker();
   });
-  setSpeed(1);
+
   bindInput(canvas);
-  el('build-stamp').textContent = BUILD;
+  el('build-stamp').textContent = `${BUILD} · seed ${seed}`;
+  el('biome').textContent = biome.name;
   el('loading').classList.add('hidden');
   requestAnimationFrame(frame);
+}
+
+function makeCandidates(rng) {
+  const out = [];
+  const base = rng() * Math.PI * 2;
+  for (let i = 0; i < MAP.siteCount; i++) {
+    const a = base + (i * Math.PI * 2) / MAP.siteCount + (rng() - 0.5) * 0.5;
+    const r = MAP.minSiteGap + rng() * 12;
+    const cx = Math.round((Math.cos(a) * r + GRID.half) / GRID.cellSize) - 3;
+    const cz = Math.round((Math.sin(a) * r + GRID.half) / GRID.cellSize) - 3;
+    out.push({
+      cx: Math.max(4, Math.min(GRID.cells - 11, cx)),
+      cz: Math.max(4, Math.min(GRID.cells - 11, cz)),
+      angle: a,
+    });
+  }
+  return out;
+}
+
+function renderSitePicker(candidates, biome, onPick) {
+  const wrap = el('site-cards');
+  el('picksite-sub').textContent =
+    `${biome.name}. ${biome.note}`;
+  const compass = (a) => {
+    const n = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    return ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'][
+      Math.round(n / (Math.PI / 4)) % 8
+    ];
+  };
+  wrap.innerHTML = candidates.map((c, i) => `
+    <button class="rcard" data-i="${i}">
+      <span class="branch" style="color:#7fa85c">site ${i + 1}</span>
+      <span class="rname">${compass(c.angle).replace(/^./, (s) => s.toUpperCase())} ground</span>
+      <span class="rdesc">${Math.round(c.cx)} · ${Math.round(c.cz)} on the grid</span>
+    </button>`).join('');
+  wrap.querySelectorAll('.rcard').forEach((b) => {
+    b.addEventListener('click', () => {
+      el('picksite').classList.remove('shown');
+      onPick(candidates[Number(b.dataset.i)]);
+    });
+  });
+  el('picksite').classList.add('shown');
 }
 
 function renderClassPicker() {
@@ -218,7 +272,7 @@ function renderChips() {
   const wrap = el('chips');
   if (!sim.research.length) { wrap.innerHTML = '<span class="chips-empty">Nothing yet</span>'; return; }
   const items = sim.research.map((id) => {
-    const r = window.__RESEARCH_BY_ID?.[id];
+    const r = RESEARCH_BY_ID[id];
     return `<span class="chip ${r ? r.branch : ''}">${r ? r.name : id}</span>`;
   });
   wrap.innerHTML = items.join('');
@@ -301,6 +355,7 @@ function updateHud(dt) {
 }
 
 el('restart').addEventListener('click', () => location.reload());
+el('newmap').addEventListener('click', () => { location.search = ''; });
 el('age-btn').addEventListener('click', () => { advanceAge(); updateHud(1); });
 
 boot().catch((err) => {
