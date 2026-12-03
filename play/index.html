@@ -160,6 +160,15 @@
   .ab.dead .cd { background: rgba(120,20,20,.75); }
 
   /* class picker */
+  #missions, #victory {
+    position: fixed; inset: 0; display: none; place-items: center; z-index: 29;
+    background: rgba(6, 9, 7, 0.92); backdrop-filter: blur(4px);
+  }
+  #missions.shown, #victory.shown { display: grid; }
+  #missions .rcard, #victory .rcard { width: 200px; }
+  .rcard.locked { opacity: .38; cursor: not-allowed; }
+  .rcard.done .rname::after { content: ' ✓'; color: #7fa85c; }
+
   #resume {
     position: fixed; inset: 0; display: none; place-items: center; z-index: 28;
     background: rgba(6, 9, 7, 0.9); backdrop-filter: blur(4px);
@@ -336,6 +345,33 @@
   <div class="hero-hp"><i id="hero-hp-fill"></i></div>
   <div class="hero-xp"><i id="hero-xp-fill"></i></div>
   <div class="abilities" id="abilities"></div>
+</div>
+
+<div id="missions">
+  <div class="pick-card">
+    <h2>The campaign</h2>
+    <p class="sub">Five nights to learn the town. Each one asks for something different.</p>
+    <div class="cards" id="mission-cards" style="flex-wrap:wrap;max-width:660px"></div>
+  </div>
+</div>
+
+<div id="victory">
+  <div class="pick-card" style="text-align:center">
+    <h2 id="victory-title">Objective complete</h2>
+    <p class="sub" id="victory-sub">—</p>
+    <div class="cards" style="justify-content:center">
+      <button class="rcard" id="victory-next" style="width:200px">
+        <span class="branch" style="color:#7fa85c">next</span>
+        <span class="rname">Next mission</span>
+        <span class="rdesc" id="victory-next-desc">—</span>
+      </button>
+      <button class="rcard" id="victory-free" style="width:200px">
+        <span class="branch" style="color:#d89a4e">free</span>
+        <span class="rname">Keep playing</span>
+        <span class="rdesc">Stay in this town with no objective.</span>
+      </button>
+    </div>
+  </div>
 </div>
 
 <div id="resume">

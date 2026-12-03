@@ -12,6 +12,7 @@ export function serialize() {
     savedAt: new Date().toISOString(),
     seed: sim.seed,
     biomeKey: sim.biomeKey || null,
+    missionId: sim.mission ? sim.mission.id : null,
     site: { cx: sim.townCentre.cx, cz: sim.townCentre.cz },
     clock: { phase: sim.phase, phaseTime: sim.phaseTime, dayNumber: sim.dayNumber, speed: sim.speed },
     resources: { ...sim.resources },

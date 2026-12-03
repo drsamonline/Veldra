@@ -78,6 +78,10 @@ Last updated: 3 December 2026.
 | 59 | Mute button in the top bar | Done | `play/index.html` | pending push |
 | 60 | Units hop and sway while moving instead of sliding | Done | `play/src/sim.js` | pending push |
 
+| 61 | Defeated units topple and sink instead of vanishing | Done | `play/src/sim.js` | pending push |
+| 62 | Campaign: five missions with objectives, unlock chain kept in the browser, victory screen | Done | `play/src/missions.js`, `play/src/main.js` | pending push |
+| 63 | Saves now record the mission, so resuming keeps the objective | Done | `play/src/save.js`, `play/src/main.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |
@@ -87,7 +91,7 @@ Last updated: 3 December 2026.
 | Engine milestones M0 to M2 | Done, in prototype form | — |
 | Engine milestones M3 and M4 | Done | — |
 | Engine milestone M5 | Done | — |
-| Engine milestone M6 | Not started | Fifteen-mission campaign |
+| Engine milestone M6 | Started: framework plus five missions | Fifteen missions and story |
 | Interface panels and fonts | Not started | Playable build |
 | Particle VFX | Not started | Visual polish |
 | Enemy animation | Not started | Horde legibility |

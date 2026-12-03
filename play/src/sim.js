@@ -7,6 +7,7 @@ import {
 } from './config.js';
 import { state, model, audio, setDaylight, terrainHeight, makeRng } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
+import { checkObjective } from './missions.js';
 
 const N = GRID.cells;
 let garrisonTimer = 0;
@@ -42,6 +43,8 @@ export const sim = {
   advancing: false,
   pins: [],
   spawnEdges: [],
+  corpses: [],
+  mission: null,
 };
 
 const cellIndex = (cx, cz) => cz * N + cx;
@@ -185,6 +188,8 @@ export function initSim(opts = {}) {
   sim.biome = opts.biome || MAP.biomes.temperate;
   sim.seed = opts.seed || 1;
   sim.rng = makeRng((opts.seed || 1) ^ 0x9e3779b9);
+  sim.mission = opts.mission || null;
+  sim.missionComplete = false;
 
   const centre = {
     type: 'centre', tier: 0, cx: site.cx, cz: site.cz,
@@ -789,15 +794,29 @@ function stepCombat(dt) {
     }
     if (!e.dead && e.hp <= 0) {
       e.dead = true;
-      if (e.mesh) state.scene.remove(e.mesh);
+      if (e.mesh) sim.corpses.push({ mesh: e.mesh, t: 0, fall: e.key === 'brute' ? 1.2 : 0.8 });
       addXp(28);
     }
   }
   for (const s of sim.soldiers) {
     if (!s.dead && s.hp <= 0) {
       s.dead = true;
-      if (s.mesh) state.scene.remove(s.mesh);
+      if (s.mesh) sim.corpses.push({ mesh: s.mesh, t: 0, fall: 0.9 });
       sim.population = Math.max(1, sim.population - 1);
+    }
+  }
+
+  // topple, then sink and disappear
+  for (let i = sim.corpses.length - 1; i >= 0; i--) {
+    const c = sim.corpses[i];
+    c.t += dt;
+    const k = Math.min(1, c.t / 0.45);
+    if (c.mesh) {
+      c.mesh.rotation.x = -k * Math.PI * 0.42;
+      if (c.t > c.fall) c.mesh.position.y -= dt * 1.6;
+      if (c.t > c.fall + 0.5) { state.scene.remove(c.mesh); sim.corpses.splice(i, 1); }
+    } else {
+      sim.corpses.splice(i, 1);
     }
   }
   sim.enemies = sim.enemies.filter((e) => !e.dead);
@@ -823,6 +842,8 @@ export function setPhase(p) {
     sim.lastNightLosses = Math.round(sim.lastNightLosses * 0.5);
     sim.enemies.forEach((e) => { if (e.mesh) state.scene.remove(e.mesh); });
     sim.enemies = [];
+    for (const c of sim.corpses) if (c.mesh) state.scene.remove(c.mesh);
+    sim.corpses = [];
     if (mods().dawnRepair) repairWalls();
     for (const b of sim.buildings) {
       if (b.type === 'wall' && b.built) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.25);
@@ -830,6 +851,13 @@ export function setPhase(p) {
     if (!hero.alive) { reviveHero(); message('The hero returns at dawn', 'good'); }
     audio.play('time/dawn_bell', 0.7);
     message(`Dawn. Day ${sim.dayNumber}.`, 'good');
+    if (sim.mission && !sim.missionComplete && checkObjective(sim)) {
+      sim.missionComplete = true;
+      sim.running = false;
+      message(`Objective complete: ${sim.mission.name}`, 'good');
+      if (sim.onMissionComplete) sim.onMissionComplete(sim.mission);
+      return;
+    }
     drawCards();
     sim.awaitingDraft = true;
     sim.running = false;

@@ -10,6 +10,7 @@ import {
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld } from './hero.js';
 import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
+import { MISSIONS, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 
 const BUILD = 'v0.7.0 · 2026-12-03';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
@@ -39,11 +40,19 @@ async function boot() {
   }
 
   const params = new URLSearchParams(location.search);
-  const seed = Number(params.get('seed')) || Math.floor(Math.random() * 1e9);
+  const campaign = loadCampaign();
+  const forced = Number(params.get('mission'));
+  const mission = params.get('free') ? null
+    : (forced ? MISSIONS.find((x) => x.id === forced) || null : await askMission(campaign));
+
+  const seed = mission
+    ? 7000 + mission.id * 31
+    : (Number(params.get('seed')) || Math.floor(Math.random() * 1e9));
   const rng = makeRng(seed);
   const biomeKeys = Object.keys(MAP.biomes);
-  const biomeKey = params.get('biome') && MAP.biomes[params.get('biome')]
-    ? params.get('biome') : biomeKeys[Math.floor(rng() * biomeKeys.length)];
+  const biomeKey = mission ? mission.biome
+    : (params.get('biome') && MAP.biomes[params.get('biome')]
+      ? params.get('biome') : biomeKeys[Math.floor(rng() * biomeKeys.length)]);
   const biome = MAP.biomes[biomeKey];
 
   await initWorld(canvas, { seed, biome });
@@ -56,8 +65,9 @@ async function boot() {
   const markers = showCandidates(candidates, cellCentre);
   renderSitePicker(candidates, biome, (chosen) => {
     state.scene.remove(markers);
-    initSim({ site: chosen, biome, seed });
+    initSim({ site: chosen, biome, seed, mission });
     sim.biomeKey = biomeKey;
+    sim.onMissionComplete = (mm) => onMissionComplete(mm, campaign);
     window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
       takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero,
       setRendering: (v) => { rendering = v; },
@@ -106,6 +116,54 @@ function demolishAt(p) {
   return true;
 }
 
+function askMission(campaign) {
+  return new Promise((resolve) => {
+    const wrap = el('mission-cards');
+    const cards = MISSIONS.map((mi) => {
+      const locked = mi.id > campaign.unlocked;
+      const done = campaign.completed.includes(mi.id);
+      return `<button class="rcard${locked ? ' locked' : ''}${done ? ' done' : ''}" data-id="${mi.id}" ${locked ? 'disabled' : ''}>
+        <span class="branch" style="color:#d89a4e">mission ${mi.id}</span>
+        <span class="rname">${mi.name}</span>
+        <span class="rdesc">${objectiveText(mi)}</span>
+      </button>`;
+    }).join('');
+    wrap.innerHTML = cards + `<button class="rcard" data-free="1">
+      <span class="branch" style="color:#7fa85c">free</span>
+      <span class="rname">Free play</span>
+      <span class="rdesc">Endless survival on a random map.</span>
+    </button>`;
+    wrap.querySelectorAll('.rcard').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (b.classList.contains('locked')) return;
+        el('missions').classList.remove('shown');
+        resolve(b.dataset.free ? null : MISSIONS.find((x) => x.id === Number(b.dataset.id)));
+      });
+    });
+    el('missions').classList.add('shown');
+  });
+}
+
+function onMissionComplete(mission, campaign) {
+  const next = MISSIONS.find((x) => x.id === mission.id + 1);
+  campaign.completed = [...new Set([...campaign.completed, mission.id])];
+  campaign.unlocked = Math.max(campaign.unlocked, next ? next.id : mission.id);
+  saveCampaign(campaign);
+  clearSave();
+
+  el('victory-title').textContent = `${mission.name} complete`;
+  el('victory-sub').textContent = next ? `Mission ${next.id} unlocked: ${next.name}` : 'That is the campaign.';
+  el('victory-next').style.display = next ? '' : 'none';
+  el('victory-next-desc').textContent = next ? objectiveText(next) : '';
+  el('victory-next').onclick = () => { location.search = next ? `?mission=${next.id}` : '?free=1'; };
+  el('victory-free').onclick = () => {
+    el('victory').classList.remove('shown');
+    sim.running = true;
+    sim.mission = null;
+  };
+  el('victory').classList.add('shown');
+}
+
 function askResume(saved) {
   return new Promise((resolve) => {
     el('resume-detail').textContent =
@@ -130,8 +188,10 @@ async function startFromSave(canvas, data) {
   window.__map = { seed: data.seed, biomeKey, biome };
   window.__save = { writeSave, clearSave, readSave };
 
-  initSim({ site: data.site, biome, seed: data.seed });
+  const mission = data.missionId ? (MISSIONS.find((x) => x.id === data.missionId) || null) : null;
+  initSim({ site: data.site, biome, seed: data.seed, mission });
   sim.biomeKey = biomeKey;
+  sim.onMissionComplete = (mm) => onMissionComplete(mm, loadCampaign());
   restore(data);
 
   window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
