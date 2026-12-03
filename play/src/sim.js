@@ -5,7 +5,7 @@ import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
   RESEARCH, AGE2,
 } from './config.js';
-import { state, model, audio, setDaylight } from './world.js';
+import { state, model, audio, setDaylight, terrainHeight } from './world.js';
 
 const N = GRID.cells;
 let garrisonTimer = 0;
@@ -208,11 +208,13 @@ function placeBuildingMesh(b, modelName) {
   const box = new THREE.Box3().setFromObject(m);
   const size = new THREE.Vector3();
   box.getSize(size);
-  const target = b.w * GRID.cellSize * 0.92;
+  // Fit the plot, but never let a wide model blow up into a deck: cap the height too.
+  const plot = b.w * GRID.cellSize * 0.9;
   const widest = Math.max(size.x, size.z, 0.01);
-  const s = target / widest;
+  const cap = ZONES[b.type]?.heightCap || TOWN_CENTRE.heightCap || 8;
+  const s = Math.min(plot / widest, cap / Math.max(size.y, 0.01));
   m.scale.setScalar(s);
-  m.position.y = -box.min.y * s;
+  m.position.y = terrainHeight(pos.x, pos.z) - box.min.y * s;
   state.scene.add(m);
   b.mesh = m;
   b.modelName = modelName;
@@ -245,6 +247,21 @@ export function constructionModel(models) {
   return models[0];
 }
 
+function clearScenery(cx, cz, w, h) {
+  if (!state.nodes) return;
+  const x0 = -GRID.half + cx * GRID.cellSize;
+  const z0 = -GRID.half + cz * GRID.cellSize;
+  const x1 = x0 + w * GRID.cellSize;
+  const z1 = z0 + h * GRID.cellSize;
+  for (const n of state.nodes) {
+    if (!n.alive) continue;
+    if (n.x > x0 - 1.5 && n.x < x1 + 1.5 && n.z > z0 - 1.5 && n.z < z1 + 1.5) {
+      n.alive = false;
+      if (n.obj) state.scene.remove(n.obj);
+    }
+  }
+}
+
 export function placeZone(type, worldX, worldZ) {
   const z = ZONES[type];
   if (!z) return null;
@@ -254,6 +271,7 @@ export function placeZone(type, worldX, worldZ) {
   const cz = c.cz - Math.floor(h / 2);
   if (!canPlace(type, cx, cz)) { message('Not enough clear ground there', 'warn'); return null; }
 
+  clearScenery(cx, cz, w, h);
   const zone = { id: sim.zones.length, type, cx, cz, w, h, slots: [] };
   sim.zones.push(zone);
   occupy({ cx, cz, w, h }, 1);
@@ -484,8 +502,10 @@ function edgePoint(edge) {
 function makeEnemy(key, u, x, z) {
   const m = model(u.model);
   if (m) {
-    m.scale.setScalar(u.scale);
-    m.position.set(x, 0, z);
+    const box = new THREE.Box3().setFromObject(m);
+    const h = Math.max(box.max.y - box.min.y, 0.01);
+    m.scale.setScalar((u.height || 1.9) / h);
+    m.position.set(x, terrainHeight(x, z), z);
     m.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(u.colour); } });
     state.scene.add(m);
   }
@@ -503,8 +523,10 @@ function makeSoldier(kind, x, z) {
     : { ...base, hp: base.hp * (1 + m.soldierHp), damage: base.damage * (1 + m.soldierDamage) };
   const mesh = model(def.model);
   if (mesh) {
-    mesh.scale.setScalar(def.scale);
-    mesh.position.set(x, 0, z);
+    const box = new THREE.Box3().setFromObject(mesh);
+    const h = Math.max(box.max.y - box.min.y, 0.01);
+    mesh.scale.setScalar((def.height || 1.9) / h);
+    mesh.position.set(x, terrainHeight(x, z), z);
     mesh.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(def.colour); } });
     state.scene.add(mesh);
   }
@@ -604,7 +626,7 @@ function stepCombat(dt) {
     e.x += (dx / len) * e.speed * dt;
     e.z += (dz / len) * e.speed * dt;
     if (e.mesh) {
-      e.mesh.position.set(e.x, e.flying ? 2.4 : 0, e.z);
+      e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + (e.flying ? 2.6 : 0), e.z);
       e.mesh.rotation.y = Math.atan2(dx, dz);
     }
 
@@ -641,7 +663,7 @@ function stepCombat(dt) {
       }
     }
     if (s.mesh) {
-      s.mesh.position.set(s.x, 0, s.z);
+      s.mesh.position.set(s.x, terrainHeight(s.x, s.z), s.z);
       if (best) s.mesh.rotation.y = Math.atan2(best.x - s.x, best.z - s.z);
     }
   }

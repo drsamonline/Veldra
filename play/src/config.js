@@ -20,59 +20,59 @@ export const CLOCK = {
 // Zone catalogue. footprint is in cells. tierModels maps tier -> glTF name.
 export const ZONES = {
   lumber: {
-    label: 'Lumber Camp', key: '1', footprint: [6, 6], colour: 0x6b8e4e,
+    label: 'Lumber Camp', key: '1', footprint: [5, 5], colour: 0x6b8e4e, heightCap: 7,
     cost: { wood: 30 }, output: { wood: 0.5 },
     needs: 'forest', models: null, cat: 'econ',
   },
   quarry: {
-    label: 'Quarry', key: '2', footprint: [5, 5], colour: 0x8a8a8a,
+    label: 'Quarry', key: '2', footprint: [4, 4], colour: 0x8a8a8a, heightCap: 5,
     cost: { wood: 20, stone: 10 }, output: { stone: 0.35 },
     needs: 'rock', models: null, cat: 'econ',
   },
   farm: {
-    label: 'Farm', key: '3', footprint: [7, 7], colour: 0xc9b458,
+    label: 'Farm', key: '3', footprint: [6, 6], colour: 0xc9b458, heightCap: 3,
     cost: { wood: 25 }, output: { food: 0.6 },
     needs: null, cat: 'econ',
     models: ['Farm_FirstAge_Level1', 'Farm_FirstAge_Level2', 'Farm_FirstAge_Level3'],
   },
   housing: {
-    label: 'Housing', key: '4', footprint: [8, 8], colour: 0xc98a5e,
+    label: 'Housing', key: '4', footprint: [6, 6], colour: 0xc98a5e, heightCap: 6,
     cost: { wood: 20, stone: 5 }, output: {}, cat: 'econ',
     models: ['Houses_FirstAge_1_Level1', 'Houses_FirstAge_1_Level2', 'Houses_FirstAge_1_Level3'],
     capacity: [6, 10, 16],
   },
   storage: {
-    label: 'Warehouse', key: '5', footprint: [7, 7], colour: 0x9a7b52,
+    label: 'Warehouse', key: '5', footprint: [5, 5], colour: 0x9a7b52, heightCap: 6,
     cost: { wood: 50, stone: 20 }, output: {}, cat: 'econ',
     models: ['Storage_FirstAge_Level1', 'Storage_FirstAge_Level2', 'Storage_FirstAge_Level2'],
     storage: [400, 800, 1200],
   },
   market: {
-    label: 'Market', key: '6', footprint: [6, 6], colour: 0xb0723c,
+    label: 'Market', key: '6', footprint: [4, 4], colour: 0xb0723c, heightCap: 5,
     cost: { wood: 40, gold: 20 }, output: { gold: 0.10 }, cat: 'econ',
     models: ['Market_FirstAge_Level1', 'Market_FirstAge_Level1', 'Market_FirstAge_Level1'],
     happiness: 8,
   },
   barracks: {
-    label: 'Barracks', key: '7', footprint: [7, 7], colour: 0x8b4a3a,
+    label: 'Barracks', key: '7', footprint: [5, 5], colour: 0x8b4a3a, heightCap: 9,
     cost: { wood: 60, stone: 40 }, output: {}, cat: 'mil',
     models: ['Barracks_FirstAge_Level1', 'Barracks_FirstAge_Level2', 'Barracks_FirstAge_Level3'],
     soldierCap: [4, 7, 10],
   },
   archery: {
-    label: 'Archery Range', key: '8', footprint: [7, 7], colour: 0x7a6a3a,
+    label: 'Archery Range', key: '8', footprint: [5, 5], colour: 0x7a6a3a, heightCap: 7,
     cost: { wood: 60, stone: 30 }, output: {}, cat: 'mil',
     models: ['Archery_FirstAge_Level1', 'Archery_FirstAge_Level1', 'Archery_FirstAge_Level1'],
     archerCap: [4, 7, 10],
   },
   wall: {
-    label: 'Wall', key: '9', footprint: [2, 2], colour: 0x9d9d9d,
+    label: 'Wall', key: '9', footprint: [2, 2], colour: 0x9d9d9d, heightCap: 3,
     cost: { stone: 15, wood: 5 }, output: {}, cat: 'mil',
     models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
     hp: [400, 400, 400], buildSeconds: 30,
   },
   tower: {
-    label: 'Watchtower', key: '0', footprint: [3, 3], colour: 0x777777,
+    label: 'Watchtower', key: '0', footprint: [3, 3], colour: 0x777777, heightCap: 13,
     cost: { stone: 40, wood: 20 }, output: {}, cat: 'mil',
     models: ['WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2', 'WatchTower_FirstAge_Level2'],
     damage: [15, 22, 30], range: 18,
@@ -82,7 +82,7 @@ export const ZONES = {
 export const TOWN_CENTRE = {
   model: 'TownCenter_FirstAge_Level1',
   models: ['TownCenter_FirstAge_Level1', 'TownCenter_FirstAge_Level2', 'TownCenter_FirstAge_Level3'],
-  footprint: [10, 10],
+  footprint: [7, 7], heightCap: 11,
   hp: 3000,
 };
 
@@ -108,22 +108,22 @@ export const HORDE = {
   baseBudget: 40,
   growth: 1.45,
   units: {
-    raider: { name: 'Raider', cost: 6, hp: 30, damage: 6, speed: 3.6, model: 'Enemy_Small', scale: 1.0, unlock: 1, colour: 0x8a4a4a },
-    swarm:  { name: 'Swarm',  cost: 3, hp: 15, damage: 3, speed: 5.5, model: 'Enemy_Small', scale: 0.62, unlock: 2, colour: 0x6a5a8a },
-    beast:  { name: 'Beast',  cost: 8, hp: 40, damage: 8, speed: 6.0, model: 'Wolf', scale: 1.0, unlock: 2, colour: 0x5a4a3a },
-    flier:  { name: 'Flier',  cost: 10, hp: 50, damage: 5, speed: 4.5, model: 'Enemy_Small', scale: 0.9, unlock: 3, colour: 0x4a6a8a, flying: true },
-    brute:  { name: 'Brute',  cost: 25, hp: 150, damage: 14, speed: 2.4, model: 'Enemy_Small', scale: 1.7, unlock: 4, colour: 0x6a3a2a },
+    raider: { name: 'Raider', cost: 6, hp: 30, damage: 6, speed: 3.6, model: 'Enemy_Small', height: 1.9, unlock: 1, colour: 0x8a4a4a },
+    swarm:  { name: 'Swarm',  cost: 3, hp: 15, damage: 3, speed: 5.5, model: 'Enemy_Small', height: 1.2, unlock: 2, colour: 0x6a5a8a },
+    beast:  { name: 'Beast',  cost: 8, hp: 40, damage: 8, speed: 6.0, model: 'Wolf', height: 1.5, unlock: 2, colour: 0x5a4a3a },
+    flier:  { name: 'Flier',  cost: 10, hp: 50, damage: 5, speed: 4.5, model: 'Enemy_Small', height: 2.0, unlock: 3, colour: 0x4a6a8a, flying: true },
+    brute:  { name: 'Brute',  cost: 25, hp: 150, damage: 14, speed: 2.4, model: 'Enemy_Small', height: 3.4, unlock: 4, colour: 0x6a3a2a },
   },
 };
 
 export const SOLDIER = {
-  hp: 70, damage: 11, speed: 3.2, range: 1.8, model: 'Enemy_Small', scale: 0.85, colour: 0x3a6a9a,
+  hp: 70, damage: 11, speed: 3.2, range: 1.8, model: 'Enemy_Small', height: 1.9, colour: 0x3a6a9a,
 };
 export const ARCHER = {
-  hp: 45, damage: 7, speed: 3.0, range: 16, model: 'Enemy_Small', scale: 0.8, colour: 0x2a7a6a,
+  hp: 45, damage: 7, speed: 3.0, range: 16, model: 'Enemy_Small', height: 1.8, colour: 0x2a7a6a,
 };
 
-export const NODE_DENSITY = { trees: 240, rocks: 70, gold: 18 };
+export const NODE_DENSITY = { trees: 150, rocks: 55, gold: 14 };
 
 // ---------------------------------------------------------------- research
 // Three branches, eight unlocks each. `effect` is read by sim.js; an unlock

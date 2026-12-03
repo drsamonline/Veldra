@@ -2,14 +2,14 @@
 
 import * as THREE from 'three';
 import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL } from './config.js';
-import { initWorld, state, pickGround, panCamera, audio, updateCamera, scatterResources } from './world.js';
+import { initWorld, state, pickGround, panCamera, audio, updateCamera, scatterResources, terrainHeight } from './world.js';
 import {
   sim, initSim, placeZone, canPlace, updateSim, phaseLength,
   message, cellCentre, worldToCell, builders, setPhase,
   takeCard, canAdvanceAge, advanceAge, mods,
 } from './sim.js';
 
-const BUILD = 'v0.5.0 · 2026-12-03';
+const BUILD = 'v0.6.0 · 2026-12-03';
 
 let selectedZone = null;
 let rendering = true;
@@ -31,11 +31,15 @@ async function boot() {
     (await import('./config.js')).RESEARCH.map((r) => [r.id, r])
   );
   window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
-    takeCard, canAdvanceAge, advanceAge, mods,
+    takeCard, canAdvanceAge, advanceAge, mods, setSpeed,
     setRendering: (v) => { rendering = v; },
     setSimLoop: (v) => { simLoop = v; } };
   buildPalette();
   makeGhost();
+  document.querySelectorAll('.spd').forEach((b) => {
+    b.addEventListener('click', () => setSpeed(Number(b.dataset.speed)));
+  });
+  setSpeed(1);
   bindInput(canvas);
   el('build-stamp').textContent = BUILD;
   el('loading').classList.add('hidden');
@@ -54,6 +58,13 @@ function buildPalette() {
     btn.addEventListener('click', () => selectZone(key));
     wrap.appendChild(btn);
   }
+}
+
+function setSpeed(n) {
+  sim.speed = n;
+  document.querySelectorAll('.spd').forEach((b) => {
+    b.classList.toggle('active', Number(b.dataset.speed) === n);
+  });
 }
 
 function selectZone(key) {
@@ -75,30 +86,33 @@ function makeGhost() {
 
 function bindInput(canvas) {
   canvas.addEventListener('pointermove', (e) => {
-    if (!selectedZone) return;
+    if (!selectedZone) { ghost.visible = false; return; }
     const p = pickGround(e.clientX, e.clientY);
-    if (!p) return;
+    if (!p) { ghost.visible = false; return; }
+    ghost.visible = true;
     const z = ZONES[selectedZone];
     const [w, h] = z.footprint;
     const c = worldToCell(p.x, p.z);
     const cx = c.cx - Math.floor(w / 2), cz = c.cz - Math.floor(h / 2);
     const centre = cellCentre(cx + w / 2 - 0.5, cz + h / 2 - 0.5);
-    ghost.position.set(centre.x, 0.12, centre.z);
+    ghost.position.set(centre.x, terrainHeight(centre.x, centre.z) + 0.12, centre.z);
     ghost.scale.set(w * GRID.cellSize, 1, h * GRID.cellSize);
-    const ok = canPlace(selectedZone, cx, cz);
-    ghost.material.color.setHex(ok ? 0x66ddaa : 0xdd6666);
+    ghost.material.color.setHex(canPlace(selectedZone, cx, cz) ? 0x66ddaa : 0xdd6666);
   });
 
+  // The brush stays active after a placement, so a wall run or a row of farms is one
+  // selection. Escape or a right-click clears it.
   canvas.addEventListener('click', (e) => {
     audio.resume();
-    if (!selectedZone) return;
+    if (!selectedZone || e.button === 2) return;
     const p = pickGround(e.clientX, e.clientY);
     if (!p) return;
-    const placed = placeZone(selectedZone, p.x, p.z);
-    if (placed && !e.shiftKey) {
-      // shift keeps the brush for wall runs
-      selectZone(selectedZone);
-    }
+    placeZone(selectedZone, p.x, p.z);
+  });
+
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (selectedZone) selectZone(selectedZone);
   });
 
   window.addEventListener('keydown', (e) => {
@@ -106,9 +120,10 @@ function bindInput(canvas) {
     for (const [key, z] of Object.entries(ZONES)) {
       if (z.key === k) { selectZone(key); return; }
     }
-    if (k === 'escape') selectZone(selectedZone);
+    if (k === 'escape' && selectedZone) selectZone(selectedZone);
     if (k === ' ') { sim.running = !sim.running; e.preventDefault(); }
-    if (k === '1' || k === '2' || k === '3') sim.speed = CLOCK.speeds[Number(k) - 1];
+    if (k === ',' || k === '-') setSpeed(Math.max(1, sim.speed - 1));
+    if (k === '.' || k === '=') setSpeed(Math.min(3, sim.speed + 1));
   });
 }
 

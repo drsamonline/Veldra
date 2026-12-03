@@ -37,6 +37,16 @@ Last updated: 3 December 2026.
 | 24 | Night lighting lifted so the horde is readable | Done | `play/src/world.js` | pending push |
 | 25 | Licence, `.nojekyll` and `PAGES.json` added for GitHub Pages | Done | root | pending push |
 
+| 26 | Placement fix: the brush stays active, so a zone can be placed repeatedly; right-click or Esc cancels | Done | `play/src/main.js` | pending push |
+| 27 | Speed control fix: digits belong to the palette, speed moved to buttons and `,` / `.` | Done | `play/src/main.js`, `play/index.html` | pending push |
+| 28 | Camera widened: 50° field of view, 70 m default distance, 22–150 m range | Done | `play/src/world.js` | pending push |
+| 29 | Drag-to-zoom on the middle button, plus two-finger pinch | Done | `play/src/world.js` | pending push |
+| 30 | Building scale capped by height, so wide models no longer blow up into decks | Done | `play/src/sim.js`, `play/src/config.js` | pending push |
+| 31 | Everything snaps to the terrain; units and enemies follow the surface | Done | `play/src/sim.js`, `play/src/world.js` | pending push |
+| 32 | Plots cleared of trees and rocks when claimed | Done | `play/src/sim.js` | pending push |
+| 33 | Ground extended 320 m past the map edge, fog pushed out, so no sky shows | Done | `play/src/world.js` | pending push |
+| 34 | Responsive layout: no panel overlap at 900×600, 1280×720 or 1600×900 | Done | `play/index.html` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

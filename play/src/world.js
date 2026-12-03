@@ -9,7 +9,7 @@ export const state = {
   clock: new THREE.Clock(),
   models: new Map(),
   cameraTarget: new THREE.Vector3(0, 0, 0),
-  cameraDistance: 62,
+  cameraDistance: 70,
   cameraYaw: 0,
   raycaster: new THREE.Raycaster(),
   pointer: new THREE.Vector2(),
@@ -30,9 +30,9 @@ const MODEL_NAMES = [
 export async function initWorld(canvas) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x8fb3d9);
-  scene.fog = new THREE.Fog(0x8fb3d9, 90, 190);
+  scene.fog = new THREE.Fog(0x8fb3d9, 130, 330);
 
-  const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 600);
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.5, 700);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -72,9 +72,14 @@ export async function initWorld(canvas) {
   return state;
 }
 
+export function terrainHeight(x, z) {
+  const h = Math.sin(x * 0.06) * Math.cos(z * 0.05) * 0.7 + Math.sin(x * 0.17 + z * 0.11) * 0.28;
+  return h * 0.35;
+}
+
 function buildTerrain(scene) {
   const seg = 48;
-  const geo = new THREE.PlaneGeometry(GRID.size + 40, GRID.size + 40, seg, seg);
+  const geo = new THREE.PlaneGeometry(GRID.size + 320, GRID.size + 320, seg, seg);
   geo.rotateX(-Math.PI / 2);
 
   const pos = geo.attributes.position;
@@ -162,9 +167,10 @@ export function scatterResources(seed) {
       nodes.push({ type, x, z, obj, alive: true });
     }
   };
-  push('tree', 'Resource_Tree1', NODE_DENSITY.trees, 16, GRID.half - 6, 5.5);
-  push('rock', 'Resource_Rock_1', NODE_DENSITY.rocks, 18, GRID.half - 6, 1.8);
-  push('gold', 'Resource_Gold_1', NODE_DENSITY.gold, 40, GRID.half - 6, 2.0);
+  push('tree', 'Resource_Tree1', NODE_DENSITY.trees, 22, GRID.half - 6, 4.6);
+  push('rock', 'Resource_Rock_1', NODE_DENSITY.rocks, 24, GRID.half - 6, 1.7);
+  push('gold', 'Resource_Gold_1', NODE_DENSITY.gold, 44, GRID.half - 6, 1.6);
+  state.nodes = nodes;
   return nodes;
 }
 
@@ -199,9 +205,49 @@ function setupCameraControls(canvas) {
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
-    state.cameraDistance = THREE.MathUtils.clamp(state.cameraDistance * (1 + Math.sign(e.deltaY) * 0.1), 26, 120);
-    updateCamera();
+    zoomBy(Math.sign(e.deltaY) * 0.12);
   }, { passive: false });
+
+  // Middle-drag zooms, so a trackpad or a mouse without a wheel can still pull back.
+  let zoomDrag = false, lastZoomY = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 1) {
+      zoomDrag = true; lastZoomY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!zoomDrag) return;
+    zoomBy((e.clientY - lastZoomY) * 0.006);
+    lastZoomY = e.clientY;
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (zoomDrag) { zoomDrag = false; try { canvas.releasePointerCapture(e.pointerId); } catch { /* not captured */ } }
+  });
+
+  // Two-finger pinch on touch devices.
+  const touches = new Map();
+  let pinchStart = 0, pinchDist = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch' || !touches.has(e.pointerId)) return;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 2) {
+      const [a, b] = [...touches.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (!pinchDist) { pinchDist = d; pinchStart = state.cameraDistance; }
+      else state.cameraDistance = THREE.MathUtils.clamp(pinchStart * (pinchDist / d), 22, 150);
+      updateCamera();
+    }
+  });
+  const endTouch = (e) => {
+    if (e.pointerType === 'touch') { touches.delete(e.pointerId); if (touches.size < 2) pinchDist = 0; }
+  };
+  canvas.addEventListener('pointerup', endTouch);
+  canvas.addEventListener('pointercancel', endTouch);
 
   window.addEventListener('keydown', (e) => keys.add(e.key.toLowerCase()));
   window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
@@ -222,6 +268,11 @@ export function panCamera(dt) {
   if (k.has('a') || k.has('arrowleft')) { state.cameraTarget.addScaledVector(right, -speed); moved = true; }
   if (k.has('d') || k.has('arrowright')) { state.cameraTarget.addScaledVector(right, speed); moved = true; }
   if (moved) { clampTarget(); updateCamera(); }
+}
+
+export function zoomBy(factor) {
+  state.cameraDistance = THREE.MathUtils.clamp(state.cameraDistance * (1 + factor), 22, 150);
+  updateCamera();
 }
 
 function clampTarget() {
