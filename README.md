@@ -1,113 +1,156 @@
+<div align="center">
+
+<img src="assets/readme/card.svg" alt="Veldra — a town that builds itself, one hero who has to hold it" width="100%" />
+
 # Veldra
 
 **A town that builds itself. One hero who has to hold it.**
 
-A town-builder wrapped around a horde-survival defence. By day you place zones and the
-settlement grows on its own — people arrive, houses go up, buildings upgrade themselves as
-the stockpile allows. By night the horde comes out of the dark and everything you built has
-to hold without you, because you are at the wall with a blade in your hand.
+A browser town-builder wrapped around a horde-survival defence. Place zones by day and the settlement grows on its own. At night the horde comes out of the dark, and you are the only unit you control.
 
-**Status:** playable prototype. The loop runs end to end — zones, build queue, economy,
-auto-growth, upgrades, day/night, horde, garrison, walls and towers, plus the dawn research
-draft, two ages and tier gating. Full record in
-[`docs/STATUS.md`](docs/STATUS.md).
+[![▶ Play in browser](https://img.shields.io/badge/%E2%96%B6_PLAY-veldra-d89a4e?style=for-the-badge)](https://drsamonline.github.io/Veldra/play/)
+[![Landing page](https://img.shields.io/badge/landing_page-veldra-7fa85c?style=for-the-badge)](https://drsamonline.github.io/Veldra/)
+[![All projects](https://img.shields.io/badge/All%20projects-drsamonline.github.io-7fa85c?style=for-the-badge)](https://drsamonline.github.io/)
 
-## Running it
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-d89a4e.svg)](LICENSE)
+[![three.js](https://img.shields.io/badge/three.js-r160-000000?style=flat-square&logo=three.js&logoColor=white)](https://threejs.org)
+[![No build step](https://img.shields.io/badge/build_step-none-7fa85c?style=flat-square)](#run-it)
+[![Models](https://img.shields.io/badge/glTF_models-25-7fa85c?style=flat-square)](play/assets/models)
+[![Audio](https://img.shields.io/badge/audio-82_CC0_files-7fa85c?style=flat-square)](play/assets/audio)
+[![Research](https://img.shields.io/badge/research-24_unlocks-d89a4e?style=flat-square)](#research)
+[![Backlog](https://img.shields.io/badge/backlog-~100_items-d89a4e?style=flat-square)](docs/BACKLOG.md)
+[![Status](https://img.shields.io/badge/status-playable_prototype-7fa85c?style=flat-square)](#status)
 
-```bash
-python3 serve.py          # then open http://localhost:8080
+**Play:** <https://drsamonline.github.io/Veldra/play/> &nbsp;·&nbsp; **Site:** <https://drsamonline.github.io/Veldra/>
+
+</div>
+
+---
+
+## What it is
+
+You are not the town. You are the one person in it who can fight.
+
+| | |
+| --- | --- |
+| **Zones** | **Ten zone types** — lumber camp, quarry, farm, housing, warehouse, market, barracks, archery range, wall, watchtower · you draw a footprint, the town decides what goes inside it · live ghost preview with footprint collision · `Shift`-click for wall runs |
+| **Growth** | **Automatic tiers** — a building steps up when the stockpile clears the cost, the age allows it, it is not the last of its type, and the town is not miserable · output ×1.0 / ×1.6 / ×2.5 by tier · **construction frame swapped for the finished model** on completion |
+| **Economy** | Wood, stone, food, gold · storage caps raised by warehouses · population grows toward housing capacity, eats continuously, and declines when it starves · **happiness** from market, town centre, starvation and last night's losses, feeding both growth and the upgrade gate |
+| **Clock** | Dawn 20 s · day 180 s · dusk 15 s · night 90 s · 1× / 2× / 3× with **night capped at 2×** so combat stays readable · lighting, fog and sun angle follow the phase |
+| **Research** | **24 unlocks, eight per branch** — Economy, Military, Mysteries · **three cards at every dawn**, one from each branch, the game paused until you pick · effects wired into production, storage, growth, happiness, upgrade cost, garrison stats, tower range and damage, wall hit points, wall retaliation, night length, draft size and centre hit points |
+| **Ages** | Charter plus a Tier 2 town centre opens **Age 2** — a 60-second build that steps the whole town up · **Tier 3 gated by age**, or by Terraced Fields for farms |
+| **Horde** | Budget of **40 × 1.45^(n−1)** spent across five unit types with per-night unlocks · one wave per night from a random map edge · **BFS flow-field pathing** to the town centre, rebuilt when walls change |
+| **Defence** | Soldiers and archers raised from barracks and ranges, capped by tier, **refilling during the night** · towers fire on their own · walls block pathing, carry hit points and break · **enemies fight soldiers in reach** rather than walking past · each dead soldier costs one population |
+| **Interface** | Resource bar, population, mood, builders, phase and timer · zone palette with costs and hotkeys · build queue with progress bars and **click-to-pin, three pins** · branch-coloured research chips · dawn draft · message feed · game over |
+| **Audio** | **39 effects generated from code** in `tools/gen_sfx.py` · 5 rain beds, 31 hero voice lines and 7 retro UI sounds converted to OGG · 14 effects wired at runtime |
+| **Assets** | **25 glTF models** from the GAMEASSETS library · 240 trees, 70 rocks and 18 gold nodes scattered on a seeded layout, normalised to real heights |
+
+---
+
+## Screens
+
+| Day | Dawn |
+| --- | --- |
+| ![Daylight town](assets/readme/shot-day.png) | ![Dawn research draft](assets/readme/shot-dawn.png) |
+| Twelve buildings, fifty people, twelve builders on the queue | Three cards, one branch each, the game waiting on the choice |
+
+---
+
+## Run it
+
+No build step and no package manager. Three.js r160 and the glTF loader are vendored under `play/vendor/`.
+
+| Command | What it does |
+| --- | --- |
+| `python3 serve.py` | Serves the repository at <http://localhost:8080> |
+| <http://localhost:8080/play/> | The game |
+| <http://localhost:8080/> | The landing page |
+| `python3 tools/gen_sfx.py` | Regenerates all 39 effects into `play/assets/audio/sfx/` |
+
+ES modules and glTF both need HTTP, so opening `play/index.html` from the filesystem will not work.
+
+### Controls
+
+| Action | Input | | Action | Input |
+| --- | --- | --- | --- | --- |
+| Select zone | Click the palette, or `1`–`9` `0` | | Place zone | Click the ground |
+| Wall run | `Shift`-click | | Pan camera | Right-drag, or `W A S D` |
+| Zoom | Wheel | | Pause | `Space` |
+| Speed | `1` `2` `3` | | Pin a build task | Click a queue row |
+| Pick research | Click a card at dawn | | Enter Age 2 | Button when eligible |
+
+---
+
+## Status
+
+| Done | Left |
+| --- | --- |
+| Zone placement, build queue, construction models | Hero and exploration — the whole action layer |
+| Economy, storage, population, happiness | Seeded map generation and five biomes |
+| Automatic tier upgrades, two ages, tier gating | Fifteen-mission campaign |
+| Day/night clock, horde waves, flow-field pathing | Mill and smelter, iron and gold mines, temple and well |
+| Soldiers, archers, towers, walls, breaches | Ambience and voice playback; positional audio |
+| 24 research unlocks with a dawn draft | Instancing for the 240 trees; enemy animation |
+| Landing page, screenshots, audio set | Save and load; touch input |
+
+Full breakdown of every delivered item and roughly a hundred enhancements with priority and effort: **[docs/BACKLOG.md](docs/BACKLOG.md)**.
+Design plan: **[docs/Veldra_Design_Plan.pdf](docs/Veldra_Design_Plan.pdf)**.
+Step-by-step record: **[docs/STATUS.md](docs/STATUS.md)**.
+
+---
+
+## Architecture
+
+```
+index.html                 landing page
+play/
+  index.html               the game
+  src/config.js            every tuning number, cross-referenced to the design plan
+  src/world.js             terrain, camera, resource scatter, day/night lighting, audio
+  src/sim.js               build queue, production, population, upgrades, pathing, combat
+  src/main.js              frame loop and interface
+  assets/models/           25 glTF models
+  assets/audio/            39 effects, 5 ambience beds, 31 voice lines, 7 retro sounds
+  vendor/                  three.js r160 + GLTFLoader
+tools/gen_sfx.py           regenerates the effect set from noise and oscillators
+docs/                      design plan, asset manifest, audio reference, backlog, status
 ```
 
-No build step, no package manager. Three.js and the glTF loader are vendored under `vendor/`;
-twenty-five models sit in `assets/models/`, pulled from the asset library.
-
-**Controls.** Click a zone in the left panel, then click the ground to place it. Number keys
-select zones, `Shift`-click places several in a row, right-drag pans, the wheel zooms, `Space`
-pauses, `1`/`2`/`3` set speed.
-
-**Dawn.** Each dawn stops the game and offers three research cards, one from each branch. Pick
-one and the game resumes. Clicking a row in the build queue pins it to the front; three pins
-maximum.
+Gameplay runs on a fixed 1/60 s accumulator; the simulation is deterministic and can be stepped by hand for testing.
 
 ---
 
-## What is in this repository
+## Research
 
-| Path | What it is |
-|---|---|
-| `docs/Veldra_Design_Plan.pdf` | The design plan — read this one, 15 pages |
-| `docs/Veldra_Design_Plan.docx` | Same document, editable, for tuning numbers |
-| `docs/STATUS.md` | Every step taken so far, what is open, and the commit that carries each |
-| `docs/BACKLOG.md` | What is done, what is left, and every enhancement with priority and effort |
-| `src/` | The game: `config.js` holds every tuning number, `world.js` renders, `sim.js` simulates, `main.js` wires the interface |
-| `index.html` | Single page, no build step |
-| `docs/ASSET_MANIFEST.md` | Every asset the game needs, mapped to a specific kit and file, with its state |
-| `docs/AUDIO.md` | The soundtrack question (Flow licensing and looping), the SFX event map, mix targets, Three.js wiring |
-| `assets/audio/` | 82 files: 39 generated one-shots, 5 rain ambience beds, 31 hero voice lines, 7 optional retro UI sounds — all CC0 or generated |
-| `tools/gen_sfx.py` | Regenerates the whole SFX set in three seconds |
+| Branch | Unlocks |
+| --- | --- |
+| Economy | Crop Rotation · Deep Veins · Carpentry · Granary · Trade Road · Terraced Fields · Masonry · Charter |
+| Military | Timber Palisade · Bolt Loops · Steel Crossbow · Garrison Drill · Siege Bolts · Muster · Signal Fires · Ash Ward |
+| Mysteries | Ember Sight · Warden's Oath · The Long Watch · Relic Hunt · Gate Lore · Dawn Rite · Star Chart · Deep Hearth |
 
 ---
 
-## The loop
+## Assets and audio
 
-| Phase | Length at 1× | The player | The town |
-|---|---|---|---|
-| Dawn | 20 s | Drafts one research card, spends hero points | Reports damage and losses |
-| Day | 130 s | Places zones, pins priorities, sends the hero out | Builds, produces, upgrades, houses arrivals |
-| Dusk | 15 s | Recalls the hero, sets the garrison | Closes gates, mans walls |
-| Night | 90 s | Fights as the hero | Soldiers and towers engage on their own |
+Models come from [GAMEASSETS](https://github.com/drsamonline/GAMEASSETS) and [GAMEASSETS2](https://github.com/drsamonline/GAMEASSETS2) — 23 CC0 kits, no attribution required.
 
-One cycle is four minutes fifteen seconds. Five nights is a twenty-one-minute run.
-
-**The player does six things:** place a zone, pin a building, draft a research card, spend a
-hero point, answer an event, drive the hero. Everything else — construction, upgrades, worker
-allocation, house placement, wall extension, defensive targeting, repairs — resolves itself.
+Every sound effect is generated from noise, oscillators and filters by `tools/gen_sfx.py`, so there is no licence to track. The ambience, hero voice and retro UI sets come from three CC0 packs recorded as kits in GAMEASSETS. See **[docs/AUDIO.md](docs/AUDIO.md)** for the event map, mix targets and the licence audit.
 
 ---
 
-## Design pillars
+## Sponsor
 
-1. **The town is a machine; you are a person.** Every economic action resolves without input.
-2. **Placement is the only build verb.** You draw a zone; the town decides what goes inside it.
-3. **Decisions at dawn, not during the day.** Nothing interrupts the day or the night.
-4. **Growth must be visible or it did not happen.** Every tier change is a model swap you can see.
-5. **Night is the only failure state.** Only a breached town ends the run.
+| | |
+| --- | --- |
+| GitHub Sponsors | [github.com/sponsors/drsamonline](https://github.com/sponsors/drsamonline) |
+| Ko-fi | [ko-fi.com/matneo](https://ko-fi.com/matneo) |
+| PayPal | [paypal.me/drsohilmomin](https://paypal.me/drsohilmomin?locale.x=en_GB&country.x=IN) |
+| My books | [Amazon author store](https://www.amazon.com/stores/author/B08ZT331LY/allbooks?ccs_id=aed72b9f-71d9-41dc-adee-e9368a317acc) |
+| More apps | [drsamonline.github.io](https://drsamonline.github.io/) |
+| Email | [sohilmomin2000@gmail.com](mailto:sohilmomin2000@gmail.com) |
 
----
+Nothing is gated behind it: no accounts, no tracking, no network requests.
 
-## Asset basis
+## Licence
 
-Built on two existing repositories, which stay where they are — this repo references them
-rather than copying 2.3 GB:
-
-- [`GAMEASSETS`](https://github.com/drsamonline/GAMEASSETS) — characters, props, weapons, medieval town
-- [`GAMEASSETS2`](https://github.com/drsamonline/GAMEASSETS2) — environments, nature, architecture, city
-
-20 CC0 kits, 9,183 files, 2.3 GB. Every file named in `docs/ASSET_MANIFEST.md` was verified
-against those repositories.
-
-**Licensing.** The 20 third-party kits are CC0-1.0 — commercial use, no attribution. The
-original Aethelgard art in `GAMEASSETS/own/` is PolyForm Noncommercial 1.0.0, so it is fine
-for a free build and not for a paid one.
-
-**Audio.** The one-shot effects are synthesised rather than sampled, built from noise,
-oscillators and filters in `tools/gen_sfx.py`, so there is no licence to track. The ambience,
-hero voice and retro UI sets come from three CC0 packs recorded in `GAMEASSETS` as kits. Music
-comes from Google Flow; `docs/AUDIO.md` records what its terms do and do not grant, and how a
-track is prepared for looping.
-
----
-
-## Roadmap
-
-| Milestone | Time | Deliverable |
-|---|---|---|
-| M0 — Foundations | 1 week | Repo, top-down camera, glTF loader, FBX conversion script, one test map |
-| M1 — The machine | 2 weeks | Zones, build queue, resource loop, auto-housing, upgrades. No combat. |
-| M2 — First night | 2 weeks | Day/night clock, wave spawner, soldiers, walls, towers. A playable five-night run. |
-| M3 — The system layer | 2 weeks | Research draft, ages, Tier 3, happiness, pins |
-| M4 — The hero | 2 weeks | Hero controller, three classes, abilities, exploration |
-| M5 — The world | 3 weeks | Seeded map generation, five biomes, resource guarantees |
-| M6 — The campaign | 4+ weeks | Fifteen missions, story, act transitions, UI, save between missions |
-
-M0 to M2 is a complete, replayable endless-mode game in about five weeks. Ship that first.
+[PolyForm Noncommercial 1.0.0](LICENSE). Noncommercial use only, because the interface art the design calls for is licensed the same way.

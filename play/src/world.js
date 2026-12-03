@@ -260,17 +260,17 @@ export function pickGround(clientX, clientY) {
 export function setDaylight(t) {
   const dayCol = new THREE.Color(0x8fb3d9);
   const duskCol = new THREE.Color(0x2a1f2e);
-  const nightCol = new THREE.Color(0x121a2c);
+  const nightCol = new THREE.Color(0x1a2438);
   const c = t < 0.5
     ? dayCol.clone().lerp(duskCol, t * 2)
     : duskCol.clone().lerp(nightCol, (t - 0.5) * 2);
   state.scene.background = c;
   state.scene.fog.color = c;
 
-  const sunI = THREE.MathUtils.lerp(1.5, 0.35, Math.min(1, t * 1.5));
+  const sunI = THREE.MathUtils.lerp(1.5, 0.55, Math.min(1, t * 1.5));
   state.sun.intensity = sunI;
   state.sun.color.setHSL(0.09, 0.5, THREE.MathUtils.lerp(0.95, 0.4, t));
-  state.hemi.intensity = THREE.MathUtils.lerp(0.75, 0.30, t);
+  state.hemi.intensity = THREE.MathUtils.lerp(0.75, 0.46, t);
   state.hemi.color.setHSL(0.58, 0.25, THREE.MathUtils.lerp(0.85, 0.25, t));
 
   const ang = THREE.MathUtils.lerp(0.7, 0.15, t);

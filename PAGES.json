@@ -1,0 +1,7 @@
+{
+  "_note": "Pages set by hand. The repo root is the landing page; the game is served from play/.",
+  "manual": true,
+  "landing": "index.html",
+  "app": "play/index.html",
+  "updated": "2026-12-03"
+}

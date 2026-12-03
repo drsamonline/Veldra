@@ -30,6 +30,13 @@ Last updated: 3 December 2026.
 | 18 | Tier 3 gating: no building reaches Tier 3 in Age 1 without the research that unlocks it early | Done | `src/sim.js` | pending push |
 | 19 | Pins: up to three build tasks jump the queue, clicked from the queue panel | Done | `src/main.js` | pending push |
 
+| 20 | Repository restructured to the house layout: landing page at the root, game at `play/` | Done | `index.html`, `play/` | pending push |
+| 21 | Landing page: hero, feature grid, loop table, screens, run instructions, sponsor block | Done | `index.html` | pending push |
+| 22 | README rebuilt: banner card, badge rows, screenshots, status table, sponsor table | Done | `README.md`, `assets/readme/` | pending push |
+| 23 | Screenshots captured from the running build at 1600×900 | Done | `assets/readme/` | pending push |
+| 24 | Night lighting lifted so the horde is readable | Done | `play/src/world.js` | pending push |
+| 25 | Licence, `.nojekyll` and `PAGES.json` added for GitHub Pages | Done | root | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

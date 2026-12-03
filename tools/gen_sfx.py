@@ -498,7 +498,7 @@ SET = {
 
 
 def main():
-    out_root = sys.argv[1] if len(sys.argv) > 1 else "assets/audio/sfx"
+    out_root = sys.argv[1] if len(sys.argv) > 1 else "play/assets/audio/sfx"
     total = 0
     print(f"{'file':42s} {'dur':>6s} {'peak dBFS':>10s} {'rms dBFS':>9s}")
     print("-" * 72)
