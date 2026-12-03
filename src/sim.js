@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
+  RESEARCH, AGE2,
 } from './config.js';
 import { state, model, audio, setDaylight } from './world.js';
 
@@ -32,6 +33,14 @@ export const sim = {
   lastNightLosses: 0,
   waveNumber: 0,
   messages: [],
+  research: [],
+  cards: [],
+  awaitingDraft: false,
+  age: 1,
+  ageProgress: 0,
+  advancing: false,
+  pins: [],
+  spawnEdges: [],
 };
 
 const cellIndex = (cx, cz) => cz * N + cx;
@@ -47,6 +56,107 @@ const worldToCell = (x, z) => ({
 export function message(text, kind = 'info') {
   sim.messages.push({ text, kind, t: 0 });
   if (sim.messages.length > 4) sim.messages.shift();
+}
+
+// ---------------------------------------------------------------- research
+
+export function mods() {
+  const m = {
+    farmOutput: 0, mineOutput: 0, lumberOutput: 0, storage: 0, marketGold: 0,
+    farmTier3: false, buildCost: 0, charter: false,
+    wallHp: 0, towerRange: 0, archerDamage: 0, soldierHp: 0, soldierDamage: 0,
+    siegeBolts: false, muster: 0, signalFires: false, ashWard: 0,
+    emberSight: false, nightLength: 0, extraCard: 0, centreHp: 0,
+    dawnRepair: false, growth: 0, happiness: 0,
+  };
+  for (const id of sim.research) {
+    const r = RESEARCH.find((x) => x.id === id);
+    if (!r) continue;
+    if (typeof m[r.effect] === 'boolean') m[r.effect] = true;
+    else if (typeof m[r.effect] === 'number') m[r.effect] += r.value;
+  }
+  return m;
+}
+
+export function availableResearch() {
+  return RESEARCH.filter((r) => !sim.research.includes(r.id));
+}
+
+export function drawCards() {
+  const pool = availableResearch();
+  const n = 3 + (mods().extraCard ? 1 : 0);
+  const picked = [];
+  const branches = ['econ', 'mil', 'mys'].sort(() => Math.random() - 0.5);
+  for (const b of branches) {
+    const of = pool.filter((r) => r.branch === b && !picked.includes(r));
+    if (of.length && picked.length < n) picked.push(of[Math.floor(Math.random() * of.length)]);
+  }
+  const rest = pool.filter((r) => !picked.includes(r));
+  while (picked.length < n && rest.length) {
+    picked.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+  }
+  sim.cards = picked;
+  return picked;
+}
+
+export function takeCard(id) {
+  const r = RESEARCH.find((x) => x.id === id);
+  if (!r || sim.research.includes(id)) return;
+  sim.research.push(id);
+  sim.cards = [];
+  sim.awaitingDraft = false;
+  sim.running = true;
+  if (r.effect === 'centreHp' && sim.townCentre) {
+    sim.townCentre.maxHp += r.value;
+    sim.townCentre.hp += r.value;
+  }
+  if (r.effect === 'dawnRepair') repairWalls();
+  audio.play('ui/research_take', 0.7);
+  message(`${r.name} researched`, 'good');
+}
+
+export function repairWalls() {
+  for (const b of sim.buildings) {
+    if (b.type === 'wall' && b.built) b.hp = b.maxHp;
+  }
+}
+
+export function canAdvanceAge() {
+  if (sim.age >= 2) return false;
+  const m = mods();
+  const t = sim.townCentre;
+  if (!m.charter || !t) return false;
+  if (t.tier < AGE2.centreTier) return false;
+  for (const [res, amt] of Object.entries({ wood: AGE2.wood, stone: AGE2.stone, gold: AGE2.gold })) {
+    if ((sim.resources[res] || 0) < amt) return false;
+  }
+  return true;
+}
+
+export function advanceAge() {
+  if (!canAdvanceAge()) return false;
+  sim.resources.wood -= AGE2.wood;
+  sim.resources.stone -= AGE2.stone;
+  sim.resources.gold -= AGE2.gold;
+  sim.advancing = true;
+  sim.ageProgress = 0;
+  sim.ageSeconds = AGE2.seconds;
+  audio.play('ui/age_advance', 0.8);
+  message('The charter is signed. The town enters a new age.', 'good');
+  return true;
+}
+
+function stepAge(dt) {
+  if (!sim.advancing) return;
+  sim.ageProgress += dt;
+  if (sim.ageProgress >= sim.ageSeconds) {
+    sim.advancing = false;
+    sim.age = 2;
+    sim.townCentre.tier = Math.max(sim.townCentre.tier, 1);
+    placeBuildingMesh(sim.townCentre, builtModel(TOWN_CENTRE.models, sim.townCentre.tier));
+    audio.play('ui/age_advance', 1);
+    message('Age 2. Every building steps up.', 'good');
+  }
 }
 
 // ---------------------------------------------------------------- setup
@@ -191,13 +301,18 @@ export function builders() {
 function stepBuildQueue(dt) {
   const pending = sim.queue.filter((b) => !b.built);
   if (pending.length === 0) return;
-  const b = pending[0];
+  const b = pending.find((x) => sim.pins.includes(x)) || pending[0];
   b.progress += (dt * builders()) / b.buildSeconds;
   if (b.progress >= 1) {
     b.progress = 1;
     b.built = true;
     sim.queue.splice(sim.queue.indexOf(b), 1);
     b.tier = 0;
+    if (b.type === 'wall') {
+      const bonus = 1 + mods().wallHp;
+      b.maxHp = (ZONES.wall.hp[0] || 400) * bonus;
+      b.hp = b.maxHp;
+    }
     const models = b.type === 'house' ? ZONES.housing.models : ZONES[b.type]?.models;
     if (models) placeBuildingMesh(b, builtModel(models, 0));
     audio.play('build/build_complete', 0.45);
@@ -205,26 +320,38 @@ function stepBuildQueue(dt) {
   }
 }
 
+function outputMultiplier(type, m) {
+  if (type === 'farm') return 1 + m.farmOutput;
+  if (type === 'lumber') return 1 + m.lumberOutput;
+  if (type === 'quarry' || type === 'mine') return 1 + m.mineOutput;
+  return 1;
+}
+
 function stepProduction(dt) {
+  const m = mods();
   for (const b of sim.buildings) {
     if (!b.built || !b.type || b.type === 'centre' || b.type === 'house') continue;
     const z = ZONES[b.type];
     if (!z) continue;
-    const mult = ECON.tierOutput[b.tier] || 1;
+    const mult = (ECON.tierOutput[b.tier] || 1) * outputMultiplier(b.type, m);
     for (const [res, rate] of Object.entries(z.output || {})) {
+      let r = rate * mult;
+      if (res === 'gold' && b.type === 'market') r += m.marketGold;
       sim.resources[res] = Math.min(sim.storage[res] ?? ECON.baseStorage,
-        (sim.resources[res] ?? 0) + rate * mult * dt);
+        (sim.resources[res] ?? 0) + r * dt);
     }
   }
 }
 
 function recomputeStorage() {
+  const m = mods();
   const cap = { wood: ECON.baseStorage, stone: ECON.baseStorage, food: ECON.baseStorage, gold: ECON.baseStorage };
   for (const b of sim.buildings) {
     if (!b.built || b.type !== 'storage') continue;
     const add = (ZONES.storage.storage[b.tier] || 400);
     for (const k of Object.keys(cap)) cap[k] += add;
   }
+  if (m.storage) for (const k of Object.keys(cap)) cap[k] = Math.round(cap[k] * (1 + m.storage));
   sim.storage = cap;
 }
 
@@ -243,7 +370,8 @@ function stepPopulation(dt) {
     sim.happiness = Math.max(0, sim.happiness - 3 * dt);
     sim.population = Math.max(1, sim.population - dt / ECON.starvationSecondsPerPerson);
   } else if (sim.population < capacity && sim.happiness >= 50) {
-    sim.population = Math.min(capacity, sim.population + dt / ECON.growthSecondsPerPerson);
+    const gm = 1 + mods().growth;
+    sim.population = Math.min(capacity, sim.population + (dt / ECON.growthSecondsPerPerson) * gm);
   } else if (sim.population > capacity) {
     sim.population = Math.max(capacity, sim.population - dt / 8);
   }
@@ -255,6 +383,7 @@ function stepPopulation(dt) {
     if (b.type === 'centre') target += 5;
   }
   if (starving) target -= 30;
+  target += mods().happiness;
   target -= sim.lastNightLosses * 2;
   sim.happiness += (target - sim.happiness) * Math.min(1, dt * 0.25);
   sim.happiness = THREE.MathUtils.clamp(sim.happiness, 0, 100);
@@ -264,13 +393,22 @@ function stepUpgrades() {
   const counts = {};
   for (const b of sim.buildings) if (b.built && b.type !== 'centre') counts[b.type] = (counts[b.type] || 0) + 1;
 
+  const m = mods();
+  const centreCost = { wood: 200, stone: 150, gold: 100 };
+
   for (const b of sim.buildings) {
-    if (!b.built || b.type === 'centre' || b.tier >= 2) continue;
-    const z = ZONES[b.type] || (b.type === 'house' ? ZONES.housing : null);
+    if (!b.built || b.tier >= 2) continue;
+    const isCentre = b.type === 'centre';
+    const z = isCentre ? { cost: centreCost, models: TOWN_CENTRE.models, label: 'Town centre' }
+      : (ZONES[b.type] || (b.type === 'house' ? ZONES.housing : null));
     if (!z) continue;
-    if ((counts[b.type] || 0) < 2) continue;         // never upgrade the last of a type
-    if (sim.happiness < ECON.happinessUpgradeGate) continue;
-    const mult = ECON.upgradeCostMultiplier[b.tier + 1];
+    if (!isCentre && (counts[b.type] || 0) < 2) continue;   // never upgrade the last of a type
+    if (!isCentre && sim.happiness < ECON.happinessUpgradeGate) continue;
+    // Tier 3 needs the age, or the one research that unlocks it early
+    if (b.tier === 1 && !isCentre) {
+      if (sim.age < 2 && !(b.type === 'farm' && m.farmTier3)) continue;
+    }
+    const mult = ECON.upgradeCostMultiplier[b.tier + 1] * (1 - m.buildCost);
     let affordable = true;
     for (const [res, amt] of Object.entries(z.cost)) {
       if ((sim.resources[res] || 0) < amt * mult) { affordable = false; break; }
@@ -358,17 +496,21 @@ function makeEnemy(key, u, x, z) {
 }
 
 function makeSoldier(kind, x, z) {
-  const def = kind === 'archer' ? ARCHER : SOLDIER;
-  const m = model(def.model);
-  if (m) {
-    m.scale.setScalar(def.scale);
-    m.position.set(x, 0, z);
-    m.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(def.colour); } });
-    state.scene.add(m);
+  const m = mods();
+  const base = kind === 'archer' ? ARCHER : SOLDIER;
+  const def = kind === 'archer'
+    ? { ...base, damage: base.damage * (1 + m.archerDamage) }
+    : { ...base, hp: base.hp * (1 + m.soldierHp), damage: base.damage * (1 + m.soldierDamage) };
+  const mesh = model(def.model);
+  if (mesh) {
+    mesh.scale.setScalar(def.scale);
+    mesh.position.set(x, 0, z);
+    mesh.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(def.colour); } });
+    state.scene.add(mesh);
   }
   return {
     kind, hp: def.hp, maxHp: def.hp, damage: def.damage, speed: def.speed,
-    range: def.range, x, z, mesh: m, dead: false,
+    range: def.range, x, z, mesh, dead: false,
   };
 }
 
@@ -376,7 +518,7 @@ function maintainGarrison() {
   let sCap = 0, aCap = 0;
   for (const b of sim.buildings) {
     if (!b.built) continue;
-    if (b.type === 'barracks') sCap += ZONES.barracks.soldierCap[b.tier] || 4;
+    if (b.type === 'barracks') sCap += (ZONES.barracks.soldierCap[b.tier] || 4) + mods().muster;
     if (b.type === 'archery') aCap += ZONES.archery.archerCap[b.tier] || 4;
   }
   const alive = sim.soldiers.filter((s) => !s.dead);
@@ -397,6 +539,7 @@ function maintainGarrison() {
 }
 
 function stepCombat(dt) {
+  const m = mods();
   const flow = flowField();
   const walls = sim.buildings.filter((b) => b.built && b.type === 'wall');
   const towers = sim.buildings.filter((b) => b.built && b.type === 'tower');
@@ -424,6 +567,7 @@ function stepCombat(dt) {
     }
     if (wall && !e.flying) {
       wall.hp -= e.damage * dt;
+      if (m.ashWard) e.hp -= m.ashWard * dt;
       if (wall.hp <= 0) {
         wall.built = false;
         if (wall.mesh) { state.scene.remove(wall.mesh); wall.mesh = null; }
@@ -508,9 +652,13 @@ function stepCombat(dt) {
     for (const e of sim.enemies) {
       if (e.dead) continue;
       const d = Math.hypot(e.x - tp.x, e.z - tp.z);
-      if (d < ZONES.tower.range && d < bestD) { bestD = d; target = e; }
+      if (d < ZONES.tower.range + m.towerRange && d < bestD) { bestD = d; target = e; }
     }
-    if (target) target.hp -= (ZONES.tower.damage[t.tier] || 15) * dt;
+    if (target) {
+      let dmg = ZONES.tower.damage[t.tier] || 15;
+      if (m.siegeBolts && ['brute', 'cyclop', 'scolitex', 'boss'].includes(target.key)) dmg *= 3;
+      target.hp -= dmg * dt;
+    }
   }
 
   // reap
@@ -536,7 +684,9 @@ function stepCombat(dt) {
 const PHASES = ['dawn', 'day', 'dusk', 'night'];
 
 export function phaseLength(p) {
-  return CLOCK[p] || 60;
+  const base = CLOCK[p] || 60;
+  if (p === 'night') return base * (1 - mods().nightLength);
+  return base;
 }
 
 export function setPhase(p) {
@@ -548,8 +698,12 @@ export function setPhase(p) {
     sim.lastNightLosses = Math.round(sim.lastNightLosses * 0.5);
     sim.enemies.forEach((e) => { if (e.mesh) state.scene.remove(e.mesh); });
     sim.enemies = [];
+    if (mods().dawnRepair) repairWalls();
     audio.play('time/dawn_bell', 0.7);
     message(`Dawn. Day ${sim.dayNumber}.`, 'good');
+    drawCards();
+    sim.awaitingDraft = true;
+    sim.running = false;
   }
   if (p === 'dusk') audio.play('time/dusk_horn', 0.7);
   if (p === 'night') {
@@ -568,6 +722,8 @@ export function updateSim(dt) {
     const idx = PHASES.indexOf(sim.phase);
     setPhase(PHASES[(idx + 1) % PHASES.length]);
   }
+
+  stepAge(scaled);
 
   if (sim.phase !== 'night') {
     stepBuildQueue(scaled);

@@ -24,16 +24,22 @@ Last updated: 3 December 2026.
 | 13 | Two rejected packs recorded with reasons | Done | `GAMEASSETS/docs/exclusions.md` | `fbe1e4a` |
 
 | 14 | Playable prototype: top-down 3D, zone placement, build queue, economy, auto-housing, tier upgrades, day/night, horde, garrison, walls, towers, SFX | Done | `index.html`, `src/` | pending push |
-| 15 | 25 building and unit models extracted from the asset library, Three.js vendored, no build step | Done | `assets/models/`, `vendor/` | pending push |
+| 15 | 25 building and unit models extracted from the asset library, Three.js vendored, no build step | Done | `assets/models/`, `vendor/` | `077820c` |
+| 16 | Research: 24 unlocks across three branches, three-card dawn draft, effects wired into production, storage, growth, upgrades, garrison, towers and walls | Done | `src/config.js`, `src/sim.js` | pending push |
+| 17 | Ages: Charter plus a Tier 2 town centre opens Age 2, a 60-second build that steps the whole town up | Done | `src/sim.js` | pending push |
+| 18 | Tier 3 gating: no building reaches Tier 3 in Age 1 without the research that unlocks it early | Done | `src/sim.js` | pending push |
+| 19 | Pins: up to three build tasks jump the queue, clicked from the queue panel | Done | `src/main.js` | pending push |
 
 ## Open
 
 | Item | State | Blocking what |
 |---|---|---|
+| Hero (M4) | Not started | Exploration, abilities, the action layer |
 | Music | External. Flow soundtrack not in the repository; looping not prepared | Final mix |
 | Interface art licence | Decision. Aethelgard art is PolyForm Noncommercial | Any paid release |
 | Engine milestones M0 to M2 | Done, in prototype form | — |
-| Engine milestones M3 to M6 | Not started | Research draft, hero, map generation, campaign |
+| Engine milestone M3 | Done | — |
+| Engine milestones M4 to M6 | Not started | Hero, map generation, campaign |
 | Interface panels and fonts | Not started | Playable build |
 | Particle VFX | Not started | Visual polish |
 | Enemy animation | Not started | Horde legibility |

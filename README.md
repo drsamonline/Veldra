@@ -8,7 +8,8 @@ the stockpile allows. By night the horde comes out of the dark and everything yo
 to hold without you, because you are at the wall with a blade in your hand.
 
 **Status:** playable prototype. The loop runs end to end — zones, build queue, economy,
-auto-growth, upgrades, day/night, horde, garrison, walls and towers. Full record in
+auto-growth, upgrades, day/night, horde, garrison, walls and towers, plus the dawn research
+draft, two ages and tier gating. Full record in
 [`docs/STATUS.md`](docs/STATUS.md).
 
 ## Running it
@@ -23,6 +24,10 @@ twenty-five models sit in `assets/models/`, pulled from the asset library.
 **Controls.** Click a zone in the left panel, then click the ground to place it. Number keys
 select zones, `Shift`-click places several in a row, right-drag pans, the wheel zooms, `Space`
 pauses, `1`/`2`/`3` set speed.
+
+**Dawn.** Each dawn stops the game and offers three research cards, one from each branch. Pick
+one and the game resumes. Clicking a row in the build queue pins it to the front; three pins
+maximum.
 
 ---
 

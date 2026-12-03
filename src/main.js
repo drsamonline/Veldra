@@ -1,14 +1,15 @@
 // Veldra — bootstrap, frame loop, interface.
 
 import * as THREE from 'three';
-import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK } from './config.js';
+import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL } from './config.js';
 import { initWorld, state, pickGround, panCamera, audio, updateCamera, scatterResources } from './world.js';
 import {
   sim, initSim, placeZone, canPlace, updateSim, phaseLength,
   message, cellCentre, worldToCell, builders, setPhase,
+  takeCard, canAdvanceAge, advanceAge, mods,
 } from './sim.js';
 
-const BUILD = 'v0.4.0 · 2026-12-03';
+const BUILD = 'v0.5.0 · 2026-12-03';
 
 let selectedZone = null;
 let rendering = true;
@@ -26,7 +27,11 @@ async function boot() {
   scatterResources(20261203);
   initSim();
   // Test and debug handle. Not part of the interface.
+  window.__RESEARCH_BY_ID = Object.fromEntries(
+    (await import('./config.js')).RESEARCH.map((r) => [r.id, r])
+  );
   window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
+    takeCard, canAdvanceAge, advanceAge, mods,
     setRendering: (v) => { rendering = v; },
     setSimLoop: (v) => { simLoop = v; } };
   buildPalette();
@@ -124,6 +129,40 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+let lastDraft = null;
+
+function renderDraft() {
+  const panel = el('draft');
+  if (!sim.awaitingDraft || !sim.cards.length) {
+    panel.classList.remove('shown');
+    lastDraft = null;
+    return;
+  }
+  const key = sim.cards.map((c) => c.id).join(',');
+  if (key === lastDraft) return;
+  lastDraft = key;
+  el('cards').innerHTML = sim.cards.map((c) => `
+    <button class="rcard ${c.branch}" data-id="${c.id}">
+      <span class="branch">${BRANCH_LABEL[c.branch]}</span>
+      <span class="rname">${c.name}</span>
+      <span class="rdesc">${c.desc}</span>
+    </button>`).join('');
+  el('cards').querySelectorAll('.rcard').forEach((btn) => {
+    btn.addEventListener('click', () => { takeCard(btn.dataset.id); renderDraft(); });
+  });
+  panel.classList.add('shown');
+}
+
+function renderChips() {
+  const wrap = el('chips');
+  if (!sim.research.length) { wrap.innerHTML = '<span class="chips-empty">Nothing yet</span>'; return; }
+  const items = sim.research.map((id) => {
+    const r = window.__RESEARCH_BY_ID?.[id];
+    return `<span class="chip ${r ? r.branch : ''}">${r ? r.name : id}</span>`;
+  });
+  wrap.innerHTML = items.join('');
+}
+
 let hudClock = 0;
 function updateHud(dt) {
   hudClock += dt;
@@ -149,10 +188,35 @@ function updateHud(dt) {
   if (pending.length === 0) {
     q.innerHTML = '<div class="q-empty">Nothing under construction</div>';
   } else {
-    q.innerHTML = pending.slice(0, 5).map((b) => {
+    q.innerHTML = pending.slice(0, 5).map((b, i) => {
       const label = b.type === 'house' ? 'House' : (ZONES[b.type]?.label || b.type);
-      return `<div class="q-item"><span>${label}</span><span class="bar"><i style="width:${Math.round(b.progress * 100)}%"></i></span></div>`;
+      const pinned = sim.pins.includes(b);
+      return `<div class="q-item${pinned ? ' pinned' : ''}" data-i="${i}"><span>${label}</span><span class="bar"><i style="width:${Math.round(b.progress * 100)}%"></i></span></div>`;
     }).join('');
+    q.querySelectorAll('.q-item').forEach((row) => {
+      row.addEventListener('click', () => {
+        const b = pending[Number(row.dataset.i)];
+        const at = sim.pins.indexOf(b);
+        if (at >= 0) sim.pins.splice(at, 1);
+        else if (sim.pins.length < 3) sim.pins.push(b);
+        updateHud(1);
+      });
+    });
+  }
+
+  renderDraft();
+  renderChips();
+
+  const ageBtn = el('age-btn');
+  if (canAdvanceAge() && !sim.advancing) ageBtn.classList.add('shown');
+  else ageBtn.classList.remove('shown');
+  if (sim.advancing) {
+    ageBtn.classList.add('shown');
+    ageBtn.disabled = true;
+    ageBtn.textContent = `Age 2 in ${Math.ceil(sim.ageSeconds - sim.ageProgress)}s`;
+  } else if (ageBtn.classList.contains('shown')) {
+    ageBtn.disabled = false;
+    ageBtn.textContent = 'Enter Age 2';
   }
 
   el('msgs').innerHTML = sim.messages.map((m) => `<div class="msg ${m.kind}">${m.text}</div>`).join('');
@@ -164,6 +228,7 @@ function updateHud(dt) {
 }
 
 el('restart').addEventListener('click', () => location.reload());
+el('age-btn').addEventListener('click', () => { advanceAge(); updateHud(1); });
 
 boot().catch((err) => {
   console.error(err);

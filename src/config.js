@@ -124,3 +124,49 @@ export const ARCHER = {
 };
 
 export const NODE_DENSITY = { trees: 240, rocks: 70, gold: 18 };
+
+// ---------------------------------------------------------------- research
+// Three branches, eight unlocks each. `effect` is read by sim.js; an unlock
+// whose system does not exist yet is folded into the nearest live system and
+// says so in its description.
+
+export const RESEARCH = [
+  // Economy
+  { id: 'crop_rotation', branch: 'econ', name: 'Crop Rotation', desc: 'Farm output +25%', effect: 'farmOutput', value: 0.25 },
+  { id: 'deep_veins', branch: 'econ', name: 'Deep Veins', desc: 'Mine and quarry output +25%', effect: 'mineOutput', value: 0.25 },
+  { id: 'carpentry', branch: 'econ', name: 'Carpentry', desc: 'Lumber output +25%', effect: 'lumberOutput', value: 0.25 },
+  { id: 'granary', branch: 'econ', name: 'Granary', desc: 'All storage +50%', effect: 'storage', value: 0.5 },
+  { id: 'trade_road', branch: 'econ', name: 'Trade Road', desc: 'Market gold +0.15/s', effect: 'marketGold', value: 0.15 },
+  { id: 'terraced', branch: 'econ', name: 'Terraced Fields', desc: 'Farms may reach Tier 3 before Age 2', effect: 'farmTier3', value: 1 },
+  { id: 'masonry', branch: 'econ', name: 'Masonry', desc: 'Building costs −15%', effect: 'buildCost', value: 0.15 },
+  { id: 'charter', branch: 'econ', name: 'Charter', desc: 'Unlocks Age 2', effect: 'charter', value: 1 },
+
+  // Military
+  { id: 'palisade', branch: 'mil', name: 'Timber Palisade', desc: 'Walls +60% hit points', effect: 'wallHp', value: 0.6 },
+  { id: 'bolt_loops', branch: 'mil', name: 'Bolt Loops', desc: 'Tower range +4 m', effect: 'towerRange', value: 4 },
+  { id: 'steel_crossbow', branch: 'mil', name: 'Steel Crossbow', desc: 'Archer damage +40%', effect: 'archerDamage', value: 0.4 },
+  { id: 'garrison_drill', branch: 'mil', name: 'Garrison Drill', desc: 'Soldier hit points +20%', effect: 'soldierHp', value: 0.2 },
+  { id: 'siege_bolts', branch: 'mil', name: 'Siege Bolts', desc: 'Towers deal triple damage to Brutes and larger', effect: 'siegeBolts', value: 1 },
+  { id: 'muster', branch: 'mil', name: 'Muster', desc: 'Garrison cap +4 per barracks', effect: 'muster', value: 4 },
+  { id: 'signal_fires', branch: 'mil', name: 'Signal Fires', desc: 'Garrison reinforces twice as fast', effect: 'signalFires', value: 1 },
+  { id: 'ash_ward', branch: 'mil', name: 'Ash Ward', desc: 'Walls deal 5 damage per second to attackers', effect: 'ashWard', value: 5 },
+
+  // Mysteries
+  { id: 'ember_sight', branch: 'mys', name: 'Ember Sight', desc: 'Spawn edges shown at dusk', effect: 'emberSight', value: 1 },
+  { id: 'wardens_oath', branch: 'mys', name: "Warden's Oath", desc: 'Soldier damage +15%', effect: 'soldierDamage', value: 0.15 },
+  { id: 'long_watch', branch: 'mys', name: 'The Long Watch', desc: 'Night 10% shorter', effect: 'nightLength', value: 0.1 },
+  { id: 'relic_hunt', branch: 'mys', name: 'Relic Hunt', desc: 'An extra card in every draft', effect: 'extraCard', value: 1 },
+  { id: 'gate_lore', branch: 'mys', name: 'Gate Lore', desc: 'Town centre +800 hit points', effect: 'centreHp', value: 800 },
+  { id: 'dawn_rite', branch: 'mys', name: 'Dawn Rite', desc: 'All walls repaired at dawn', effect: 'dawnRepair', value: 1 },
+  { id: 'star_chart', branch: 'mys', name: 'Star Chart', desc: 'Population growth 30% faster', effect: 'growth', value: 0.3 },
+  { id: 'deep_hearth', branch: 'mys', name: 'Deep Hearth', desc: 'Happiness +8', effect: 'happiness', value: 8 },
+];
+
+export const BRANCH_LABEL = { econ: 'Economy', mil: 'Military', mys: 'Mysteries' };
+
+export const AGE2 = {
+  wood: 400, stone: 300, gold: 150,
+  centreTier: 1,          // town centre must be at Tier 2 (index 1)
+  research: 'charter',
+  seconds: 60,
+};
