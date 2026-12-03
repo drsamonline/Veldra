@@ -78,15 +78,23 @@ the browser is a waste of a decode.
 39 one-shots, all generated. Nothing sampled, nothing downloaded, no third-party licence.
 
 ```
-assets/audio/sfx/
-├── ui/        7   clicks, panels, research, upgrades, age advance
-├── time/      3   dawn bell, dusk horn, wave warning
-├── build/     9   hammer, chop, felling, mining, coin, trade, harvest
-├── combat/   10   swings, hits, block, crossbow, arrow, death, wall, gate, tower
-├── horde/     4   roar, growl, screech, boss
-├── hero/      3   level-up, cast, ready
-└── world/     3   footsteps, discovery
+assets/audio/
+├── sfx/         39  generated one-shots (below)
+│   ├── ui/        7   clicks, panels, research, upgrades, age advance
+│   ├── time/      3   dawn bell, dusk horn, wave warning
+│   ├── build/     9   hammer, chop, felling, mining, coin, trade, harvest
+│   ├── combat/   10   swings, hits, block, crossbow, arrow, death, wall, gate, tower
+│   ├── horde/     4   roar, growl, screech, boss
+│   ├── hero/      3   level-up, cast, ready
+│   └── world/     3   footsteps, discovery
+├── ambience/     5  rain and thunder beds, 20–64 s, stereo   (CluckFox, CC0)
+├── voice/hero/  13  melee efforts: attack, heavy, crit, hit, death, block  (CC0)
+│   └── cast/    18  cast lines, three voices × six lines      (Cici Fyre, CC0)
+└── retro/        7  optional 32-bit UI set                    (BrainzPlayz, CC0)
 ```
+
+**Total 82 files, 3.7 MB.** All CC0 or generated — nothing in this tree needs an attribution
+line or a licence file shipped with the build.
 
 **Format:** mono OGG Vorbis, 44.1 kHz, peak −3 dBFS. 363 KB for the whole set.
 
@@ -143,6 +151,19 @@ and folder structure are already the contract — drop replacements in and nothi
 | Ability off cooldown | `hero/ability_ready` | no | 0.3 |
 | Hero footstep | `world/footstep_grass`, `world/footstep_stone` | yes | 0.3, surface-dependent |
 | Discovery made | `world/discovery` | no | 0.8 |
+| Rain, outdoor | `ambience/rain_porch_01–03` | no, looped | 0.35 |
+| Rain, indoor | `ambience/rain_chimney_01–02` | no, looped | 0.30 |
+| Hero melee effort | `voice/hero/melee_attack1–3` | yes | 0.5, random variant |
+| Hero heavy attack | `voice/hero/melee_heavyattack1–2` | yes | 0.6 |
+| Hero critical hit | `voice/hero/melee_crit1–2` | yes | 0.6 |
+| Hero takes damage | `voice/hero/melee_hit1–3` | yes | 0.5 |
+| Hero blocks | `voice/hero/melee_defend1` | yes | 0.5 |
+| Hero dies | `voice/hero/melee_death1–2` | yes | 0.8 |
+| Ability cast — Ember | `voice/hero/cast/v1–3_fire` | yes | 0.7 |
+| Ability cast — Warden | `voice/hero/cast/v1–3_wind` | yes | 0.7 |
+| Ability cast — Bastion | `voice/hero/cast/v1–3_curse` | yes | 0.7 |
+| Heal or ward | `voice/hero/cast/v1–3_heal` | yes | 0.6 |
+| Hero hurt (vocal) | `voice/hero/cast/v1–3_damaged1` | yes | 0.5 |
 
 ### Wiring it into Three.js
 
@@ -191,7 +212,44 @@ the cap is hit. Nothing in a wave is important enough to stall a frame for.
 
 ---
 
-## 3. If you still want a downloaded pack
+## 3. The five supplied packs
+
+You sent five packs. Three are in the asset library, two are not — and the reason is worth
+recording, because it is the difference between a licence and a vibe.
+
+| Pack | Author | Licence as declared | Where it went |
+|---|---|---|---|
+| CluckFox — Rain and Thunder | CluckFox | **CC0**, explicit public-domain dedication inside the archive | `GAMEASSETS` kit + Veldra ambience |
+| RPG Voice Starter Pack | Cici Fyre | **CC0** — page asset metadata, and listed CC0 on OpenGameArt | `GAMEASSETS` kit + Veldra hero cast |
+| Retro Sounds 32-Bit | BrainzPlayz | **CC0** — page asset metadata, author confirms in comments | `GAMEASSETS` kit + Veldra `retro/` |
+| Warrior Voice Pack | John Carroll | Page metadata says **CC0**; the description says "royalty free… however reselling or incorporating is prohibited" | Veldra voice only — **not** added to the public repo |
+| FreeSFX | unknown | **None.** No licence file, no readme, mixed sample rates and channel counts | Not used, not added |
+
+### Why the Warrior pack is held back
+
+The itch.io asset-metadata field on the page says CC0, and the author's other pack comments
+say the clips are public domain. But the description carries the line "reselling or
+incorporating is prohibited", which reads as a restriction on redistribution. Putting it in
+a public CC0 library is redistribution. Using it inside a game is not.
+
+So it is used, but not published. If you want it in the library, the clean move is one
+message to the author confirming the CC0 tag supersedes that sentence — then it can go in
+with a clear conscience.
+
+### Why FreeSFX is not used at all
+
+222 files across 22 categories, three different sample rates and both mono and stereo — a
+compilation rather than a pack. No licence file, no readme, no author. Filenames like
+`Retro Alarm 02` suggest a download-site compilation, and those sites typically require
+attribution and forbid redistribution.
+
+Using audio whose terms you cannot read is the one audio mistake that cannot be fixed after
+release. It stays out of both the game and the library unless you can produce the source
+page and its terms.
+
+---
+
+## 4. If you still want a downloaded pack
 
 The sandbox this was built in could not reach them, and it is worth knowing why, because you may
 want to fetch them yourself:

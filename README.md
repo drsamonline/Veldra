@@ -19,7 +19,7 @@ to hold without you, because you are at the wall with a blade in your hand.
 | `docs/Veldra_Design_Plan.docx` | Same document, editable, for tuning numbers |
 | `docs/ASSET_MANIFEST.md` | Every asset the game needs, mapped to a specific kit and file, with its state |
 | `docs/AUDIO.md` | The soundtrack question (Flow licensing and looping), the SFX event map, mix targets, Three.js wiring |
-| `assets/audio/sfx/` | 39 generated one-shots, mono OGG, 363 KB — no third-party licence |
+| `assets/audio/` | 82 files: 39 generated one-shots, 5 rain ambience beds, 31 hero voice lines, 7 optional retro UI sounds — all CC0 or generated |
 | `tools/gen_sfx.py` | Regenerates the whole SFX set in three seconds |
 
 ---
@@ -66,8 +66,9 @@ against those repositories.
 original Aethelgard art in `GAMEASSETS/own/` is PolyForm Noncommercial 1.0.0, so it is fine
 for a free build and not for a paid one.
 
-**Audio.** The sound effects are synthesised, not sampled — every one is built from noise,
-oscillators and filters in `tools/gen_sfx.py`, so there is no licence to track. Music comes from
+**Audio.** The one-shot effects are synthesised, not sampled — built from noise, oscillators and
+filters in `tools/gen_sfx.py`, so there is no licence to track. The ambience, hero voice and
+retro UI sets come from three CC0 packs now recorded in `GAMEASSETS` as kits. Music comes from
 Google Flow; see `docs/AUDIO.md` for what its terms do and do not grant, and for how to loop it
 without a seam.
 
