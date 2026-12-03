@@ -1,0 +1,594 @@
+// Veldra — town simulation, economy, build queue, horde and combat.
+
+import * as THREE from 'three';
+import {
+  GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
+} from './config.js';
+import { state, model, audio, setDaylight } from './world.js';
+
+const N = GRID.cells;
+let garrisonTimer = 0;
+
+export const sim = {
+  phase: 'dawn',
+  phaseTime: 0,
+  dayNumber: 1,
+  speed: 1,
+  running: true,
+  gameOver: false,
+  resources: { wood: 220, stone: 120, food: 160, gold: 60 },
+  storage: { wood: 300, stone: 300, food: 300, gold: 300 },
+  population: 6,
+  happiness: ECON.happinessStart,
+  buildings: [],
+  zones: [],
+  queue: [],
+  enemies: [],
+  soldiers: [],
+  townCentre: null,
+  flow: null,
+  flowDirty: true,
+  blocked: new Uint8Array(N * N),
+  lastNightLosses: 0,
+  waveNumber: 0,
+  messages: [],
+};
+
+const cellIndex = (cx, cz) => cz * N + cx;
+const cellCentre = (cx, cz) => ({
+  x: -GRID.half + (cx + 0.5) * GRID.cellSize,
+  z: -GRID.half + (cz + 0.5) * GRID.cellSize,
+});
+const worldToCell = (x, z) => ({
+  cx: Math.floor((x + GRID.half) / GRID.cellSize),
+  cz: Math.floor((z + GRID.half) / GRID.cellSize),
+});
+
+export function message(text, kind = 'info') {
+  sim.messages.push({ text, kind, t: 0 });
+  if (sim.messages.length > 4) sim.messages.shift();
+}
+
+// ---------------------------------------------------------------- setup
+
+export function initSim() {
+  sim.buildings.length = 0;
+  sim.zones.length = 0;
+  sim.queue.length = 0;
+  sim.enemies.length = 0;
+  sim.soldiers.length = 0;
+  sim.blocked.fill(0);
+  sim.flowDirty = true;
+  sim.resources = { wood: 220, stone: 120, food: 160, gold: 60 };
+  sim.population = 6;
+  sim.happiness = ECON.happinessStart;
+  sim.dayNumber = 1;
+  sim.waveNumber = 0;
+  sim.phase = 'day';
+  sim.phaseTime = 0;
+  sim.gameOver = false;
+  sim.running = true;
+  sim.waveSpawnedThisNight = false;
+
+  const centre = {
+    type: 'centre', tier: 0, cx: N / 2 - 5, cz: N / 2 - 5,
+    w: TOWN_CENTRE.footprint[0], h: TOWN_CENTRE.footprint[1],
+    built: true, hp: TOWN_CENTRE.hp, maxHp: TOWN_CENTRE.hp, progress: 1,
+  };
+  placeBuildingMesh(centre, builtModel(TOWN_CENTRE.models, 0));
+  occupy(centre, 1);
+  sim.townCentre = centre;
+  sim.buildings.push(centre);
+}
+
+function occupy(b, v) {
+  for (let z = b.cz; z < b.cz + b.h; z++) {
+    for (let x = b.cx; x < b.cx + b.w; x++) {
+      if (x >= 0 && z >= 0 && x < N && z < N) sim.blocked[cellIndex(x, z)] = v;
+    }
+  }
+}
+
+function placeBuildingMesh(b, modelName) {
+  const pos = cellCentre(b.cx + b.w / 2 - 0.5, b.cz + b.h / 2 - 0.5);
+  if (b.mesh) state.scene.remove(b.mesh);
+  const m = model(modelName);
+  if (!m) return;
+  m.position.set(pos.x, 0, pos.z);
+  const box = new THREE.Box3().setFromObject(m);
+  const size = new THREE.Vector3();
+  box.getSize(size);
+  const target = b.w * GRID.cellSize * 0.92;
+  const widest = Math.max(size.x, size.z, 0.01);
+  const s = target / widest;
+  m.scale.setScalar(s);
+  m.position.y = -box.min.y * s;
+  state.scene.add(m);
+  b.mesh = m;
+  b.modelName = modelName;
+}
+
+// ---------------------------------------------------------------- placement
+
+export function canPlace(type, cx, cz) {
+  const z = ZONES[type];
+  if (!z) return false;
+  const [w, h] = z.footprint;
+  if (cx < 0 || cz < 0 || cx + w > N || cz + h > N) return false;
+  for (let zz = cz; zz < cz + h; zz++) {
+    for (let xx = cx; xx < cx + w; xx++) {
+      if (sim.blocked[cellIndex(xx, zz)]) return false;
+    }
+  }
+  return true;
+}
+
+export function builtModel(models, tier) {
+  if (!models || !models.length) return null;
+  if (tier <= 0) return models[1] || models[0];
+  if (tier === 1) return models[2] || models[1] || models[0];
+  return models[models.length - 1];
+}
+
+export function constructionModel(models) {
+  if (!models || !models.length) return null;
+  return models[0];
+}
+
+export function placeZone(type, worldX, worldZ) {
+  const z = ZONES[type];
+  if (!z) return null;
+  const [w, h] = z.footprint;
+  const c = worldToCell(worldX, worldZ);
+  const cx = c.cx - Math.floor(w / 2);
+  const cz = c.cz - Math.floor(h / 2);
+  if (!canPlace(type, cx, cz)) { message('Not enough clear ground there', 'warn'); return null; }
+
+  const zone = { id: sim.zones.length, type, cx, cz, w, h, slots: [] };
+  sim.zones.push(zone);
+  occupy({ cx, cz, w, h }, 1);
+  sim.flowDirty = true;
+
+  if (type === 'housing') {
+    const cols = 2, rows = 2;
+    const sw = Math.floor(w / cols), sh = Math.floor(h / rows);
+    for (let r = 0; r < rows; r++) {
+      for (let cix = 0; cix < cols; cix++) {
+        const b = {
+          type: 'house', zone, cx: cx + cix * sw, cz: cz + r * sh,
+          w: sw, h: sh, tier: 0, built: false, progress: 0,
+          hp: 100, maxHp: 100, buildSeconds: ECON.buildSeconds.house,
+        };
+        zone.slots.push(b);
+        sim.queue.push(b);
+        sim.buildings.push(b);
+      }
+    }
+  } else {
+    const b = {
+      type, zone, cx, cz, w, h, tier: 0, built: false, progress: 0,
+      hp: z.hp ? z.hp[0] : 100, maxHp: z.hp ? z.hp[0] : 100,
+      buildSeconds: z.buildSeconds || ECON.buildSeconds.zone,
+    };
+    zone.slots.push(b);
+    sim.queue.push(b);
+    sim.buildings.push(b);
+  }
+  for (const b of zone.slots) {
+    const models = b.type === 'house' ? ZONES.housing.models : ZONES[b.type]?.models;
+    if (models) placeBuildingMesh(b, constructionModel(models));
+  }
+  audio.play('build/build_start', 0.5);
+  return zone;
+}
+
+// ---------------------------------------------------------------- economy
+
+export function builders() {
+  return Math.max(ECON.builderMin, Math.min(ECON.builderMax, Math.floor(sim.population * ECON.builderFraction)));
+}
+
+function stepBuildQueue(dt) {
+  const pending = sim.queue.filter((b) => !b.built);
+  if (pending.length === 0) return;
+  const b = pending[0];
+  b.progress += (dt * builders()) / b.buildSeconds;
+  if (b.progress >= 1) {
+    b.progress = 1;
+    b.built = true;
+    sim.queue.splice(sim.queue.indexOf(b), 1);
+    b.tier = 0;
+    const models = b.type === 'house' ? ZONES.housing.models : ZONES[b.type]?.models;
+    if (models) placeBuildingMesh(b, builtModel(models, 0));
+    audio.play('build/build_complete', 0.45);
+    sim.flowDirty = true;
+  }
+}
+
+function stepProduction(dt) {
+  for (const b of sim.buildings) {
+    if (!b.built || !b.type || b.type === 'centre' || b.type === 'house') continue;
+    const z = ZONES[b.type];
+    if (!z) continue;
+    const mult = ECON.tierOutput[b.tier] || 1;
+    for (const [res, rate] of Object.entries(z.output || {})) {
+      sim.resources[res] = Math.min(sim.storage[res] ?? ECON.baseStorage,
+        (sim.resources[res] ?? 0) + rate * mult * dt);
+    }
+  }
+}
+
+function recomputeStorage() {
+  const cap = { wood: ECON.baseStorage, stone: ECON.baseStorage, food: ECON.baseStorage, gold: ECON.baseStorage };
+  for (const b of sim.buildings) {
+    if (!b.built || b.type !== 'storage') continue;
+    const add = (ZONES.storage.storage[b.tier] || 400);
+    for (const k of Object.keys(cap)) cap[k] += add;
+  }
+  sim.storage = cap;
+}
+
+function stepPopulation(dt) {
+  let capacity = 6;   // the town centre houses the founding population
+  for (const b of sim.buildings) {
+    if (b.type === 'house' && b.built) capacity += ZONES.housing.capacity[b.tier] || 6;
+  }
+  sim.capacity = capacity;
+
+  const eat = sim.population * ECON.foodPerPerson * dt;
+  sim.resources.food = Math.max(0, sim.resources.food - eat);
+
+  const starving = sim.resources.food <= 0.01;
+  if (starving) {
+    sim.happiness = Math.max(0, sim.happiness - 3 * dt);
+    sim.population = Math.max(1, sim.population - dt / ECON.starvationSecondsPerPerson);
+  } else if (sim.population < capacity && sim.happiness >= 50) {
+    sim.population = Math.min(capacity, sim.population + dt / ECON.growthSecondsPerPerson);
+  } else if (sim.population > capacity) {
+    sim.population = Math.max(capacity, sim.population - dt / 8);
+  }
+
+  let target = ECON.happinessStart;
+  for (const b of sim.buildings) {
+    if (!b.built) continue;
+    if (b.type === 'market') target += ZONES.market.happiness;
+    if (b.type === 'centre') target += 5;
+  }
+  if (starving) target -= 30;
+  target -= sim.lastNightLosses * 2;
+  sim.happiness += (target - sim.happiness) * Math.min(1, dt * 0.25);
+  sim.happiness = THREE.MathUtils.clamp(sim.happiness, 0, 100);
+}
+
+function stepUpgrades() {
+  const counts = {};
+  for (const b of sim.buildings) if (b.built && b.type !== 'centre') counts[b.type] = (counts[b.type] || 0) + 1;
+
+  for (const b of sim.buildings) {
+    if (!b.built || b.type === 'centre' || b.tier >= 2) continue;
+    const z = ZONES[b.type] || (b.type === 'house' ? ZONES.housing : null);
+    if (!z) continue;
+    if ((counts[b.type] || 0) < 2) continue;         // never upgrade the last of a type
+    if (sim.happiness < ECON.happinessUpgradeGate) continue;
+    const mult = ECON.upgradeCostMultiplier[b.tier + 1];
+    let affordable = true;
+    for (const [res, amt] of Object.entries(z.cost)) {
+      if ((sim.resources[res] || 0) < amt * mult) { affordable = false; break; }
+    }
+    if (!affordable) continue;
+    for (const [res, amt] of Object.entries(z.cost)) sim.resources[res] -= amt * mult;
+    b.tier += 1;
+    const models = b.type === 'house' ? ZONES.housing.models : z.models;
+    if (models) placeBuildingMesh(b, builtModel(models, b.tier));
+    audio.play('ui/upgrade_complete', 0.5);
+    message(`${z.label || 'House'} upgraded to tier ${b.tier + 1}`, 'good');
+  }
+}
+
+// ---------------------------------------------------------------- horde
+
+function flowField() {
+  if (!sim.flowDirty && sim.flow) return sim.flow;
+  const flow = new Int32Array(N * N).fill(-1);
+  const t = sim.townCentre;
+  const start = cellIndex(t.cx + Math.floor(t.w / 2), t.cz + Math.floor(t.h / 2));
+  const q = [start];
+  flow[start] = 0;
+  let head = 0;
+  while (head < q.length) {
+    const cur = q[head++];
+    const cx = cur % N, cz = (cur - cx) / N;
+    const d = flow[cur];
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx, nz = cz + dz;
+      if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+      const ni = cellIndex(nx, nz);
+      if (flow[ni] !== -1) continue;
+      if (sim.blocked[ni]) continue;
+      flow[ni] = d + 1;
+      q.push(ni);
+    }
+  }
+  sim.flow = flow;
+  sim.flowDirty = false;
+  return flow;
+}
+
+function spawnWave() {
+  sim.waveNumber += 1;
+  const n = sim.waveNumber;
+  let budget = Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, n - 1));
+  const roster = Object.entries(HORDE.units).filter(([, u]) => u.unlock <= n);
+  const edge = Math.floor(Math.random() * 4);
+  audio.play('horde/horde_roar', 0.7);
+
+  while (budget > 0) {
+    const affordable = roster.filter(([, u]) => u.cost <= budget);
+    if (affordable.length === 0) break;   // nothing left the budget can buy
+    const [key, u] = affordable[Math.floor(Math.random() * affordable.length)];
+    budget -= u.cost;
+    const p = edgePoint(edge);
+    sim.enemies.push(makeEnemy(key, u, p.x, p.z));
+  }
+  message(`Night ${n}: the horde comes`, 'bad');
+  audio.play('time/wave_warning', 0.6);
+}
+
+function edgePoint(edge) {
+  const h = GRID.half - 2;
+  const r = (Math.random() * 2 - 1) * h;
+  if (edge === 0) return { x: r, z: -h };
+  if (edge === 1) return { x: h, z: r };
+  if (edge === 2) return { x: r, z: h };
+  return { x: -h, z: r };
+}
+
+function makeEnemy(key, u, x, z) {
+  const m = model(u.model);
+  if (m) {
+    m.scale.setScalar(u.scale);
+    m.position.set(x, 0, z);
+    m.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(u.colour); } });
+    state.scene.add(m);
+  }
+  return {
+    kind: 'enemy', key, hp: u.hp, maxHp: u.hp, damage: u.damage, speed: u.speed,
+    flying: !!u.flying, x, z, mesh: m, dead: false, target: null,
+  };
+}
+
+function makeSoldier(kind, x, z) {
+  const def = kind === 'archer' ? ARCHER : SOLDIER;
+  const m = model(def.model);
+  if (m) {
+    m.scale.setScalar(def.scale);
+    m.position.set(x, 0, z);
+    m.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(def.colour); } });
+    state.scene.add(m);
+  }
+  return {
+    kind, hp: def.hp, maxHp: def.hp, damage: def.damage, speed: def.speed,
+    range: def.range, x, z, mesh: m, dead: false,
+  };
+}
+
+function maintainGarrison() {
+  let sCap = 0, aCap = 0;
+  for (const b of sim.buildings) {
+    if (!b.built) continue;
+    if (b.type === 'barracks') sCap += ZONES.barracks.soldierCap[b.tier] || 4;
+    if (b.type === 'archery') aCap += ZONES.archery.archerCap[b.tier] || 4;
+  }
+  const alive = sim.soldiers.filter((s) => !s.dead);
+  const sCount = alive.filter((s) => s.kind === 'soldier').length;
+  const aCount = alive.filter((s) => s.kind === 'archer').length;
+  const t = sim.townCentre;
+  const cx = -GRID.half + (t.cx + t.w / 2) * GRID.cellSize;
+  const cz = -GRID.half + (t.cz + t.h / 2) * GRID.cellSize;
+
+  if (sCount < sCap && sim.population > 3) {
+    const a = Math.random() * Math.PI * 2;
+    sim.soldiers.push(makeSoldier('soldier', cx + Math.cos(a) * 8, cz + Math.sin(a) * 8));
+  }
+  if (aCount < aCap && sim.population > 5) {
+    const a = Math.random() * Math.PI * 2;
+    sim.soldiers.push(makeSoldier('archer', cx + Math.cos(a) * 11, cz + Math.sin(a) * 11));
+  }
+}
+
+function stepCombat(dt) {
+  const flow = flowField();
+  const walls = sim.buildings.filter((b) => b.built && b.type === 'wall');
+  const towers = sim.buildings.filter((b) => b.built && b.type === 'tower');
+
+  for (const e of sim.enemies) {
+    if (e.dead) continue;
+
+    // soldiers in reach are fought first
+    let foe = null, foeD = Infinity;
+    for (const so of sim.soldiers) {
+      if (so.dead) continue;
+      const d = Math.hypot(so.x - e.x, so.z - e.z);
+      if (d < 2.6 && d < foeD) { foeD = d; foe = so; }
+    }
+    if (foe) {
+      foe.hp -= e.damage * dt;
+      continue;
+    }
+
+    // walls in reach get attacked
+    let wall = null;
+    for (const w of walls) {
+      const wp = cellCentre(w.cx + w.w / 2, w.cz + w.h / 2);
+      if (Math.hypot(wp.x - e.x, wp.z - e.z) < GRID.cellSize * 2.2) { wall = w; break; }
+    }
+    if (wall && !e.flying) {
+      wall.hp -= e.damage * dt;
+      if (wall.hp <= 0) {
+        wall.built = false;
+        if (wall.mesh) { state.scene.remove(wall.mesh); wall.mesh = null; }
+        occupy(wall, 0);
+        sim.flowDirty = true;
+        audio.play('combat/wall_break', 0.6);
+        message('A wall segment has fallen', 'bad');
+      }
+      continue;
+    }
+
+    const c = worldToCell(e.x, e.z);
+    let tx = null, tz = null;
+    if (c.cx >= 0 && c.cz >= 0 && c.cx < N && c.cz < N) {
+      const d = flow[cellIndex(c.cx, c.cz)];
+      if (d > 0) {
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = c.cx + dx, nz = c.cz + dz;
+          if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+          if (flow[cellIndex(nx, nz)] === d - 1) {
+            const p = cellCentre(nx, nz);
+            tx = p.x; tz = p.z; break;
+          }
+        }
+      }
+    }
+    if (tx === null) {
+      const t = sim.townCentre;
+      const p = cellCentre(t.cx + t.w / 2, t.cz + t.h / 2);
+      tx = p.x; tz = p.z;
+    }
+    const dx = tx - e.x, dz = tz - e.z;
+    const len = Math.hypot(dx, dz) || 1;
+    e.x += (dx / len) * e.speed * dt;
+    e.z += (dz / len) * e.speed * dt;
+    if (e.mesh) {
+      e.mesh.position.set(e.x, e.flying ? 2.4 : 0, e.z);
+      e.mesh.rotation.y = Math.atan2(dx, dz);
+    }
+
+    // reaching the centre damages it
+    const tc = sim.townCentre;
+    const tp = cellCentre(tc.cx + tc.w / 2, tc.cz + tc.h / 2);
+    if (Math.hypot(tp.x - e.x, tp.z - e.z) < 7) {
+      tc.hp -= e.damage * dt;
+      if (tc.hp <= 0 && !sim.gameOver) {
+        sim.gameOver = true;
+        sim.running = false;
+        message('The town centre has fallen', 'bad');
+      }
+    }
+  }
+
+  for (const s of sim.soldiers) {
+    if (s.dead) continue;
+    let best = null, bestD = Infinity;
+    for (const e of sim.enemies) {
+      if (e.dead) continue;
+      const d = Math.hypot(e.x - s.x, e.z - s.z);
+      if (d < bestD) { bestD = d; best = e; }
+    }
+    if (best && bestD < 30) {
+      if (bestD > s.range) {
+        const dx = best.x - s.x, dz = best.z - s.z;
+        const len = Math.hypot(dx, dz) || 1;
+        s.x += (dx / len) * s.speed * dt;
+        s.z += (dz / len) * s.speed * dt;
+      } else {
+        best.hp -= s.damage * dt;
+        if (s.kind === 'soldier') audio.play('combat/sword_hit', 0.12, 0.9 + Math.random() * 0.3);
+      }
+    }
+    if (s.mesh) {
+      s.mesh.position.set(s.x, 0, s.z);
+      if (best) s.mesh.rotation.y = Math.atan2(best.x - s.x, best.z - s.z);
+    }
+  }
+
+  for (const t of towers) {
+    const tp = cellCentre(t.cx + t.w / 2, t.cz + t.h / 2);
+    let target = null, bestD = Infinity;
+    for (const e of sim.enemies) {
+      if (e.dead) continue;
+      const d = Math.hypot(e.x - tp.x, e.z - tp.z);
+      if (d < ZONES.tower.range && d < bestD) { bestD = d; target = e; }
+    }
+    if (target) target.hp -= (ZONES.tower.damage[t.tier] || 15) * dt;
+  }
+
+  // reap
+  for (const e of sim.enemies) {
+    if (!e.dead && e.hp <= 0) {
+      e.dead = true;
+      if (e.mesh) state.scene.remove(e.mesh);
+    }
+  }
+  for (const s of sim.soldiers) {
+    if (!s.dead && s.hp <= 0) {
+      s.dead = true;
+      if (s.mesh) state.scene.remove(s.mesh);
+      sim.population = Math.max(1, sim.population - 1);
+    }
+  }
+  sim.enemies = sim.enemies.filter((e) => !e.dead);
+  sim.soldiers = sim.soldiers.filter((s) => !s.dead);
+}
+
+// ---------------------------------------------------------------- clock
+
+const PHASES = ['dawn', 'day', 'dusk', 'night'];
+
+export function phaseLength(p) {
+  return CLOCK[p] || 60;
+}
+
+export function setPhase(p) {
+  sim.phase = p;
+  sim.phaseTime = 0;
+  if (p === 'dawn') {
+    sim.waveSpawnedThisNight = false;
+    sim.dayNumber += 1;
+    sim.lastNightLosses = Math.round(sim.lastNightLosses * 0.5);
+    sim.enemies.forEach((e) => { if (e.mesh) state.scene.remove(e.mesh); });
+    sim.enemies = [];
+    audio.play('time/dawn_bell', 0.7);
+    message(`Dawn. Day ${sim.dayNumber}.`, 'good');
+  }
+  if (p === 'dusk') audio.play('time/dusk_horn', 0.7);
+  if (p === 'night') {
+    if (!sim.waveSpawnedThisNight) { sim.waveSpawnedThisNight = true; spawnWave(); }
+    maintainGarrison();
+  }
+}
+
+export function updateSim(dt) {
+  if (!sim.running || sim.gameOver) return;
+  const scaled = dt * sim.speed;
+  sim.phaseTime += scaled;
+
+  const len = phaseLength(sim.phase);
+  if (sim.phaseTime >= len) {
+    const idx = PHASES.indexOf(sim.phase);
+    setPhase(PHASES[(idx + 1) % PHASES.length]);
+  }
+
+  if (sim.phase !== 'night') {
+    stepBuildQueue(scaled);
+    stepProduction(scaled);
+    recomputeStorage();
+    stepPopulation(scaled);
+    stepUpgrades();
+  } else {
+    stepCombat(scaled);
+    garrisonTimer += scaled;
+    if (garrisonTimer >= 5) { garrisonTimer = 0; maintainGarrison(); }
+  }
+
+  const darkness = sim.phase === 'night' ? 1
+    : sim.phase === 'dusk' ? Math.min(1, sim.phaseTime / phaseLength('dusk'))
+    : sim.phase === 'dawn' ? Math.max(0, 0.8 * (1 - sim.phaseTime / phaseLength('dawn')))
+    : 0;
+  setDaylight(THREE.MathUtils.clamp(darkness, 0, 1));
+
+  for (const m of sim.messages) m.t += dt;
+  sim.messages = sim.messages.filter((m) => m.t < 6);
+}
+
+export { cellCentre, worldToCell };

@@ -7,8 +7,22 @@ settlement grows on its own — people arrive, houses go up, buildings upgrade t
 the stockpile allows. By night the horde comes out of the dark and everything you built has
 to hold without you, because you are at the wall with a blade in your hand.
 
-**Status:** design and asset phase. Documentation, asset audit and audio complete; no engine
-code yet. Full record in [`docs/STATUS.md`](docs/STATUS.md).
+**Status:** playable prototype. The loop runs end to end — zones, build queue, economy,
+auto-growth, upgrades, day/night, horde, garrison, walls and towers. Full record in
+[`docs/STATUS.md`](docs/STATUS.md).
+
+## Running it
+
+```bash
+python3 serve.py          # then open http://localhost:8080
+```
+
+No build step, no package manager. Three.js and the glTF loader are vendored under `vendor/`;
+twenty-five models sit in `assets/models/`, pulled from the asset library.
+
+**Controls.** Click a zone in the left panel, then click the ground to place it. Number keys
+select zones, `Shift`-click places several in a row, right-drag pans, the wheel zooms, `Space`
+pauses, `1`/`2`/`3` set speed.
 
 ---
 
@@ -19,6 +33,8 @@ code yet. Full record in [`docs/STATUS.md`](docs/STATUS.md).
 | `docs/Veldra_Design_Plan.pdf` | The design plan — read this one, 15 pages |
 | `docs/Veldra_Design_Plan.docx` | Same document, editable, for tuning numbers |
 | `docs/STATUS.md` | Every step taken so far, what is open, and the commit that carries each |
+| `src/` | The game: `config.js` holds every tuning number, `world.js` renders, `sim.js` simulates, `main.js` wires the interface |
+| `index.html` | Single page, no build step |
 | `docs/ASSET_MANIFEST.md` | Every asset the game needs, mapped to a specific kit and file, with its state |
 | `docs/AUDIO.md` | The soundtrack question (Flow licensing and looping), the SFX event map, mix targets, Three.js wiring |
 | `assets/audio/` | 82 files: 39 generated one-shots, 5 rain ambience beds, 31 hero voice lines, 7 optional retro UI sounds — all CC0 or generated |

@@ -23,13 +23,17 @@ Last updated: 3 December 2026.
 | 12 | Catalogue rebuilt: 22 collections, 5,136 files, 1.2 GB; new `by-type/audio.md` | Done | `GAMEASSETS` | `fbe1e4a` |
 | 13 | Two rejected packs recorded with reasons | Done | `GAMEASSETS/docs/exclusions.md` | `fbe1e4a` |
 
+| 14 | Playable prototype: top-down 3D, zone placement, build queue, economy, auto-housing, tier upgrades, day/night, horde, garrison, walls, towers, SFX | Done | `index.html`, `src/` | pending push |
+| 15 | 25 building and unit models extracted from the asset library, Three.js vendored, no build step | Done | `assets/models/`, `vendor/` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |
 |---|---|---|
 | Music | External. Flow soundtrack not in the repository; looping not prepared | Final mix |
 | Interface art licence | Decision. Aethelgard art is PolyForm Noncommercial | Any paid release |
-| Engine milestones M0 to M6 | Not started | The game itself |
+| Engine milestones M0 to M2 | Done, in prototype form | — |
+| Engine milestones M3 to M6 | Not started | Research draft, hero, map generation, campaign |
 | Interface panels and fonts | Not started | Playable build |
 | Particle VFX | Not started | Visual polish |
 | Enemy animation | Not started | Horde legibility |
