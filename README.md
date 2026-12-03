@@ -38,6 +38,7 @@ maximum.
 | `docs/Veldra_Design_Plan.pdf` | The design plan — read this one, 15 pages |
 | `docs/Veldra_Design_Plan.docx` | Same document, editable, for tuning numbers |
 | `docs/STATUS.md` | Every step taken so far, what is open, and the commit that carries each |
+| `docs/BACKLOG.md` | What is done, what is left, and every enhancement with priority and effort |
 | `src/` | The game: `config.js` holds every tuning number, `world.js` renders, `sim.js` simulates, `main.js` wires the interface |
 | `index.html` | Single page, no build step |
 | `docs/ASSET_MANIFEST.md` | Every asset the game needs, mapped to a specific kit and file, with its state |
