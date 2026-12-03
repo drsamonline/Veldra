@@ -165,6 +165,9 @@ export function castAbility(index, enemies, soldiers, effects) {
   const near = enemies.filter((e) => Math.hypot(e.x - hero.x, e.z - hero.z) <= (ab.radius || ab.dash || 8));
   hero.cooldowns[ab.id] = ab.cooldown;
   audio.play('hero/ability_cast', 0.5);
+  const castLine = { warden: 'voice/hero/cast/v2_wind', bastion: 'voice/hero/cast/v3_curse', ember: 'voice/hero/cast/v1_fire' }[hero.cls];
+  if (ab.heal) audio.voice('voice/hero/cast/v1_heal', 0.45);
+  else if (castLine) audio.voice(castLine, 0.45);
 
   if (ab.damage && ab.targets) {
     near.sort((a, b) => Math.hypot(a.x - hero.x, a.z - hero.z) - Math.hypot(b.x - hero.x, b.z - hero.z));
@@ -216,6 +219,7 @@ export function addXp(amount) {
 
 export function damageHero(amount) {
   if (!hero.alive) return;
+  if (Math.random() < 0.12) audio.voice(Math.random() < 0.5 ? 'voice/hero/melee_hit1' : 'voice/hero/melee_hit2', 0.32, { x: hero.x, z: hero.z });
   const block = hero.buffs.shield > 0 ? 0.6 : 0;
   const armour = hero.buffs.ward > 0 ? 0.2 : 0;
   hero.hp -= amount * (1 - block) * (1 - armour);
@@ -223,7 +227,7 @@ export function damageHero(amount) {
     hero.hp = 0;
     hero.alive = false;
     if (hero.mesh) hero.mesh.visible = false;
-    audio.play('voice/hero/melee_death1', 0.6);
+    audio.voice(Math.random() < 0.5 ? 'voice/hero/melee_death1' : 'voice/hero/melee_death2', 0.6, { x: hero.x, z: hero.z });
   }
 }
 

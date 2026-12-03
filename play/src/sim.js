@@ -574,6 +574,7 @@ function makeEnemy(key, u, x, z) {
   const power = 1 + HORDE.powerPerNight * Math.max(0, sim.waveNumber - 1);
   return {
     kind: 'enemy', key, hp: u.hp * power, maxHp: u.hp * power,
+    anim: Math.random() * 6.28,
     damage: u.damage * power, speed: u.speed,
     flying: !!u.flying, x, z, mesh: m, dead: false, target: null,
   };
@@ -595,7 +596,8 @@ function makeSoldier(kind, x, z) {
     state.scene.add(mesh);
   }
   return {
-    kind, hp: def.hp, maxHp: def.hp, damage: def.damage, speed: def.speed,
+    kind, hp: def.hp, maxHp: def.hp, anim: Math.random() * 6.28,
+    damage: def.damage, speed: def.speed,
     range: def.range, x, z, mesh, dead: false,
   };
 }
@@ -663,7 +665,7 @@ function stepCombat(dt) {
         if (wall.mesh) { state.scene.remove(wall.mesh); wall.mesh = null; }
         occupy(wall, 0);
         sim.flowDirty = true;
-        audio.play('combat/wall_break', 0.6);
+        audio.play('combat/wall_break', 0.7, 1, { x: wall.x, z: wall.z });
         message('A wall segment has fallen', 'bad');
       }
       continue;
@@ -679,8 +681,11 @@ function stepCombat(dt) {
         e.z += (dz / len) * e.speed * dt;
       }
       if (e.mesh) {
-        e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + (e.flying ? 2.6 : 0), e.z);
+        e.anim += dt * (4 + e.speed);
+        const hop = Math.abs(Math.sin(e.anim)) * 0.16;
+        e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + hop + (e.flying ? 2.6 : 0), e.z);
         e.mesh.rotation.y = Math.atan2(dx, dz);
+        e.mesh.rotation.z = Math.sin(e.anim * 0.5) * 0.07;
       }
       continue;
     }
@@ -710,8 +715,11 @@ function stepCombat(dt) {
     e.x += (dx / len) * e.speed * dt;
     e.z += (dz / len) * e.speed * dt;
     if (e.mesh) {
-      e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + (e.flying ? 2.6 : 0), e.z);
+      e.anim += dt * (4 + e.speed);
+      const hop = Math.abs(Math.sin(e.anim)) * 0.16;
+      e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + hop + (e.flying ? 2.6 : 0), e.z);
       e.mesh.rotation.y = Math.atan2(dx, dz);
+      e.mesh.rotation.z = Math.sin(e.anim * 0.5) * 0.07;
     }
 
     // reaching the centre damages it
@@ -744,12 +752,15 @@ function stepCombat(dt) {
       } else {
         const rally = (hero.buffs && hero.buffs.rally > 0 && Math.hypot(s.x - hero.x, s.z - hero.z) < 10) ? 1.3 : 1;
         best.hp -= s.damage * rally * dt;
-        if (s.kind === 'soldier') audio.play('combat/sword_hit', 0.12, 0.9 + Math.random() * 0.3);
+        if (s.kind === 'soldier') audio.play('combat/sword_hit', 0.5, 0.9 + Math.random() * 0.3, { x: s.x, z: s.z });
       }
     }
     if (s.mesh) {
-      s.mesh.position.set(s.x, terrainHeight(s.x, s.z), s.z);
+      s.anim += dt * 7;
+      const hop = Math.abs(Math.sin(s.anim)) * 0.12;
+      s.mesh.position.set(s.x, terrainHeight(s.x, s.z) + hop, s.z);
       if (best) s.mesh.rotation.y = Math.atan2(best.x - s.x, best.z - s.z);
+      s.mesh.rotation.z = Math.sin(s.anim * 0.5) * 0.05;
     }
   }
 

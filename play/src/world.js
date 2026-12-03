@@ -380,11 +380,33 @@ export function setDaylight(t) {
 
 // ---------------------------------------------------------------- audio
 
+const SFX = [
+  'ui/ui_click', 'ui/research_take', 'ui/upgrade_complete',
+  'time/dawn_bell', 'time/dusk_horn', 'time/wave_warning',
+  'build/build_start', 'build/build_complete', 'build/chop_wood',
+  'build/coin', 'combat/sword_hit', 'combat/wall_break',
+  'combat/crossbow_fire', 'combat/soldier_death',
+  'horde/horde_roar', 'world/discovery',
+];
+const AMBIENCE = ['ambience/rain_porch_01', 'ambience/rain_porch_02', 'ambience/rain_chimney_01'];
+const VOICE = [
+  'voice/hero/melee_attack1', 'voice/hero/melee_attack2', 'voice/hero/melee_heavyattack1',
+  'voice/hero/melee_hit1', 'voice/hero/melee_hit2', 'voice/hero/melee_death1', 'voice/hero/melee_death2',
+  'voice/hero/melee_crit1', 'voice/hero/melee_defend1',
+  'voice/hero/cast/v1_fire', 'voice/hero/cast/v2_wind', 'voice/hero/cast/v3_curse',
+  'voice/hero/cast/v1_heal', 'voice/hero/cast/v2_ice', 'voice/hero/cast/v3_damaged1',
+];
+
 export const audio = {
   ctx: null,
   buffers: new Map(),
   master: null,
+  ambBus: null,
+  ambSource: null,
+  ambName: null,
   enabled: true,
+  muted: false,
+
   async init() {
     if (this.ctx) return;
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -393,30 +415,86 @@ export const audio = {
     this.master = this.ctx.createGain();
     this.master.gain.value = 0.55;
     this.master.connect(this.ctx.destination);
-    const names = [
-      'ui/ui_click', 'ui/research_take', 'ui/upgrade_complete',
-      'time/dawn_bell', 'time/dusk_horn', 'time/wave_warning',
-      'build/build_start', 'build/build_complete', 'build/chop_wood',
-      'build/coin', 'combat/sword_hit', 'combat/wall_break',
-      'horde/horde_roar', 'world/discovery',
-    ];
-    await Promise.all(names.map(async (n) => {
+
+    this.ambBus = this.ctx.createGain();
+    this.ambBus.gain.value = 0;
+    this.ambBus.connect(this.master);
+
+    this.failed = [];
+    const load = async (folder, name) => {
       try {
-        const res = await fetch(`assets/audio/sfx/${n}.ogg`);
+        const res = await fetch(`assets/audio/${folder}${name}.ogg`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const buf = await res.arrayBuffer();
-        this.buffers.set(n, await this.ctx.decodeAudioData(buf));
-      } catch { /* a missing sound must not break the game */ }
-    }));
+        this.buffers.set(name, await this.ctx.decodeAudioData(buf));
+      } catch (err) {
+        this.failed.push(`${name}: ${err.message}`);
+      }
+    };
+    await Promise.all([
+      ...SFX.map((n) => load('sfx/', n)),
+      ...AMBIENCE.map((n) => load('', n)),
+      ...VOICE.map((n) => load('', n)),
+    ]);
   },
-  play(name, gain = 1, rate = 1) {
-    if (!this.enabled || !this.ctx || !this.buffers.has(name)) return;
+
+  // pos, when given, attenuates by distance from the camera and pans by side.
+  play(name, gain = 1, rate = 1, pos = null) {
+    if (this.muted || !this.enabled || !this.ctx || !this.buffers.has(name)) return;
     const src = this.ctx.createBufferSource();
     src.buffer = this.buffers.get(name);
     src.playbackRate.value = rate;
     const g = this.ctx.createGain();
-    g.gain.value = gain;
-    src.connect(g).connect(this.master);
+    let vol = gain;
+
+    let panner = null;
+    if (pos) {
+      const dx = pos.x - state.cameraTarget.x;
+      const dz = pos.z - state.cameraTarget.z;
+      const d = Math.hypot(dx, dz);
+      vol *= Math.max(0, 1 - d / 46);
+      if (vol <= 0.01) return;
+      if (this.ctx.createStereoPanner) {
+        panner = this.ctx.createStereoPanner();
+        const right = Math.cos(state.cameraYaw);
+        const side = (dx * right - dz * Math.sin(state.cameraYaw)) / 30;
+        panner.pan.value = Math.max(-1, Math.min(1, side));
+      }
+    }
+    g.gain.value = vol;
+    if (panner) src.connect(g).connect(panner).connect(this.master);
+    else src.connect(g).connect(this.master);
     src.start();
   },
+
+  voice(name, gain = 0.5, pos = null) {
+    if (!this.buffers.has(name)) return;
+    this.play(name, gain, 0.94 + Math.random() * 0.12, pos);
+  },
+
+  startAmbience(name) {
+    if (!this.ctx || !this.buffers.has(name) || this.ambName === name) return;
+    if (this.ambSource) { try { this.ambSource.stop(); } catch { /* already stopped */ } }
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.buffers.get(name);
+    src.loop = true;
+    src.connect(this.ambBus);
+    src.start();
+    this.ambSource = src;
+    this.ambName = name;
+    // set the level outright: a scheduled ramp from 0 read back as 0 and stayed silent
+    this.ambBus.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.ambBus.gain.value = 0.22;
+  },
+
+  setAmbienceLevel(v) {
+    if (this.ambBus) this.ambBus.gain.setTargetAtTime(v, this.ctx.currentTime, 1.5);
+  },
+
+  setMuted(m) {
+    this.muted = m;
+    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.55, this.ctx.currentTime, 0.1);
+  },
+
   resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
 };

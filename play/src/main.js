@@ -16,6 +16,7 @@ const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
 let brushRot = 0;
+let audioReady = false;
 let demolish = false;
 const HINT = document.getElementById('hint') ? document.getElementById('hint').textContent : '';
 let rendering = true;
@@ -67,6 +68,7 @@ async function boot() {
     bindSpeedButtons();
     bindUiToggle();
     bindSaveButton();
+    bindMuteButton();
     sim.onDawn = () => { writeSave(); };
     renderClassPicker();
   });
@@ -159,11 +161,32 @@ async function startFromSave(canvas, data) {
   requestAnimationFrame(frame);
 }
 
+function bindMuteButton() {
+  el('mute').addEventListener('click', () => {
+    unlockAudio();
+    audio.setMuted(!audio.muted);
+    el('mute').textContent = audio.muted ? '🔇' : '🔊';
+  });
+}
+
 function bindSaveButton() {
   el('save').addEventListener('click', () => {
     const ok = !!writeSave();
     message(ok ? 'Run saved' : 'Could not save', ok ? 'good' : 'warn');
   });
+}
+
+function unlockAudio() {
+  if (audioReady) return;
+  audioReady = true;
+  audio.init().then(() => {
+    audio.resume();
+    const biomeName = (state.biome && state.biome.name) || '';
+    // a desert does not get rain
+    if (biomeName === 'Arid oasis') return;
+    const beds = ['ambience/rain_porch_01', 'ambience/rain_porch_02', 'ambience/rain_chimney_01'];
+    audio.startAmbience(beds[Math.floor(Math.random() * beds.length)]);
+  }).catch(() => { /* audio is optional */ });
 }
 
 function bindSpeedButtons() {
@@ -237,7 +260,7 @@ function renderClassPicker() {
       el('pickclass').classList.remove('shown');
       el('hero-bar').classList.add('shown');
       document.body.classList.add('has-hero');
-      audio.resume();
+      unlockAudio();
     });
   });
   el('pickclass').classList.add('shown');
@@ -316,7 +339,7 @@ function bindInput(canvas) {
   // The brush stays active after a placement, so a wall run or a row of farms is one
   // selection. Escape or a right-click clears it.
   canvas.addEventListener('click', (e) => {
-    audio.resume();
+    unlockAudio();
     if (demolish && e.button !== 2) {
       const p = pickGround(e.clientX, e.clientY);
       if (p && demolishAt(p)) return;

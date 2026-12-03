@@ -72,6 +72,12 @@ Last updated: 3 December 2026.
 | 54 | Autosave at every dawn, manual save button, resume prompt on load, new-run discard | Done | `play/src/main.js` | pending push |
 | 55 | Restored buildings swap back to their finished models | Done | `play/src/sim.js`, `play/src/save.js` | pending push |
 
+| 56 | Audio was never initialised — `audio.init()` had no caller, so the game was silent. Now unlocks on the first gesture | Done | `play/src/main.js` | pending push |
+| 57 | Ambience beds and 15 hero voice lines loaded and wired: rain loop per run, skipped in the desert | Done | `play/src/world.js` | pending push |
+| 58 | Positional audio: distance attenuation and stereo panning from the camera | Done | `play/src/world.js` | pending push |
+| 59 | Mute button in the top bar | Done | `play/index.html` | pending push |
+| 60 | Units hop and sway while moving instead of sliding | Done | `play/src/sim.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |
