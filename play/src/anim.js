@@ -11,12 +11,17 @@ export function makeAnimator(obj) {
 
   return {
     get name() { return currentName; },
-    play(name, fade = 0.18) {
+    // rate scales the clip to the unit's speed, so feet stop sliding.
+    play(name, fade = 0.18, rate = 1) {
       const clip = state.clips.get(name);
-      if (!clip || currentName === name) return;
+      if (!clip) return;
+      if (currentName === name) {
+        if (current) current.setEffectiveTimeScale(rate);
+        return;
+      }
       const action = mixer.clipAction(clip);
       action.enabled = true;
-      action.setEffectiveTimeScale(1);
+      action.setEffectiveTimeScale(rate);
       action.setEffectiveWeight(1);
       action.reset().play();
       if (current && current !== action) action.crossFadeFrom(current, fade, true);

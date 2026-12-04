@@ -555,6 +555,45 @@ export const audio = {
     this.play(name, gain, 0.94 + Math.random() * 0.12, pos);
   },
 
+  // A slow drone bed, built from oscillators so no music file is needed.
+  startMusic() {
+    if (!this.ctx || this.music) return;
+    const g = this.ctx.createGain();
+    g.gain.value = 0;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 760;
+    filter.Q.value = 0.6;
+    const oscs = [55, 82.5, 110, 164.8].map((f, i) => {
+      const o = this.ctx.createOscillator();
+      o.type = i % 2 ? 'sine' : 'triangle';
+      o.frequency.value = f;
+      o.detune.value = (i - 1.5) * 4;
+      const og = this.ctx.createGain();
+      og.gain.value = i === 0 ? 0.5 : 0.22;
+      // slow swell so the pad breathes
+      const lfo = this.ctx.createOscillator();
+      const lg = this.ctx.createGain();
+      lfo.frequency.value = 0.03 + i * 0.011;
+      lg.gain.value = 0.12;
+      lfo.connect(lg).connect(og.gain);
+      lfo.start();
+      o.connect(og).connect(filter);
+      o.start();
+      return o;
+    });
+    filter.connect(g).connect(this.master);
+    g.gain.setTargetAtTime(0.10, this.ctx.currentTime, 3);
+    this.music = { g, filter, oscs };
+  },
+
+  setMusicMood(mood) {
+    if (!this.music) return;
+    const night = mood === 'night' || mood === 'dusk';
+    this.music.filter.frequency.setTargetAtTime(night ? 320 : 820, this.ctx.currentTime, 2.5);
+    this.music.g.gain.setTargetAtTime(night ? 0.075 : 0.10, this.ctx.currentTime, 2);
+  },
+
   startAmbience(name) {
     if (!this.ctx || !this.buffers.has(name) || this.ambName === name) return;
     if (this.ambSource) { try { this.ambSource.stop(); } catch { /* already stopped */ } }

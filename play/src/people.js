@@ -106,7 +106,7 @@ export function stepPeople(dt, sim) {
 
     if (v.anim) {
       const moving = v.wait <= 0 && dist > 0.6;
-      v.anim.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop');
+      v.anim.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, Math.min(1.6, Math.max(0.6, v.speed / 1.7)));
       v.anim.update(dt);
     }
     v.mesh.position.set(v.x, terrainHeight(v.x, v.z), v.z);

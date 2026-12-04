@@ -96,6 +96,9 @@ Last updated: 3 December 2026.
 
 | 74 | Character animation: 43 clips loaded from UAL1_Standard and retargeted onto villagers, soldiers, enemies and the hero; deaths play Death01 | Done | `play/src/anim.js`, `play/src/world.js` | pending push |
 
+| 75 | Animation playback rate follows movement speed, so feet stop sliding | Done | `play/src/anim.js` | pending push |
+| 76 | Music: a four-oscillator drone bed, brighter by day and darker at night | Done | `play/src/world.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

@@ -717,7 +717,7 @@ function stepCombat(dt) {
         e.z += (dz / len) * e.speed * dt;
       }
       if (e.mesh) {
-        if (e.animator) { e.animator.play('Sprint_Loop'); e.animator.update(dt); }
+        if (e.animator) { e.animator.play('Sprint_Loop', 0.15, Math.min(1.8, Math.max(0.6, e.speed / 3.4))); e.animator.update(dt); }
         e.phase += dt * (4 + e.speed);
         const hop = Math.abs(Math.sin(e.phase)) * 0.16;
         e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + hop + (e.flying ? 2.6 : 0), e.z);
@@ -752,7 +752,7 @@ function stepCombat(dt) {
     e.x += (dx / len) * e.speed * dt;
     e.z += (dz / len) * e.speed * dt;
     if (e.mesh) {
-      if (e.animator) { e.animator.play('Sprint_Loop'); e.animator.update(dt); }
+      if (e.animator) { e.animator.play('Sprint_Loop', 0.15, Math.min(1.8, Math.max(0.6, e.speed / 3.4))); e.animator.update(dt); }
       e.phase += dt * (4 + e.speed);
       const hop = Math.abs(Math.sin(e.phase)) * 0.16;
       e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + hop + (e.flying ? 2.6 : 0), e.z);
@@ -795,7 +795,7 @@ function stepCombat(dt) {
     }
     if (s.mesh) {
       if (s.animator) {
-        s.animator.play(best ? 'Jog_Fwd_Loop' : 'Idle_Loop');
+        s.animator.play(best ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, best ? 0.95 : 1);
         s.animator.update(dt);
       }
       s.phase += dt * 7;

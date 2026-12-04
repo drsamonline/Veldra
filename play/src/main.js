@@ -255,6 +255,7 @@ function unlockAudio() {
     // a desert does not get rain
     if (biomeName === 'Arid oasis') return;
     const beds = ['ambience/rain_porch_01', 'ambience/rain_porch_02', 'ambience/rain_chimney_01'];
+    audio.startMusic();
     audio.startAmbience(beds[Math.floor(Math.random() * beds.length)]);
   }).catch(() => { /* audio is optional */ });
 }
@@ -561,6 +562,7 @@ function updateHud(dt) {
     renderAbilityBar();
   }
 
+  audio.setMusicMood(sim.phase);
   buildPalette();
   renderDraft();
   renderChips();

@@ -151,7 +151,7 @@ export function stepHero(dt, enemies, soldiers) {
   }
   if (hero.animator) {
     const moving = dx !== 0 || dz !== 0;
-    hero.animator.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop');
+    hero.animator.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, Math.min(1.5, Math.max(0.7, hero.speed / 5.4)));
     hero.animator.update(dt);
   }
 }

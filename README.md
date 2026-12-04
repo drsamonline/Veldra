@@ -51,6 +51,7 @@ You are not the town. You are the one person in it who can fight.
 | **Map** | **Every run is a new map.** A seed picks the biome — Temperate, Boreal, Arid oasis, Blighted or Meadow — and the biome sets tree density, ground colour, sky and every yield · three settlement sites offered, each with its own surroundings · `?seed=1234` reproduces a map exactly |
 | **Exploration** | **Fourteen sites** scattered outside the town — caches, ruins, survivors, lairs — collected by walking within 6 m · caches give 250 of a resource, ruins give experience, survivors add 4 population, lairs pay 80 gold |
 | **Interface** | Resource bar, population, mood, builders, phase and timer · zone palette with costs and hotkeys · build queue with progress bars and **click-to-pin, three pins** · branch-coloured research chips · dawn draft · message feed · game over |
+| **Music** | A slow drone bed built from four oscillators, no file needed — brighter by day, darker and quieter at night, driven by the phase |
 | **Audio** | **39 effects generated from code** in `tools/gen_sfx.py`, plus 5 rain beds and 31 hero voice lines · **34 buffers loaded at runtime** — 16 effects, 3 ambience beds, 15 voice lines · positional: distance attenuation and stereo panning from the camera · looping rain bed per run, skipped in the desert · hero speaks on attack, hit, death and every cast |
 | **Assets** | **25 glTF models** from the GAMEASSETS library · 240 trees, 70 rocks and 18 gold nodes scattered on a seeded layout, normalised to real heights |
 
