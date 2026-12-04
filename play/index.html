@@ -135,6 +135,8 @@
     border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; display: none;
   }
   #age-btn.shown { display: block; }
+  #age-btn.ready { box-shadow: 0 0 0 2px rgba(255,255,255,.35) inset; }
+  #age-btn:not(.ready) { background: rgba(200,129,60,.35); color: var(--ink); cursor: default; }
 
   /* hero bar */
   #hero-bar {

@@ -622,16 +622,35 @@ function updateHud(dt) {
   renderDraft();
   renderChips();
 
+  // Show the age gate as soon as the charter is signed, so the player can see
+  // what is missing instead of guessing.
   const ageBtn = el('age-btn');
-  if (canAdvanceAge() && !sim.advancing) ageBtn.classList.add('shown');
-  else ageBtn.classList.remove('shown');
+  const charter = mods().charter;
+  const eligible = canAdvanceAge();
+  if (charter && sim.age < 2 && !sim.advancing) {
+    ageBtn.classList.add('shown');
+    ageBtn.classList.toggle('ready', eligible);
+    if (eligible) {
+      ageBtn.textContent = 'Enter Age 2';
+    } else {
+      const need = [];
+      const short = { wood: 300, stone: 180, gold: 80 };
+      for (const [res, amt] of Object.entries(short)) {
+        const have = Math.floor(sim.resources[res] || 0);
+        if (have < amt) need.push(`${amt - have} ${res}`);
+      }
+      ageBtn.textContent = need.length ? `Age 2 · need ${need.join(', ')}` : 'Enter Age 2';
+    }
+  } else {
+    ageBtn.classList.remove('shown');
+  }
   if (sim.advancing) {
     ageBtn.classList.add('shown');
     ageBtn.disabled = true;
+    ageBtn.classList.remove('ready');
     ageBtn.textContent = `Age 2 in ${Math.ceil(sim.ageSeconds - sim.ageProgress)}s`;
-  } else if (ageBtn.classList.contains('shown')) {
+  } else {
     ageBtn.disabled = false;
-    ageBtn.textContent = 'Enter Age 2';
   }
 
   el('msgs').innerHTML = sim.messages.map((m) => `<div class="msg ${m.kind}">${m.text}</div>`).join('');

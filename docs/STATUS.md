@@ -142,6 +142,10 @@ Last updated: 3 December 2026.
 | 106 | Age 2 balance: centre upgrade now costs wood and stone only, 90/60 base; starting gold 60 to 120; age cost 400/300/150 to 300/180/80; market gold 0.10 to 0.18 | Done | `play/src/sim.js`, `play/src/config.js` | pushed |
 | 107 | Fixed: `initSim` reset resources to 60 gold, silently overriding the default | Done | `play/src/sim.js` | pushed |
 
+| 108 | The age gate now names what is missing — "Age 2 · need 250 wood, 160 stone, 70 gold" — instead of appearing only when everything is already in hand | Done | `play/src/main.js` | pushed |
+| 109 | Quarry output 0.35 to 0.45 stone a second, so the age's stone requirement is reachable | Done | `play/src/config.js` | pushed |
+| 110 | Fixed a syntax error introduced while editing the age gate, caught before pushing: the page would not boot | Done | `play/src/main.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
