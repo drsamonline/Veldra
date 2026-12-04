@@ -29,6 +29,11 @@ export const ZONES = {
     cost: { wood: 20, stone: 10 }, output: { stone: 0.8 }, needs: 'rock', cat: 'econ',
     models: ['Mine', 'Mine', 'Mine'],
   },
+  goldmine: {
+    label: 'Gold mine', key: '0', footprint: [4, 4], colour: 0xb8963a, heightCap: 4,
+    cost: { wood: 30, stone: 20 }, output: { gold: 0.14 }, cat: 'econ',
+    models: ['Mine', 'Mine', 'Mine'],
+  },
   farm: {
     label: 'Farm', key: '3', footprint: [6, 6], colour: 0xc9b458, heightCap: 3,
     cost: { wood: 25 }, output: { food: 0.9 },
@@ -98,6 +103,7 @@ export const UNLOCKS = {
   farm: null,
   housing: null,
   quarry: { need: 'lumber', count: 1, text: 'after 1 lumber camp' },
+  goldmine: { need: 'pop', count: 20, text: 'at 20 people' },
   storage: { need: 'pop', count: 12, text: 'at 12 people' },
   barracks: { need: 'day', count: 2, text: 'after the first night' },
   wall: { need: 'pop', count: 10, text: 'at 10 people' },

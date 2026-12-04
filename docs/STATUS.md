@@ -159,6 +159,9 @@ Last updated: 3 December 2026.
 
 | 118 | Story layer: every mission carries a two-sentence briefing shown on its card and in the message log at start, and an epilogue shown on the victory panel | Done | `play/src/missions.js`, `play/src/main.js` | pushed |
 
+| 119 | Gold mine zone: 30 wood and 20 stone, 0.14 gold a second, unlocked at 20 people — a second gold source so the second age no longer depends on one market | Done | `play/src/config.js` | pushed |
+| 120 | The mission list fades at its lower edge instead of cutting a card in half | Done | `play/index.html` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

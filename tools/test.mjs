@@ -212,6 +212,20 @@ async function main() {
     });
     check('hero walks to a move target', hero.moved > 5, `${hero.moved.toFixed(1)} m`);
 
+    const goldMine = await page.evaluate(() => {
+      const V = window.__veldra; const s = V.sim;
+      s.population = 40; s.capacity = 40;
+      s.resources.wood = 400; s.resources.stone = 400;
+      s.resources.gold = 40;   // below the storage cap, or production is clipped
+      const before = s.resources.gold;
+      const ok = !!V.placeZone('goldmine', ...window.__at(30, -30));
+      for (let i = 0; i < 20 * 200; i++) V.step(1 / 20);
+      const built = s.buildings.some((b) => b.built && b.type === 'goldmine');
+      return { ok, built, gained: s.resources.gold - before, unlocked: V.zoneUnlocked('goldmine'), pop: Math.round(s.population) };
+    });
+    check('gold mine places and builds', goldMine.ok && goldMine.built);
+    check('gold mine produces gold', goldMine.gained > 1, `+${goldMine.gained.toFixed(1)} gold`);
+
     check('no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
     check('no missing assets', missing.length === 0, missing.slice(0, 3).join(', '));
 
