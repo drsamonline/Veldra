@@ -171,6 +171,11 @@
   }
   #missions.shown, #victory.shown { display: grid; }
   #missions .rcard, #victory .rcard { width: 200px; }
+  #missions .rcard .story {
+    margin-top: 8px; font-size: 11.5px; line-height: 1.45; color: #8d8778;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  #missions .rcard.locked .story { opacity: .5; }
   #missions .cards { max-height: 64vh; overflow-y: auto; padding-right: 4px; }
   .rcard.locked { opacity: .38; cursor: not-allowed; }
   .rcard.done .rname::after { content: ' ✓'; color: #7fa85c; }
@@ -371,6 +376,7 @@
   <div class="pick-card" style="text-align:center">
     <h2 id="victory-title">Objective complete</h2>
     <p class="sub" id="victory-sub">—</p>
+    <p class="sub" id="victory-story" style="max-width:520px;margin:10px auto 4px;opacity:.85"></p>
     <div class="cards" style="justify-content:center">
       <button class="rcard" id="victory-next" style="width:200px">
         <span class="branch" style="color:#7fa85c">next</span>

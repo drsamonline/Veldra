@@ -68,6 +68,10 @@ async function boot() {
     initSim({ site: chosen, biome, seed, mission });
     sim.biomeKey = biomeKey;
     sim.onMissionComplete = (mm) => onMissionComplete(mm, campaign);
+    if (mission) {
+      message(`Mission ${mission.id}: ${mission.name}`, 'good');
+      if (mission.story) message(mission.story, 'info');
+    }
     window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
       takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText, castAbility,
       setRendering: (v) => { rendering = v; },
@@ -127,6 +131,7 @@ function askMission(campaign) {
         <span class="branch" style="color:#d89a4e">mission ${mi.id}</span>
         <span class="rname">${mi.name}</span>
         <span class="rdesc">${objectiveText(mi)}</span>
+        <span class="story">${mi.story || ''}</span>
       </button>`;
     }).join('');
     wrap.innerHTML = cards + `<button class="rcard" data-free="1">
@@ -153,6 +158,8 @@ function onMissionComplete(mission, campaign) {
   clearSave();
 
   el('victory-title').textContent = `${mission.name} complete`;
+  const storyEl = el('victory-story');
+  if (storyEl) storyEl.textContent = mission.epilogue || '';
   el('victory-sub').textContent = next ? `Mission ${next.id} unlocked: ${next.name}` : 'That is the campaign.';
   el('victory-next').style.display = next ? '' : 'none';
   el('victory-next-desc').textContent = next ? objectiveText(next) : '';

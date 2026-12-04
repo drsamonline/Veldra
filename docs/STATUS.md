@@ -157,6 +157,8 @@ Last updated: 3 December 2026.
 
 | 117 | Fixed: `.gitignore` carried an unanchored `build/`, which matched `play/assets/audio/sfx/build/`. Nine sound files were never committed, so build, harvest, mining and trade sounds were silent for every player. The test suite found it on its first CI run | Done | `.gitignore`, `play/assets/audio/sfx/build/` | pushed |
 
+| 118 | Story layer: every mission carries a two-sentence briefing shown on its card and in the message log at start, and an epilogue shown on the victory panel | Done | `play/src/missions.js`, `play/src/main.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
@@ -168,7 +170,7 @@ Last updated: 3 December 2026.
 |---|---|---|
 | Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
 | Interface art licence | Decision. The Aethelgard art is PolyForm Noncommercial | Any paid release |
-| Story and mission briefings | Fifteen missions have one-line briefs, no narrative spine | Campaign feel |
+
 | Missions played end to end | Objective checkers verified; no mission has been completed by playing | Difficulty confidence |
 | Third age art | Decision pending | Progression beyond two ages |
 | Mill, smelter, iron and gold mines | Absent from the prototype | Refined goods, military gating |
