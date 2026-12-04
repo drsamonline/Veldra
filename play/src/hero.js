@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { HERO, SITE_COUNT, GRID } from './config.js';
 import { state, model, audio, terrainHeight, fitCharacter } from './world.js';
 import { makeAnimator } from './anim.js';
+import { spawnRing } from './fx.js';
 
 export const hero = {
   cls: null,
@@ -201,6 +202,8 @@ export function castAbility(index, enemies, soldiers, effects) {
     hero.x += (dx / len) * ab.dash;
     hero.z += (dz / len) * ab.dash;
   }
+  const ringColour = ab.heal ? 0x6fbf73 : ab.block || ab.armour || ab.buff ? 0x6f9fd8 : 0xd89a4e;
+  spawnRing(hero.x, hero.z, ab.radius || ab.dash || 3, ringColour);
   if (effects) effects.push({ x: hero.x, z: hero.z, r: ab.radius || ab.dash || 3, t: 0.45 });
   return true;
 }

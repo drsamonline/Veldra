@@ -108,6 +108,9 @@ Last updated: 3 December 2026.
 
 | 82 | Full end-to-end check after every change: 9 buildings, a night fought to zero enemies, centre at 3000/3000, 43 clips, 34 audio buffers, music running, no console errors | Done | — | pending push |
 
+| 83 | Ability effects: a ground ring per cast, coloured by kind, plus a burst on every death | Done | `play/src/fx.js` | pending push |
+| 84 | Music ducks to a third while enemies are on the field | Done | `play/src/world.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

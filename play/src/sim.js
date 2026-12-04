@@ -10,6 +10,7 @@ import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './her
 import { checkObjective } from './missions.js';
 import { initPeople, stepPeople } from './people.js';
 import { makeAnimator } from './anim.js';
+import { spawnRing, spawnBurst, stepFx } from './fx.js';
 
 const N = GRID.cells;
 let garrisonTimer = 0;
@@ -832,6 +833,7 @@ function stepCombat(dt) {
     if (!e.dead && e.hp <= 0) {
       e.dead = true;
       if (e.animator) e.animator.once('Death01');
+      spawnBurst(e.x, e.z);
       if (e.mesh) sim.corpses.push({ mesh: e.mesh, anim: e.animator, t: 0, fall: e.key === 'brute' ? 1.2 : 0.8 });
       addXp(28);
     }
@@ -946,6 +948,7 @@ export function updateSim(dt) {
   stepAge(scaled);
   stepHero(scaled, sim.enemies, sim.soldiers);
   stepPeople(scaled, sim);
+  stepFx(scaled);
 
   if (sim.phase !== 'night') {
     stepBuildQueue(scaled);

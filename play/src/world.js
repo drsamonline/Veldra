@@ -587,9 +587,15 @@ export const audio = {
     this.music = { g, filter, oscs };
   },
 
+  duckMusic(on) {
+    if (!this.music) return;
+    this.music.g.gain.setTargetAtTime(on ? 0.035 : (this.musicNight ? 0.075 : 0.10), this.ctx.currentTime, 0.8);
+  },
+
   setMusicMood(mood) {
     if (!this.music) return;
     const night = mood === 'night' || mood === 'dusk';
+    this.musicNight = night;
     this.music.filter.frequency.setTargetAtTime(night ? 320 : 820, this.ctx.currentTime, 2.5);
     this.music.g.gain.setTargetAtTime(night ? 0.075 : 0.10, this.ctx.currentTime, 2);
   },

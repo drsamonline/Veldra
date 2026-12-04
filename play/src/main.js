@@ -69,7 +69,7 @@ async function boot() {
     sim.biomeKey = biomeKey;
     sim.onMissionComplete = (mm) => onMissionComplete(mm, campaign);
     window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
-      takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText,
+      takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText, castAbility,
       setRendering: (v) => { rendering = v; },
       setSimLoop: (v) => { simLoop = v; } };
     buildPalette();
@@ -196,7 +196,7 @@ async function startFromSave(canvas, data) {
   restore(data);
 
   window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
-    takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText,
+    takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText, castAbility,
     setRendering: (v) => { rendering = v; },
     setSimLoop: (v) => { simLoop = v; } };
 
@@ -563,6 +563,7 @@ function updateHud(dt) {
   }
 
   audio.setMusicMood(sim.phase);
+  audio.duckMusic(sim.enemies.length > 0);
   buildPalette();
   renderDraft();
   renderChips();
