@@ -124,29 +124,23 @@ Last updated: 3 December 2026.
 
 | Item | State | Blocking what |
 |---|---|---|
-| Music | External. Flow soundtrack not in the repository; looping not prepared | Final mix |
-| Interface art licence | Decision. Aethelgard art is PolyForm Noncommercial | Any paid release |
-| Engine milestones M0 to M2 | Done, in prototype form | — |
-| Engine milestones M3 and M4 | Done | — |
-| Engine milestone M5 | Done | — |
-| Engine milestone M6 | Done: fifteen missions | Story and mission-specific maps |
-| Interface panels and fonts | Not started | Playable build |
-| Particle VFX | Not started | Visual polish |
-| Enemy animation | Not started | Horde legibility |
-| Ground textures | Not started | Terrain |
-| Third age art | Decision pending | Progression depth beyond two ages |
+| Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
+| Interface art licence | Decision. The Aethelgard art is PolyForm Noncommercial | Any paid release |
+| Story and mission briefings | Fifteen missions have one-line briefs, no narrative spine | Campaign feel |
+| Missions played end to end | Objective checkers verified; no mission has been completed by playing | Difficulty confidence |
+| Third age art | Decision pending | Progression beyond two ages |
+| Mill, smelter, iron and gold mines | Absent from the prototype | Refined goods, military gating |
+| Ground textures | Vertex colour only | Terrain |
+| Cloud saves | Browser storage only | Playing across devices |
 
 ## Engine milestones
 
-None of these have begun. The plan in `docs/Veldra_Design_Plan.pdf` section 15 sets out the
-sequence.
-
-| Milestone | Time | Deliverable |
-|---|---|---|
-| M0 Foundations | 1 week | Repo, top-down camera, glTF loader, FBX conversion, one test map |
-| M1 The machine | 2 weeks | Zones, build queue, resource loop, auto-housing, upgrades |
-| M2 First night | 2 weeks | Day/night clock, wave spawner, soldiers, walls, towers |
-| M3 System layer | 2 weeks | Research draft, ages, Tier 3, happiness, pins |
-| M4 Hero | 2 weeks | Hero controller, three classes, abilities, exploration |
-| M5 World | 3 weeks | Seeded map generation, five biomes, resource guarantees |
-| M6 Campaign | 4+ weeks | Fifteen missions, story, act transitions, UI, save |
+| Milestone | State |
+|---|---|
+| M0 Foundations | Done |
+| M1 The machine | Done |
+| M2 First night | Done |
+| M3 System layer | Done |
+| M4 Hero | Done |
+| M5 World | Done |
+| M6 Campaign | Done: fifteen missions, no story layer |

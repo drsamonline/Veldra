@@ -65,7 +65,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 
 ---
 
-## 2. Left — planned milestones
+## 2. Left — planned milestones (all now built; kept for the record)
 
 | # | Milestone | Contents | Effort |
 |---|---|---|---|
