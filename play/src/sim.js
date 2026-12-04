@@ -495,7 +495,7 @@ function stepUpgrades() {
 
   const m = mods();
   // gold is reserved for the age advance; the centre costs wood and stone only
-  const centreCost = { wood: 90, stone: 60 };
+  const centreCost = { wood: 40, stone: 30 };
 
   for (const b of sim.buildings) {
     if (!b.built || b.tier >= 2) continue;

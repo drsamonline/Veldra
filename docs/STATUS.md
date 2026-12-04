@@ -146,6 +146,9 @@ Last updated: 3 December 2026.
 | 109 | Quarry output 0.35 to 0.45 stone a second, so the age's stone requirement is reachable | Done | `play/src/config.js` | pushed |
 | 110 | Fixed a syntax error introduced while editing the age gate, caught before pushing: the page would not boot | Done | `play/src/main.js` | pushed |
 
+| 111 | Centre upgrade base cost 90/60 to 40/30, so the town centre actually reaches tier 2 inside a run; before this it never did | Done | `play/src/sim.js` | pushed |
+| 112 | Mission 5 moved from blighted to temperate and given eight nights; blighted was unwinnable before the charter arrived | Done | `play/src/missions.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
