@@ -126,8 +126,8 @@ export const ECON = {
 };
 
 export const HORDE = {
-  baseBudget: 40,
-  growth: 1.45,
+  baseBudget: 22,
+  growth: 1.5,
   // each night makes the horde itself tougher, not just more numerous
   powerPerNight: 0.09,
   units: {

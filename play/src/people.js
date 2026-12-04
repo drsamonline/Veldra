@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { state, model, terrainHeight, fitCharacter } from './world.js';
+import { sim, worldToCell } from './sim.js';
 import { makeAnimator } from './anim.js';
 
 const MAX_VILLAGERS = 34;
@@ -95,8 +96,17 @@ export function stepPeople(dt, sim) {
       v.wait -= dt;
     } else if (dist > 0.6) {
       const step = Math.min(dist, v.speed * dt);
-      v.x += (dx / dist) * step;
-      v.z += (dz / dist) * step;
+      const nx = v.x + (dx / dist) * step;
+      const nz = v.z + (dz / dist) * step;
+      const c = worldToCell(nx, nz);
+      if (c.cx >= 0 && c.cz >= 0 && c.cx < 72 && c.cz < 72 && sim.blocked[c.cz * 72 + c.cx]) {
+        // walked into a building: choose somewhere else
+        v.wait = 0.3 + Math.random() * 0.8;
+        pickTarget(v, sim, night);
+        continue;
+      }
+      v.x = nx;
+      v.z = nz;
       v.mesh.rotation.y = Math.atan2(dx, dz);
       v.bob += dt * 9;
     } else {

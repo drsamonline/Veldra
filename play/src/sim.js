@@ -898,6 +898,9 @@ export function setPhase(p) {
     for (const c of sim.corpses) if (c.mesh) state.scene.remove(c.mesh);
     sim.corpses = [];
     if (mods().dawnRepair) repairWalls();
+    if (sim.townCentre && sim.townCentre.built) {
+      sim.townCentre.hp = Math.min(sim.townCentre.maxHp, sim.townCentre.hp + sim.townCentre.maxHp * 0.12);
+    }
     for (const b of sim.buildings) {
       if (b.type === 'wall' && b.built) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.25);
     }

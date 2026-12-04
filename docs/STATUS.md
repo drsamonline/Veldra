@@ -99,6 +99,10 @@ Last updated: 3 December 2026.
 | 75 | Animation playback rate follows movement speed, so feet stop sliding | Done | `play/src/anim.js` | pending push |
 | 76 | Music: a four-oscillator drone bed, brighter by day and darker at night | Done | `play/src/world.js` | pending push |
 
+| 77 | Balance: wave budget 40×1.45 → 22×1.5, so night one no longer strips 85% of the centre | Done | `play/src/config.js` | pending push |
+| 78 | The town centre mends 12% at every dawn | Done | `play/src/sim.js` | pending push |
+| 79 | Villagers turn away from buildings instead of walking through them | Done | `play/src/people.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |
