@@ -4,12 +4,6 @@
 
 # Veldra
 
-<!-- visual:start -->
-<p align="center">
-  <img src="assets/readme/card.svg" alt="Veldra — A town that builds itself. One hero who has to hold it." width="100%">
-</p>
-<!-- visual:end -->
-
 **A town that builds itself. One hero who has to hold it.**
 
 A browser town-builder wrapped around a horde-survival defence. Place zones by day and the settlement grows on its own. At night the horde comes out of the dark, and you are the only unit you control.
@@ -91,7 +85,21 @@ No build step and no package manager. Three.js r160 and the glTF loader are vend
 
 ES modules and glTF both need HTTP, so opening `play/index.html` from the filesystem will not work.
 
-### Controls
+### Tests
+
+Twenty-four headless checks cover what has broken before: clip and audio loading, zone
+placement, unlock gating, walls finishing, the save round trip including the kill count,
+every mission objective type, villagers staying out of buildings, and the hero walking to a
+tap. They run on every push.
+
+```bash
+npm ci
+npm test
+```
+
+`CHROMIUM_PATH` points the suite at a browser binary; CI installs one through Puppeteer.
+
+## Controls
 
 | Action | Input | | Action | Input |
 | --- | --- | --- | --- | --- |

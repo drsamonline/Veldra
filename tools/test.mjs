@@ -1,0 +1,225 @@
+// Veldra — headless smoke suite.
+//
+// Boots the game in Chromium against a local static server and asserts the
+// behaviour that has broken before. Run with: npm test
+//
+// CHROMIUM_PATH overrides the browser binary; PUPPETEER_EXECUTABLE_PATH also works.
+
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const CHROME = process.env.CHROMIUM_PATH
+  || process.env.PUPPETEER_EXECUTABLE_PATH
+  || '/usr/local/bin/chromium';
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json',
+  '.gltf': 'model/gltf+json',
+  '.glb': 'model/gltf-binary',
+  '.bin': 'application/octet-stream',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.ogg': 'audio/ogg',
+  '.css': 'text/css; charset=utf-8',
+};
+
+function serve() {
+  const server = createServer(async (req, res) => {
+    try {
+      const path = normalize(decodeURIComponent(req.url.split('?')[0])).replace(/^(\.\.[/\\])+/, '');
+      const file = join(ROOT, path.endsWith('/') ? `${path}index.html` : path);
+      const body = await readFile(file);
+      res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+      res.end(body);
+    } catch {
+      res.writeHead(404).end('not found');
+    }
+  });
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
+  });
+}
+
+const results = [];
+function check(name, ok, detail = '') {
+  results.push({ name, ok: !!ok, detail });
+  console.log(`  ${ok ? 'pass' : 'FAIL'}  ${name}${detail ? `  — ${detail}` : ''}`);
+}
+
+async function boot(browser, port, query) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 900, height: 600 });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.evaluateOnNewDocument(() => {
+    try { localStorage.clear(); } catch { /* storage blocked */ }
+  });
+  await page.goto(`http://127.0.0.1:${port}/play/${query}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(
+    () => document.querySelectorAll('#site-cards .rcard').length > 0,
+    { timeout: 90000 },
+  );
+  await page.evaluate(() => document.querySelector('#site-cards .rcard').click());
+  await page.waitForFunction(
+    () => document.getElementById('pickclass').classList.contains('shown'),
+    { timeout: 90000 },
+  );
+  await page.evaluate(() => document.querySelector('.rcard[data-cls="bastion"]').click());
+  await page.waitForFunction(() => !!window.__veldra, { timeout: 90000 });
+  return { page, errors };
+}
+
+async function main() {
+  const { server, port } = await serve();
+  const browser = await puppeteer.launch({
+    executablePath: CHROME,
+    args: ['--no-sandbox', '--disable-gpu', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
+    protocolTimeout: 240000,
+  });
+
+  try {
+    console.log('\nVeldra smoke suite\n');
+
+    const { page, errors } = await boot(browser, port, '?free=1&seed=1234');
+
+    const loaded = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      return {
+        clips: w.state.clips.size,
+        audio: w.audio.buffers.size,
+        music: !!w.audio.music,
+        models: w.state.models.size,
+      };
+    });
+    check('animation clips load', loaded.clips === 43, `${loaded.clips} clips`);
+    check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
+    check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
+    check('all declared models load', loaded.models === 29, `${loaded.models} of 29`);
+
+    await page.evaluate(() => {
+      const V = window.__veldra; const s = V.sim;
+      V.setSimLoop(false); V.setRendering(false); s.running = true;
+      s.population = 40; s.capacity = 40; s.dayNumber = 1;
+      s.resources.wood = 900; s.resources.stone = 900; s.resources.food = 900; s.resources.gold = 300;
+      const t = s.townCentre;
+      const cx = -72 + (t.cx + t.w / 2) * 2;
+      const cz = -72 + (t.cz + t.h / 2) * 2;
+      window.__at = (dx, dz) => [cx + dx, cz + dz];
+    });
+
+    const placed = await page.evaluate(() => {
+      const V = window.__veldra; const s = V.sim;
+      const before = s.queue.length;
+      const ok = V.placeZone('lumber', ...window.__at(-24, -18));
+      return { ok: !!ok, queued: s.queue.length > before };
+    });
+    check('zone placement queues a build', placed.ok && placed.queued);
+
+    const gate = await page.evaluate(() => {
+      const V = window.__veldra; const s = V.sim;
+      s.dayNumber = 1;
+      const day1 = !!V.placeZone('barracks', ...window.__at(-18, 6));
+      s.dayNumber = 2;
+      const day2 = !!V.placeZone('barracks', ...window.__at(-18, 6));
+      return { day1, day2 };
+    });
+    check('barracks refused before the first night', gate.day1 === false);
+    check('barracks allowed on day two', gate.day2 === true);
+
+    const walls = await page.evaluate(() => {
+      const V = window.__veldra; const s = V.sim;
+      let count = 0;
+      for (let i = 0; i < 10; i++) if (V.placeZone('wall', ...window.__at(-30 + i * 4, 30), 0)) count++;
+      for (let i = 0; i < 20 * 240; i++) V.step(1 / 20);
+      const built = s.buildings.filter((b) => b.built && b.type === 'wall').length;
+      return { count, built };
+    });
+    check('ten walls placed', walls.count === 10, `${walls.count} placed`);
+    check('walls finish building', walls.built >= 8, `${walls.built} built`);
+
+    const saved = await page.evaluate(async () => {
+      const sv = await import('./src/save.js');
+      const s = window.__veldra.sim;
+      s.kills = 23;
+      const data = sv.serialize();
+      return { hasKills: data.kills === 23, bytes: JSON.stringify(data).length };
+    });
+    check('save carries the kill count', saved.hasKills);
+    check('save serialises', saved.bytes > 500, `${saved.bytes} bytes`);
+
+    const missions = await page.evaluate(async () => {
+      const M = await import('./src/missions.js');
+      const s = window.__veldra.sim;
+      const set = (id) => { s.mission = M.MISSIONS.find((m) => m.id === id); };
+      const out = { count: M.MISSIONS.length };
+      set(1); s.dayNumber = 3; out.survive = M.checkObjective(s);
+      set(2); s.population = 30; out.population = M.checkObjective(s);
+      set(3); out.walls = M.checkObjective(s);
+      set(5); s.age = 2; out.age = M.checkObjective(s);
+      set(6); s.townCentre.hp = 1600; s.dayNumber = 9; out.hold = M.checkObjective(s);
+      set(7); s.resources.food = 900; out.stock = M.checkObjective(s);
+      set(10); s.kills = 90; out.kills = M.checkObjective(s);
+      set(9); s.heroLevel = 5; out.hero = M.checkObjective(s);
+      return out;
+    });
+    check('fifteen missions defined', missions.count === 15, `${missions.count}`);
+    for (const [key, value] of Object.entries(missions)) {
+      if (key !== 'count') check(`objective "${key}" evaluates`, value === true);
+    }
+
+    const folk = await page.evaluate(async () => {
+      const V = window.__veldra; const s = V.sim;
+      const ppl = await import('./src/people.js');
+      const simmod = await import('./src/sim.js');
+      for (let i = 0; i < 20 * 40; i++) V.step(1 / 20);
+      let inside = 0;
+      let visible = 0;
+      for (const v of ppl.people.villagers) {
+        if (!v.mesh || !v.mesh.visible) continue;
+        visible++;
+        const c = simmod.worldToCell(v.x, v.z);
+        if (c.cx >= 0 && c.cz >= 0 && c.cx < 72 && c.cz < 72 && s.blocked[c.cz * 72 + c.cx]) inside++;
+      }
+      return { visible, inside };
+    });
+    check('villagers exist', folk.visible > 0, `${folk.visible} visible`);
+    check('no villager stands inside a building', folk.inside === 0, `${folk.inside} inside`);
+
+    const hero = await page.evaluate(() => {
+      const V = window.__veldra; const s = V.sim;
+      s.phase = 'day';
+      const before = { x: V.hero.x, z: V.hero.z };
+      V.hero.moveTarget = { x: before.x + 10, z: before.z };
+      for (let i = 0; i < 20 * 4; i++) V.step(1 / 20);
+      return { moved: Math.hypot(V.hero.x - before.x, V.hero.z - before.z) };
+    });
+    check('hero walks to a move target', hero.moved > 5, `${hero.moved.toFixed(1)} m`);
+
+    check('no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+
+    await page.close();
+  } finally {
+    await browser.close();
+    server.close();
+  }
+
+  const failed = results.filter((r) => !r.ok);
+  console.log(`\n${results.length - failed.length}/${results.length} checks passed\n`);
+  if (failed.length) {
+    console.log('Failed:');
+    for (const f of failed) console.log(`  - ${f.name}${f.detail ? ` (${f.detail})` : ''}`);
+    process.exit(1);
+  }
+}
+
+main().catch((err) => {
+  console.error('suite crashed:', err.message);
+  process.exit(1);
+});
