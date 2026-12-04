@@ -111,6 +111,9 @@ Last updated: 3 December 2026.
 | 83 | Ability effects: a ground ring per cast, coloured by kind, plus a burst on every death | Done | `play/src/fx.js` | pending push |
 | 84 | Music ducks to a third while enemies are on the field | Done | `play/src/world.js` | pending push |
 
+| 85 | Campaign expanded from 5 to 15 missions, with four new objective types: hold, stockpile, kills, hero level | Done | `play/src/missions.js` | pending push |
+| 86 | Kill counter and hero level mirrored onto the sim so objectives can read them | Done | `play/src/sim.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |
@@ -120,7 +123,7 @@ Last updated: 3 December 2026.
 | Engine milestones M0 to M2 | Done, in prototype form | — |
 | Engine milestones M3 and M4 | Done | — |
 | Engine milestone M5 | Done | — |
-| Engine milestone M6 | Started: framework plus five missions | Fifteen missions and story |
+| Engine milestone M6 | Done: fifteen missions | Story and mission-specific maps |
 | Interface panels and fonts | Not started | Playable build |
 | Particle VFX | Not started | Visual polish |
 | Enemy animation | Not started | Horde legibility |

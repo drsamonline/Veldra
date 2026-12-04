@@ -48,6 +48,7 @@ export const sim = {
   spawnEdges: [],
   corpses: [],
   mission: null,
+  kills: 0,
 };
 
 const cellIndex = (cx, cz) => cz * N + cx;
@@ -834,6 +835,7 @@ function stepCombat(dt) {
       e.dead = true;
       if (e.animator) e.animator.once('Death01');
       spawnBurst(e.x, e.z);
+      sim.kills = (sim.kills || 0) + 1;
       if (e.mesh) sim.corpses.push({ mesh: e.mesh, anim: e.animator, t: 0, fall: e.key === 'brute' ? 1.2 : 0.8 });
       addXp(28);
     }
@@ -947,6 +949,7 @@ export function updateSim(dt) {
 
   stepAge(scaled);
   stepHero(scaled, sim.enemies, sim.soldiers);
+  sim.heroLevel = hero.level;
   stepPeople(scaled, sim);
   stepFx(scaled);
 

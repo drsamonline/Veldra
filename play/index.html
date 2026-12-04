@@ -169,6 +169,7 @@
   }
   #missions.shown, #victory.shown { display: grid; }
   #missions .rcard, #victory .rcard { width: 200px; }
+  #missions .cards { max-height: 64vh; overflow-y: auto; padding-right: 4px; }
   .rcard.locked { opacity: .38; cursor: not-allowed; }
   .rcard.done .rname::after { content: ' ✓'; color: #7fa85c; }
 
@@ -356,7 +357,7 @@
 <div id="missions">
   <div class="pick-card">
     <h2>The campaign</h2>
-    <p class="sub">Five nights to learn the town. Each one asks for something different.</p>
+    <p class="sub">Fifteen missions. Each one asks for something different.</p>
     <div class="cards" id="mission-cards" style="flex-wrap:wrap;max-width:660px"></div>
   </div>
 </div>
