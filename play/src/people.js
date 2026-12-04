@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { state, model, terrainHeight, fitCharacter } from './world.js';
+import { makeAnimator } from './anim.js';
 
 const MAX_VILLAGERS = 34;
 const WALK = 1.7;
@@ -28,7 +29,7 @@ export function initPeople() {
     const mesh = makeVillager(i);
     if (!mesh) continue;
     people.villagers.push({
-      mesh, x: 0, z: 0, tx: 0, tz: 0, wait: Math.random() * 2,
+      mesh, anim: makeAnimator(mesh), x: 0, z: 0, tx: 0, tz: 0, wait: Math.random() * 2,
       speed: WALK * (0.8 + Math.random() * 0.5), bob: Math.random() * 6.28,
       visible: false,
     });
@@ -103,9 +104,13 @@ export function stepPeople(dt, sim) {
       pickTarget(v, sim, night);
     }
 
-    const hop = v.wait > 0 ? 0 : Math.abs(Math.sin(v.bob)) * 0.07;
-    v.mesh.position.set(v.x, terrainHeight(v.x, v.z) + hop, v.z);
-    v.mesh.rotation.z = v.wait > 0 ? 0 : Math.sin(v.bob * 0.5) * 0.04;
+    if (v.anim) {
+      const moving = v.wait <= 0 && dist > 0.6;
+      v.anim.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop');
+      v.anim.update(dt);
+    }
+    v.mesh.position.set(v.x, terrainHeight(v.x, v.z), v.z);
+    v.mesh.rotation.z = 0;
   }
 }
 

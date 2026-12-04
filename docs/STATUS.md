@@ -94,6 +94,8 @@ Last updated: 3 December 2026.
 | 72 | Progressive unlocks: eight of eleven zones gated behind town progress, shown locked in the palette | Done | `play/src/config.js`, `play/src/sim.js` | pending push |
 | 73 | Anti-stall: a trickle of wood and stone while no producer exists | Done | `play/src/sim.js` | pending push |
 
+| 74 | Character animation: 43 clips loaded from UAL1_Standard and retargeted onto villagers, soldiers, enemies and the hero; deaths play Death01 | Done | `play/src/anim.js`, `play/src/world.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

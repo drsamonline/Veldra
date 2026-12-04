@@ -9,6 +9,7 @@ import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter 
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 import { checkObjective } from './missions.js';
 import { initPeople, stepPeople } from './people.js';
+import { makeAnimator } from './anim.js';
 
 const N = GRID.cells;
 let garrisonTimer = 0;
@@ -597,23 +598,26 @@ function edgePoint(edge) {
 }
 
 function makeEnemy(key, u, x, z) {
+  let animator = null;
   const m = model(u.model);
   if (m) {
     fitCharacter(m, u.height || 1.9);
     m.position.set(x, terrainHeight(x, z), z);
+    animator = makeAnimator(m);
     m.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(u.colour); } });
     state.scene.add(m);
   }
   const power = 1 + HORDE.powerPerNight * Math.max(0, sim.waveNumber - 1);
   return {
     kind: 'enemy', key, hp: u.hp * power, maxHp: u.hp * power,
-    anim: Math.random() * 6.28,
+    animator, phase: Math.random() * 6.28,
     damage: u.damage * power, speed: u.speed,
     flying: !!u.flying, x, z, mesh: m, dead: false, target: null,
   };
 }
 
 function makeSoldier(kind, x, z) {
+  let animator = null;
   const m = mods();
   const base = kind === 'archer' ? ARCHER : SOLDIER;
   const def = kind === 'archer'
@@ -623,11 +627,12 @@ function makeSoldier(kind, x, z) {
   if (mesh) {
     fitCharacter(mesh, def.height || 1.9);
     mesh.position.set(x, terrainHeight(x, z), z);
+    animator = makeAnimator(mesh);
     mesh.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(def.colour); } });
     state.scene.add(mesh);
   }
   return {
-    kind, hp: def.hp, maxHp: def.hp, anim: Math.random() * 6.28,
+    kind, hp: def.hp, maxHp: def.hp, animator, phase: Math.random() * 6.28,
     damage: def.damage, speed: def.speed,
     range: def.range, x, z, mesh, dead: false,
   };
@@ -712,11 +717,12 @@ function stepCombat(dt) {
         e.z += (dz / len) * e.speed * dt;
       }
       if (e.mesh) {
-        e.anim += dt * (4 + e.speed);
-        const hop = Math.abs(Math.sin(e.anim)) * 0.16;
+        if (e.animator) { e.animator.play('Sprint_Loop'); e.animator.update(dt); }
+        e.phase += dt * (4 + e.speed);
+        const hop = Math.abs(Math.sin(e.phase)) * 0.16;
         e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + hop + (e.flying ? 2.6 : 0), e.z);
         e.mesh.rotation.y = Math.atan2(dx, dz);
-        e.mesh.rotation.z = Math.sin(e.anim * 0.5) * 0.07;
+        e.mesh.rotation.z = Math.sin(e.phase * 0.5) * 0.05;
       }
       continue;
     }
@@ -746,11 +752,12 @@ function stepCombat(dt) {
     e.x += (dx / len) * e.speed * dt;
     e.z += (dz / len) * e.speed * dt;
     if (e.mesh) {
-      e.anim += dt * (4 + e.speed);
-      const hop = Math.abs(Math.sin(e.anim)) * 0.16;
+      if (e.animator) { e.animator.play('Sprint_Loop'); e.animator.update(dt); }
+      e.phase += dt * (4 + e.speed);
+      const hop = Math.abs(Math.sin(e.phase)) * 0.16;
       e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + hop + (e.flying ? 2.6 : 0), e.z);
       e.mesh.rotation.y = Math.atan2(dx, dz);
-      e.mesh.rotation.z = Math.sin(e.anim * 0.5) * 0.07;
+      e.mesh.rotation.z = Math.sin(e.phase * 0.5) * 0.05;
     }
 
     // reaching the centre damages it
@@ -787,11 +794,15 @@ function stepCombat(dt) {
       }
     }
     if (s.mesh) {
-      s.anim += dt * 7;
-      const hop = Math.abs(Math.sin(s.anim)) * 0.12;
+      if (s.animator) {
+        s.animator.play(best ? 'Jog_Fwd_Loop' : 'Idle_Loop');
+        s.animator.update(dt);
+      }
+      s.phase += dt * 7;
+      const hop = 0;
       s.mesh.position.set(s.x, terrainHeight(s.x, s.z) + hop, s.z);
       if (best) s.mesh.rotation.y = Math.atan2(best.x - s.x, best.z - s.z);
-      s.mesh.rotation.z = Math.sin(s.anim * 0.5) * 0.05;
+      s.mesh.rotation.z = 0;
     }
   }
 
@@ -820,7 +831,8 @@ function stepCombat(dt) {
     }
     if (!e.dead && e.hp <= 0) {
       e.dead = true;
-      if (e.mesh) sim.corpses.push({ mesh: e.mesh, t: 0, fall: e.key === 'brute' ? 1.2 : 0.8 });
+      if (e.animator) e.animator.once('Death01');
+      if (e.mesh) sim.corpses.push({ mesh: e.mesh, anim: e.animator, t: 0, fall: e.key === 'brute' ? 1.2 : 0.8 });
       addXp(28);
     }
   }
@@ -836,6 +848,7 @@ function stepCombat(dt) {
   for (let i = sim.corpses.length - 1; i >= 0; i--) {
     const c = sim.corpses[i];
     c.t += dt;
+    if (c.anim) c.anim.update(dt);
     const k = Math.min(1, c.t / 0.45);
     if (c.mesh) {
       c.mesh.rotation.x = -k * Math.PI * 0.42;

@@ -39,6 +39,7 @@ You are not the town. You are the one person in it who can fight.
 | **Clock** | Dawn 20 s · day 180 s · dusk 15 s · night 90 s · 1× / 2× / 3× with **night capped at 2×** so combat stays readable · lighting, fog and sun angle follow the phase |
 | **Research** | **24 unlocks, eight per branch** — Economy, Military, Mysteries · **three cards at every dawn**, one from each branch, the game paused until you pick · effects wired into production, storage, growth, happiness, upgrade cost, garrison stats, tower range and damage, wall hit points, wall retaliation, night length, draft size and centre hit points |
 | **Ages** | Charter plus a Tier 2 town centre opens **Age 2** — a 60-second build that steps the whole town up · **Tier 3 gated by age**, or by Terraced Fields for farms |
+| **Animation** | **43 clips** from the Universal Animation Library retargeted onto every rigged character — villagers jog and idle, soldiers advance, enemies sprint, the dead play `Death01` before they fall |
 | **Townsfolk** | **Up to 34 villagers** on the streets, drawn from the population · wander the town by day, walk to the nearest house at dusk and shelter there through the night · each carries its own gait |
 | **Units** | Every unit **hops and sways** while moving rather than sliding — a bob driven by its own speed, plus a roll that reads as a gait |
 | **Horde** | Budget of **40 × 1.45^(n−1)** spent across five unit types with per-night unlocks · one wave per night from a random map edge · **BFS flow-field pathing** to the town centre, rebuilt when walls change |

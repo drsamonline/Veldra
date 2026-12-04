@@ -6,6 +6,7 @@ import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
 import { GRID, NODE_DENSITY, MAP } from './config.js';
 
 export const state = {
+  clips: new Map(),
   scene: null, camera: null, renderer: null, sun: null, hemi: null,
   clock: new THREE.Clock(),
   models: new Map(),
@@ -142,6 +143,14 @@ async function loadModels() {
       state.models.set(name, root);
     }).catch((e) => console.warn('model failed', name, e.message))
   );
+  // The shared clip set, retargeted onto every rigged character.
+  try {
+    const anim = await loader.loadAsync('assets/models/UAL1_Standard.glb');
+    for (const clip of anim.animations || []) state.clips.set(clip.name, clip);
+  } catch (e) {
+    console.warn('animation library failed', e.message);
+  }
+
   await Promise.all(jobs);
 }
 

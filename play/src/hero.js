@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { HERO, SITE_COUNT, GRID } from './config.js';
 import { state, model, audio, terrainHeight, fitCharacter } from './world.js';
+import { makeAnimator } from './anim.js';
 
 export const hero = {
   cls: null,
@@ -58,6 +59,7 @@ export function initHero(classId, spawn) {
     m.position.set(hero.x, terrainHeight(hero.x, hero.z), hero.z);
     state.scene.add(m);
     hero.mesh = m;
+    hero.animator = makeAnimator(m);
   }
   return def;
 }
@@ -146,8 +148,11 @@ export function stepHero(dt, enemies, soldiers) {
   if (hero.mesh) {
     hero.mesh.position.set(hero.x, terrainHeight(hero.x, hero.z), hero.z);
     hero.mesh.rotation.y = hero.facing;
-    const bob = hero.attacking > 0 ? Math.sin(performance.now() * 0.02) * 0.12 : 0;
-    hero.mesh.position.y += bob;
+  }
+  if (hero.animator) {
+    const moving = dx !== 0 || dz !== 0;
+    hero.animator.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop');
+    hero.animator.update(dt);
   }
 }
 
@@ -224,6 +229,7 @@ export function damageHero(amount) {
   if (hero.hp <= 0) {
     hero.hp = 0;
     hero.alive = false;
+    if (hero.animator) hero.animator.once('Death01');
     if (hero.mesh) hero.mesh.visible = false;
     audio.voice(Math.random() < 0.5 ? 'voice/hero/melee_death1' : 'voice/hero/melee_death2', 0.6, { x: hero.x, z: hero.z });
   }
