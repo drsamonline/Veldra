@@ -124,6 +124,10 @@ Last updated: 3 December 2026.
 | 92 | Kill count added to the save, closing audit finding 2 | Done | `play/src/save.js` | pushed |
 | 93 | Cloud saves, server functions and telemetry recorded as blocked non-goals | Done | `docs/AUDIT.md` | pushed |
 
+| 94 | Hero moves on touch: tap the ground with no zone armed | Done | `play/src/hero.js`, `play/src/main.js` | pushed |
+| 95 | Import cycle broken: coordinate helpers moved to `world.js`, `people.js` no longer imports the simulation | Done | `play/src/world.js`, `play/src/sim.js` | pushed |
+| 96 | Soldiers and archers use the Ranger character models instead of a creature, putting the 3.7 MB of loaded assets to work | Done | `play/src/config.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

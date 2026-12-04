@@ -30,6 +30,15 @@ const MODEL_NAMES = [
   'Male_Peasant', 'Female_Peasant', 'Male_Ranger', 'Female_Ranger',
 ];
 
+export const cellCentre = (cx, cz) => ({
+  x: -GRID.half + (cx + 0.5) * GRID.cellSize,
+  z: -GRID.half + (cz + 0.5) * GRID.cellSize,
+});
+export const worldToCell = (x, z) => ({
+  cx: Math.floor((x + GRID.half) / GRID.cellSize),
+  cz: Math.floor((z + GRID.half) / GRID.cellSize),
+});
+
 export function makeRng(seed) {
   let s = (seed >>> 0) || 1;
   return () => {
@@ -512,6 +521,7 @@ export const audio = {
         this.buffers.set(name, await this.ctx.decodeAudioData(buf));
       } catch (err) {
         this.failed.push(`${name}: ${err.message}`);
+        console.warn('audio failed', name, err.message);
       }
     };
     await Promise.all([

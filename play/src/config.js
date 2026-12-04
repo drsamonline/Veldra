@@ -140,10 +140,10 @@ export const HORDE = {
 };
 
 export const SOLDIER = {
-  hp: 70, damage: 11, speed: 3.2, range: 1.8, model: 'Enemy_Small', height: 1.9, colour: 0x3a6a9a,
+  hp: 70, damage: 11, speed: 3.2, range: 1.8, model: 'Male_Ranger', height: 1.9, colour: 0xffffff,
 };
 export const ARCHER = {
-  hp: 45, damage: 7, speed: 3.0, range: 16, model: 'Enemy_Small', height: 1.8, colour: 0x2a7a6a,
+  hp: 45, damage: 7, speed: 3.0, range: 16, model: 'Female_Ranger', height: 1.8, colour: 0xffffff,
 };
 
 export const NODE_DENSITY = { trees: 150, rocks: 55, gold: 14 };

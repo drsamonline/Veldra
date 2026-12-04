@@ -93,7 +93,7 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 | Wall run | `Shift`-click | | Pan camera | Right-drag, or `W A S D` |
 | Zoom | Wheel | | Pause | `Space` |
 | Speed | `1` `2` `3` | | Pin a build task | Click a queue row |
-| Move the hero | `W A S D` | | Hero abilities | `Q` `E` `R` `F` |
+| Move the hero | `W A S D`, or tap the ground | | Hero abilities | `Q` `E` `R` `F` |
 | Pick research | Click a card at dawn | | Enter Age 2 | Button when eligible | | New map | `⟳` in the top right |
 | Rotate the brush | `R` | | Demolish a building | `X`, then click it |
 | Save now | 💾 | | Resume | Prompted on load |

@@ -19,6 +19,7 @@ export const hero = {
   attacking: 0,
   sites: [],
   collected: 0,
+  moveTarget: null,
 };
 
 const keys = new Set();
@@ -26,6 +27,11 @@ let mouseWorld = { x: 0, z: 0 };
 
 export function heroKeys() { return keys; }
 export function setMouseWorld(p) { if (p) mouseWorld = p; }
+
+export function moveHeroTo(p) {
+  if (!hero.cls || !hero.alive || !p) return;
+  hero.moveTarget = { x: p.x, z: p.z };
+}
 
 export function initHero(classId, spawn) {
   const def = HERO.classes[classId];
@@ -100,6 +106,21 @@ export function stepHero(dt, enemies, soldiers) {
     hero.buffs[k] = Math.max(0, hero.buffs[k] - dt);
   }
 
+  // tap-to-move: walk to the point the player tapped
+  if (hero.moveTarget) {
+    const tx = hero.moveTarget.x - hero.x, tz = hero.moveTarget.z - hero.z;
+    const d = Math.hypot(tx, tz);
+    if (d < 0.8) {
+      hero.moveTarget = null;
+    } else {
+      const step = Math.min(d, hero.speed * dt);
+      hero.x += (tx / d) * step;
+      hero.z += (tz / d) * step;
+      hero.facing = Math.atan2(tx, tz);
+      hero.moving = true;
+    }
+  }
+
   // movement, relative to the camera yaw
   let dx = 0, dz = 0;
   if (keys.has('w')) dz -= 1;
@@ -116,6 +137,8 @@ export function stepHero(dt, enemies, soldiers) {
     hero.x += mx * hero.speed * dt;
     hero.z += mz * hero.speed * dt;
     hero.facing = Math.atan2(mx, mz);
+    hero.moveTarget = null;
+    hero.moving = true;
     const lim = GRID.half - 3;
     hero.x = THREE.MathUtils.clamp(hero.x, -lim, lim);
     hero.z = THREE.MathUtils.clamp(hero.z, -lim, lim);
@@ -151,7 +174,7 @@ export function stepHero(dt, enemies, soldiers) {
     hero.mesh.rotation.y = hero.facing;
   }
   if (hero.animator) {
-    const moving = dx !== 0 || dz !== 0;
+    const moving = dx !== 0 || dz !== 0 || !!hero.moveTarget;
     hero.animator.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, Math.min(1.5, Math.max(0.7, hero.speed / 5.4)));
     hero.animator.update(dt);
   }

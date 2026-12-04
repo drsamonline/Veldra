@@ -5,7 +5,7 @@ import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
   RESEARCH, AGE2, MAP, UNLOCKS,
 } from './config.js';
-import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter } from './world.js';
+import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 import { checkObjective } from './missions.js';
 import { initPeople, stepPeople } from './people.js';
@@ -52,14 +52,6 @@ export const sim = {
 };
 
 const cellIndex = (cx, cz) => cz * N + cx;
-const cellCentre = (cx, cz) => ({
-  x: -GRID.half + (cx + 0.5) * GRID.cellSize,
-  z: -GRID.half + (cz + 0.5) * GRID.cellSize,
-});
-const worldToCell = (x, z) => ({
-  cx: Math.floor((x + GRID.half) / GRID.cellSize),
-  cz: Math.floor((z + GRID.half) / GRID.cellSize),
-});
 
 export function message(text, kind = 'info') {
   sim.messages.push({ text, kind, t: 0 });

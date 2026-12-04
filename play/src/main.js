@@ -8,7 +8,7 @@ import {
   message, cellCentre, worldToCell, builders, setPhase, zoneDims, zoneUnlocked, unlockText,
   takeCard, canAdvanceAge, advanceAge, mods,
 } from './sim.js';
-import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld } from './hero.js';
+import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld, moveHeroTo } from './hero.js';
 import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 
@@ -469,6 +469,13 @@ function bindInput(canvas) {
     if (demolish && e.button !== 2) {
       const p = pickGround(e.clientX, e.clientY);
       if (p && demolishAt(p)) return;
+    }
+    if (!selectedZone && hero.cls) {
+      // no zone armed: a tap walks the hero there
+      if ((state.panMoved || 0) > 12) { state.panMoved = 0; return; }
+      const p = pickGround(e.clientX, e.clientY);
+      if (p) moveHeroTo(p);
+      return;
     }
     if (!selectedZone || e.button === 2) return;
     // a drag that ended here was a pan, not a tap

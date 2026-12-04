@@ -1,8 +1,7 @@
 // Veldra — townsfolk. Villagers walk the town by day and shelter by night.
 
 import * as THREE from 'three';
-import { state, model, terrainHeight, fitCharacter } from './world.js';
-import { sim, worldToCell } from './sim.js';
+import { state, model, terrainHeight, fitCharacter, worldToCell } from './world.js';
 import { makeAnimator } from './anim.js';
 
 const MAX_VILLAGERS = 34;
