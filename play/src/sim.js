@@ -515,6 +515,16 @@ function stepUpgrades() {
       if ((sim.resources[res] || 0) < amt * mult) { affordable = false; break; }
     }
     if (!affordable) continue;
+    // With the charter signed, upgrades must not eat the stock the age needs.
+    if (!isCentre && m.charter && sim.age < 2) {
+      const reserve = { wood: AGE2.wood, stone: AGE2.stone, gold: AGE2.gold };
+      let starves = false;
+      for (const [res, amt] of Object.entries(z.cost)) {
+        const after = (sim.resources[res] || 0) - amt * mult;
+        if (after < (reserve[res] || 0)) starves = true;
+      }
+      if (starves) continue;
+    }
     for (const [res, amt] of Object.entries(z.cost)) sim.resources[res] -= amt * mult;
     b.tier += 1;
     const models = b.type === 'house' ? ZONES.housing.models : z.models;
@@ -575,7 +585,8 @@ function flowField() {
 function spawnWave() {
   sim.waveNumber += 1;
   const n = sim.waveNumber;
-  let budget = Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, n - 1));
+  const growth = sim.mission ? HORDE.campaignGrowth : HORDE.growth;
+  let budget = Math.round(HORDE.baseBudget * Math.pow(growth, n - 1));
   const roster = Object.entries(HORDE.units).filter(([, u]) => u.unlock <= n);
   const edge = Math.floor(sim.rng() * 4);
   audio.play('horde/horde_roar', 0.7);
@@ -929,7 +940,8 @@ export function setPhase(p) {
   if (p === 'dusk') {
     audio.play('time/dusk_horn', 0.7);
     const next = sim.waveNumber + 1;
-    const budget = Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, next - 1));
+    const growth = sim.mission ? HORDE.campaignGrowth : HORDE.growth;
+    const budget = Math.round(HORDE.baseBudget * Math.pow(growth, next - 1));
     sim.incoming = budget;
     message(`Dusk. Around ${Math.ceil(budget / 6)} of them are coming.`, 'warn');
   }

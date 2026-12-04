@@ -26,7 +26,7 @@ export const ZONES = {
   },
   quarry: {
     label: 'Quarry', key: '2', footprint: [4, 4], colour: 0x8a8a8a, heightCap: 5,
-    cost: { wood: 20, stone: 10 }, output: { stone: 0.8 }, needs: 'rock', cat: 'econ',
+    cost: { wood: 20, stone: 10 }, output: { stone: 0.35 }, needs: 'rock', cat: 'econ',
     models: ['Mine', 'Mine', 'Mine'],
   },
   goldmine: {
@@ -54,7 +54,7 @@ export const ZONES = {
   },
   market: {
     label: 'Market', key: '6', footprint: [4, 4], colour: 0xb0723c, heightCap: 5,
-    cost: { wood: 40, gold: 20 }, output: { gold: 0.18 }, cat: 'econ',
+    cost: { wood: 40, gold: 20 }, output: { gold: 0.10 }, cat: 'econ',
     models: ['Market_FirstAge_Level1', 'Market_FirstAge_Level1', 'Market_FirstAge_Level1'],
     happiness: 8,
   },
@@ -133,7 +133,8 @@ export const ECON = {
 
 export const HORDE = {
   baseBudget: 22,
-  growth: 1.5,
+  growth: 1.5,          // endless: the curve that ends a run
+  campaignGrowth: 1.3,  // missions have objectives and a night limit, so the curve is gentler
   // each night makes the horde itself tougher, not just more numerous
   powerPerNight: 0.09,
   units: {
@@ -194,7 +195,7 @@ export const RESEARCH = [
 export const BRANCH_LABEL = { econ: 'Economy', mil: 'Military', mys: 'Mysteries' };
 
 export const AGE2 = {
-  wood: 300, stone: 180, gold: 80,
+  wood: 300, stone: 180, gold: 150,
   centreTier: 1,          // town centre must be at Tier 2 (index 1)
   research: 'charter',
   seconds: 60,

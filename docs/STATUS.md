@@ -162,6 +162,11 @@ Last updated: 3 December 2026.
 | 119 | Gold mine zone: 30 wood and 20 stone, 0.14 gold a second, unlocked at 20 people — a second gold source so the second age no longer depends on one market | Done | `play/src/config.js` | pushed |
 | 120 | The mission list fades at its lower edge instead of cutting a card in half | Done | `play/index.html` | pushed |
 
+| 121 | Mission 5 played to completion: Age 2 on day 4, centre at full health | Done | — | pushed |
+| 122 | Reverted four balance changes made on a misdiagnosis: quarry output, age stone, age gold and market gold all back to their original values. Mission 5 still completes | Done | `play/src/config.js` | pushed |
+| 123 | Auto-upgrades now stand aside for the stock the second age needs, instead of spending it as fast as it arrives | Done | `play/src/sim.js` | pushed |
+| 124 | Campaign waves grow at 1.3 a night, endless at 1.5 — missions have a night limit, endless does not | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
