@@ -239,7 +239,54 @@ function bindMuteButton() {
   });
 }
 
+function exportSave() {
+  const data = writeSave();
+  if (!data) { message('Could not read the run', 'warn'); return; }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `veldra-seed${data.seed}-day${data.clock?.dayNumber || 1}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  message('Run exported', 'good');
+}
+
+function importSave(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try {
+      data = JSON.parse(String(reader.result));
+    } catch {
+      message('That file is not a Veldra run', 'warn');
+      return;
+    }
+    const ok = data && data.v === 1 && Number.isFinite(data.seed)
+      && data.site && Array.isArray(data.zones) && Array.isArray(data.buildings);
+    if (!ok) { message('That file is not a Veldra run', 'warn'); return; }
+    try {
+      localStorage.setItem('veldra.save.v1', JSON.stringify(data));
+    } catch {
+      message('Could not store the run', 'warn');
+      return;
+    }
+    message('Run imported. Reloading.', 'good');
+    setTimeout(() => location.reload(), 600);
+  };
+  reader.readAsText(file);
+}
+
 function bindSaveButton() {
+  el('export').addEventListener('click', exportSave);
+  el('import').addEventListener('click', () => el('import-file').click());
+  el('import-file').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importSave(f);
+    e.target.value = '';
+  });
   el('save').addEventListener('click', () => {
     const ok = !!writeSave();
     message(ok ? 'Run saved' : 'Could not save', ok ? 'good' : 'warn');

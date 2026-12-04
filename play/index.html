@@ -290,6 +290,7 @@
 <canvas id="view"></canvas>
 
 <button id="ui-toggle" title="Show or hide the panels">☰</button>
+<input type="file" id="import-file" accept="application/json,.json" style="display:none" />
 
 <div id="topbar" class="panel">
   <div class="res"><span class="k">Wood</span><span class="v" id="res-wood">0</span></div>
@@ -328,6 +329,8 @@
   <button class="spd" id="rot-left" title="Rotate camera left">↺</button>
   <button class="spd" id="rot-right" title="Rotate camera right">↻</button>
   <button class="spd" id="brush-rot" title="Rotate the zone">⟳</button>
+  <button class="spd" id="export" title="Download this run as a file">⭳</button>
+  <button class="spd" id="import" title="Load a run from a file">⭱</button>
   <button class="spd" id="mute" title="Mute">🔊</button>
   <button class="spd" id="save" title="Save now">💾</button>
   <button class="spd" id="newmap" title="New map, new seed">⟳</button>

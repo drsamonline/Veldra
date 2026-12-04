@@ -21,6 +21,7 @@ export function serialize() {
     research: [...sim.research],
     age: sim.age,
     waveNumber: sim.waveNumber,
+    kills: sim.kills || 0,
     zones: sim.zones.map((z) => ({ type: z.type, cx: z.cx, cz: z.cz, rot: z.rot || 0 })),
     buildings: sim.buildings.map((b) => ({
       type: b.type, tier: b.tier, built: b.built, progress: b.progress, hp: b.hp,
@@ -87,6 +88,7 @@ export function restore(data) {
   sim.research = [...(data.research || [])];
   sim.age = data.age || 1;
   sim.waveNumber = data.waveNumber || 0;
+  sim.kills = data.kills || 0;
   sim.phase = data.clock?.phase || 'dawn';
   sim.phaseTime = data.clock?.phaseTime || 0;
   sim.dayNumber = data.clock?.dayNumber || 1;
