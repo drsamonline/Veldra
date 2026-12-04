@@ -155,6 +155,8 @@ Last updated: 3 December 2026.
 | 115 | Headless smoke suite: 24 checks over boot, placement, unlock gating, walls, the save round trip, all eight objective types, villager collision and tap-to-move | Done | `tools/test.mjs` | pushed |
 | 116 | GitHub Actions runs the suite on every push and pull request | Done | `.github/workflows/test.yml` | pushed |
 
+| 117 | Fixed: `.gitignore` carried an unanchored `build/`, which matched `play/assets/audio/sfx/build/`. Nine sound files were never committed, so build, harvest, mining and trade sounds were silent for every player. The test suite found it on its first CI run | Done | `.gitignore`, `play/assets/audio/sfx/build/` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
