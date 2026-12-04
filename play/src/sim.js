@@ -86,14 +86,15 @@ export function drawCards() {
   const pool = availableResearch();
   const n = 3 + (mods().extraCard ? 1 : 0);
   const picked = [];
-  const branches = ['econ', 'mil', 'mys'].sort(() => Math.random() - 0.5);
+  const rnd = sim.rng || Math.random;
+  const branches = ['econ', 'mil', 'mys'].sort(() => rnd() - 0.5);
   for (const b of branches) {
     const of = pool.filter((r) => r.branch === b && !picked.includes(r));
-    if (of.length && picked.length < n) picked.push(of[Math.floor(Math.random() * of.length)]);
+    if (of.length && picked.length < n) picked.push(of[Math.floor(rnd() * of.length)]);
   }
   const rest = pool.filter((r) => !picked.includes(r));
   while (picked.length < n && rest.length) {
-    picked.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+    picked.push(rest.splice(Math.floor(rnd() * rest.length), 1)[0]);
   }
   // The charter gates the whole second age, so it must not be a coin flip:
   // offer it as soon as the centre is ready for it.

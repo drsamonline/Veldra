@@ -128,6 +128,11 @@ Last updated: 3 December 2026.
 | 95 | Import cycle broken: coordinate helpers moved to `world.js`, `people.js` no longer imports the simulation | Done | `play/src/world.js`, `play/src/sim.js` | pushed |
 | 96 | Soldiers and archers use the Ranger character models instead of a creature, putting the 3.7 MB of loaded assets to work | Done | `play/src/config.js` | pushed |
 
+| 97 | Research draft now uses the seeded RNG, so a seed reproduces the offer | Done | `play/src/sim.js` | pushed |
+| 98 | Dead code removed: `resetPeople`, `resetHero`, `clearFx` | Done | `play/src/` | pushed |
+| 99 | Unused retro audio deleted; burst geometry shared instead of allocated per death | Done | `play/assets/audio/`, `play/src/fx.js` | pushed |
+| 100 | `docs/BACKLOG.md` rewritten to the current state | Done | `docs/BACKLOG.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

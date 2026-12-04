@@ -5,6 +5,7 @@ import { state, terrainHeight } from './world.js';
 
 const live = [];
 const ringGeo = new THREE.RingGeometry(0.55, 0.75, 24);
+const burstGeo = new THREE.SphereGeometry(0.35, 8, 6);
 
 export function spawnRing(x, z, radius = 4, colour = 0xd89a4e, life = 0.45) {
   const mat = new THREE.MeshBasicMaterial({
@@ -20,7 +21,7 @@ export function spawnRing(x, z, radius = 4, colour = 0xd89a4e, life = 0.45) {
 
 export function spawnBurst(x, z, colour = 0xd4645a) {
   const mat = new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.9, depthWrite: false });
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), mat);
+  const mesh = new THREE.Mesh(burstGeo, mat);
   mesh.position.set(x, terrainHeight(x, z) + 0.9, z);
   state.scene.add(mesh);
   live.push({ mesh, mat, t: 0, life: 0.3, radius: 0.35, burst: true });
@@ -33,7 +34,6 @@ export function stepFx(dt) {
     const k = f.t / f.life;
     if (k >= 1) {
       state.scene.remove(f.mesh);
-      if (f.burst) f.mesh.geometry.dispose();
       f.mat.dispose();
       live.splice(i, 1);
       continue;
@@ -46,13 +46,4 @@ export function stepFx(dt) {
     }
     f.mat.opacity = 0.85 * (1 - k);
   }
-}
-
-export function clearFx() {
-  for (const f of live) {
-    state.scene.remove(f.mesh);
-    if (f.burst) f.mesh.geometry.dispose();
-    f.mat.dispose();
-  }
-  live.length = 0;
 }

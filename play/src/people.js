@@ -126,10 +126,3 @@ export function stepPeople(dt, sim) {
   }
 }
 
-export function resetPeople() {
-  for (const v of people.villagers) {
-    if (v.mesh) state.scene.remove(v.mesh);
-  }
-  people.villagers = [];
-  people.ready = false;
-}

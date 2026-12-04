@@ -293,12 +293,3 @@ export function placeSites(rng, onTake) {
   }
 }
 
-export function resetHero() {
-  if (hero.mesh) state.scene.remove(hero.mesh);
-  for (const s of hero.sites) if (s.mesh) state.scene.remove(s.mesh);
-  hero.mesh = null;
-  hero.sites = [];
-  hero.collected = 0;
-  hero.cls = null;
-  hero.alive = true;
-}
