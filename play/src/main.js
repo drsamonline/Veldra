@@ -2,10 +2,10 @@
 
 import * as THREE from 'three';
 import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL, HERO, MAP, RESEARCH } from './config.js';
-import { initWorld, state, pickGround, panCamera, audio, updateCamera, scatterResources, terrainHeight, followTarget, makeRng, showCandidates } from './world.js';
+import { initWorld, state, pickGround, panCamera, audio, updateCamera, scatterResources, terrainHeight, followTarget, makeRng, showCandidates, rotateBy } from './world.js';
 import {
   sim, initSim, placeZone, canPlace, updateSim, phaseLength,
-  message, cellCentre, worldToCell, builders, setPhase, zoneDims,
+  message, cellCentre, worldToCell, builders, setPhase, zoneDims, zoneUnlocked, unlockText,
   takeCard, canAdvanceAge, advanceAge, mods,
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld } from './hero.js';
@@ -69,7 +69,7 @@ async function boot() {
     sim.biomeKey = biomeKey;
     sim.onMissionComplete = (mm) => onMissionComplete(mm, campaign);
     window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
-      takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero,
+      takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText,
       setRendering: (v) => { rendering = v; },
       setSimLoop: (v) => { simLoop = v; } };
     buildPalette();
@@ -79,6 +79,7 @@ async function boot() {
     bindUiToggle();
     bindSaveButton();
     bindMuteButton();
+    bindRotateButtons();
     sim.onDawn = () => { writeSave(); };
     renderClassPicker();
   });
@@ -195,7 +196,7 @@ async function startFromSave(canvas, data) {
   restore(data);
 
   window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
-    takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero,
+    takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText,
     setRendering: (v) => { rendering = v; },
     setSimLoop: (v) => { simLoop = v; } };
 
@@ -219,6 +220,15 @@ async function startFromSave(canvas, data) {
   el('biome').textContent = biome.name;
   el('loading').classList.add('hidden');
   requestAnimationFrame(frame);
+}
+
+function bindRotateButtons() {
+  el('rot-left').addEventListener('click', () => rotateBy(-Math.PI / 8));
+  el('rot-right').addEventListener('click', () => rotateBy(Math.PI / 8));
+  el('brush-rot').addEventListener('click', () => {
+    brushRot = (brushRot + 1) % 4;
+    message(`Facing ${['north', 'east', 'south', 'west'][brushRot]}`, 'info');
+  });
 }
 
 function bindMuteButton() {
@@ -342,16 +352,24 @@ function renderAbilityBar() {
   }).join('');
 }
 
+let paletteSig = '';
+
 function buildPalette() {
   const wrap = el('palette');
+  const sig = Object.keys(ZONES).map((k) => `${k}:${zoneUnlocked(k) ? 1 : 0}`).join(',');
+  if (sig === paletteSig) return;
+  paletteSig = sig;
   wrap.innerHTML = '';
   for (const [key, z] of Object.entries(ZONES)) {
+    const open = zoneUnlocked(key);
     const btn = document.createElement('button');
-    btn.className = 'zone-btn';
+    btn.className = 'zone-btn' + (open ? '' : ' locked');
     btn.dataset.zone = key;
     const cost = Object.entries(z.cost).map(([r, v]) => `${v} ${RESOURCE_LABEL[r].toLowerCase()}`).join(' · ');
-    btn.innerHTML = `<span class="key">${z.key}</span><span class="zname">${z.label}</span><span class="zcost">${cost}</span>`;
-    btn.addEventListener('click', () => selectZone(key));
+    btn.innerHTML = open
+      ? `<span class="key">${z.key}</span><span class="zname">${z.label}</span><span class="zcost">${cost}</span>`
+      : `<span class="key">${z.key}</span><span class="zname">${z.label}</span><span class="zlock">${unlockText(key)}</span>`;
+    btn.addEventListener('click', () => { if (zoneUnlocked(key)) selectZone(key); });
     wrap.appendChild(btn);
   }
 }
@@ -543,6 +561,7 @@ function updateHud(dt) {
     renderAbilityBar();
   }
 
+  buildPalette();
   renderDraft();
   renderChips();
 

@@ -239,11 +239,7 @@ function setupCameraControls(canvas) {
   const keys = new Set();
 
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch' && e.isPrimary) {
-      dragging = true; state.dragging = true; state.panMoved = 0; lastX = e.clientX; lastY = e.clientY;
-      try { canvas.setPointerCapture(e.pointerId); } catch { /* not captured */ }
-      return;
-    }
+    if (e.pointerType === 'touch') return;
     if (e.button === 2 || e.button === 1 || e.shiftKey) {
       dragging = true; state.dragging = true; state.panMoved = 0; lastX = e.clientX; lastY = e.clientY;
       canvas.setPointerCapture(e.pointerId);
@@ -253,6 +249,7 @@ function setupCameraControls(canvas) {
     if (!dragging) return;
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
     lastX = e.clientX; lastY = e.clientY;
+    state.panHoldUntil = performance.now() + 2500;
     state.panMoved = (state.panMoved || 0) + Math.hypot(dx, dy);
     const k = state.cameraDistance * 0.0016;
     const right = new THREE.Vector3(Math.cos(state.cameraYaw), 0, -Math.sin(state.cameraYaw));
@@ -290,25 +287,66 @@ function setupCameraControls(canvas) {
     if (zoomDrag) { zoomDrag = false; try { canvas.releasePointerCapture(e.pointerId); } catch { /* not captured */ } }
   });
 
-  // Two-finger pinch on touch devices.
+  // Touch: one finger pans, two fingers pinch and twist.
   const touches = new Map();
-  let pinchStart = 0, pinchDist = 0;
+  const touchPrev = new Map();
+  let pinchStart = 0, pinchDist = 0, twistStart = 0, twistYaw = 0;
+
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch') touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (e.pointerType !== 'touch') return;
+    if (touches.size >= 2 && !touches.has(e.pointerId)) { touches.clear(); touchPrev.clear(); }
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    touchPrev.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 2) {
+      const [a, b] = [...touches.values()];
+      pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+      pinchStart = state.cameraDistance;
+      twistStart = Math.atan2(b.y - a.y, b.x - a.x);
+      twistYaw = state.cameraYaw;
+      dragging = false;
+      state.dragging = false;
+    }
   });
+
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'touch' || !touches.has(e.pointerId)) return;
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (touches.size === 2) {
+    if (touches.size === 1) {
+      const prev = touchPrev.get(e.pointerId);
+      const now = touches.get(e.pointerId);
+      if (prev) {
+        const dx = now.x - prev.x, dy = now.y - prev.y;
+        const k = state.cameraDistance * 0.0016;
+        const right = new THREE.Vector3(Math.cos(state.cameraYaw), 0, -Math.sin(state.cameraYaw));
+        const fwd = new THREE.Vector3(Math.sin(state.cameraYaw), 0, Math.cos(state.cameraYaw));
+        state.cameraTarget.addScaledVector(right, -dx * k);
+        state.cameraTarget.addScaledVector(fwd, -dy * k);
+        state.panMoved = (state.panMoved || 0) + Math.hypot(dx, dy);
+        state.panHoldUntil = performance.now() + 2500;
+        clampTarget();
+        updateCamera();
+      }
+      touchPrev.set(e.pointerId, { x: now.x, y: now.y });
+      return;
+    }
+    if (touches.size === 2 && pinchDist > 0) {
       const [a, b] = [...touches.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (!pinchDist) { pinchDist = d; pinchStart = state.cameraDistance; }
-      else state.cameraDistance = THREE.MathUtils.clamp(pinchStart * (pinchDist / d), 12, 260);
+      state.cameraDistance = THREE.MathUtils.clamp(pinchStart * (pinchDist / Math.max(d, 1)), 12, 200);
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      let delta = ang - twistStart;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      state.cameraYaw = twistYaw - delta;
       updateCamera();
     }
   });
+
   const endTouch = (e) => {
-    if (e.pointerType === 'touch') { touches.delete(e.pointerId); if (touches.size < 2) pinchDist = 0; }
+    if (e.pointerType !== 'touch') return;
+    touches.delete(e.pointerId);
+    touchPrev.delete(e.pointerId);
+    if (touches.size < 2) pinchDist = 0;
   };
   canvas.addEventListener('pointerup', endTouch);
   canvas.addEventListener('pointercancel', endTouch);
@@ -337,10 +375,17 @@ export function panCamera(dt) {
 // Ease the camera onto a moving point, so the hero stays on screen.
 export function followTarget(x, z, dt, strength = 3.2) {
   if (state.dragging) return;
+  // a deliberate pan wins for a couple of seconds before the camera returns
+  if (state.panHoldUntil && performance.now() < state.panHoldUntil) return;
   const k = Math.min(1, dt * strength);
   state.cameraTarget.x += (x - state.cameraTarget.x) * k;
   state.cameraTarget.z += (z - state.cameraTarget.z) * k;
   clampTarget();
+  updateCamera();
+}
+
+export function rotateBy(rad) {
+  state.cameraYaw += rad;
   updateCamera();
 }
 

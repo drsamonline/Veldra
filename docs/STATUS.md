@@ -87,6 +87,13 @@ Last updated: 3 December 2026.
 | 66 | Fixed: every character was a skinned mesh cloned without rebinding its skeleton, so villagers, soldiers, enemies and the hero all rendered collapsed. Clones now rebind, and scale is fitted from bone span | Done | `play/src/world.js` | pending push |
 | 67 | Character textures downscaled 4096 to 512, cutting 73 MB to 2.7 MB and unblocking the load | Done | `play/assets/models/` | pending push |
 
+| 68 | Touch rebuilt: one finger pans, two pinch and twist, no fight between them | Done | `play/src/world.js` | pending push |
+| 69 | Camera rotation: ↺ ↻ buttons, plus two-finger twist | Done | `play/src/world.js`, `play/src/main.js` | pending push |
+| 70 | Brush rotation button for touch | Done | `play/src/main.js` | pending push |
+| 71 | Fixed: the follow-cam snapped back to the hero, so panning looked broken | Done | `play/src/world.js` | pending push |
+| 72 | Progressive unlocks: eight of eleven zones gated behind town progress, shown locked in the palette | Done | `play/src/config.js`, `play/src/sim.js` | pending push |
+| 73 | Anti-stall: a trickle of wood and stone while no producer exists | Done | `play/src/sim.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

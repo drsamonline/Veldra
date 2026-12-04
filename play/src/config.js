@@ -92,6 +92,21 @@ export const TOWN_CENTRE = {
   hp: 3000,
 };
 
+// Zones open up as the town grows, so a run cannot stall on a missing resource.
+export const UNLOCKS = {
+  lumber: null,
+  farm: null,
+  housing: null,
+  quarry: { need: 'lumber', count: 1, text: 'after 1 lumber camp' },
+  storage: { need: 'pop', count: 12, text: 'at 12 people' },
+  barracks: { need: 'day', count: 2, text: 'after the first night' },
+  wall: { need: 'barracks', count: 1, text: 'after a barracks' },
+  gate: { need: 'wall', count: 4, text: 'after 4 walls' },
+  archery: { need: 'day', count: 3, text: 'on day 3' },
+  market: { need: 'storage', count: 1, text: 'after a warehouse' },
+  tower: { need: 'day', count: 3, text: 'on day 3' },
+};
+
 export const RESOURCES = ['wood', 'stone', 'food', 'gold'];
 export const RESOURCE_LABEL = { wood: 'Wood', stone: 'Stone', food: 'Food', gold: 'Gold' };
 

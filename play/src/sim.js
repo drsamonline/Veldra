@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
-  RESEARCH, AGE2, MAP,
+  RESEARCH, AGE2, MAP, UNLOCKS,
 } from './config.js';
 import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
@@ -261,6 +261,19 @@ export function refreshBuildingMesh(b) {
   placeBuildingMesh(b, builtModel(models, b.tier || 0));
 }
 
+export function zoneUnlocked(type) {
+  const rule = UNLOCKS[type];
+  if (!rule) return true;
+  if (rule.need === 'pop') return sim.population >= rule.count;
+  if (rule.need === 'day') return sim.dayNumber >= rule.count;
+  return sim.buildings.filter((b) => b.built && b.type === rule.need).length >= rule.count;
+}
+
+export function unlockText(type) {
+  const rule = UNLOCKS[type];
+  return rule ? rule.text : '';
+}
+
 // ---------------------------------------------------------------- placement
 
 export function zoneDims(type, rot = 0) {
@@ -321,6 +334,7 @@ export function placeZone(type, worldX, worldZ, rot = 0) {
 export function placeAtCell(type, cx, cz, rot = 0) {
   const z = ZONES[type];
   if (!z) return null;
+  if (!zoneUnlocked(type)) { message(`Locked: ${unlockText(type)}`, 'warn'); return null; }
   const [w, h] = zoneDims(type, rot);
   if (!canPlace(type, cx, cz, rot)) { message('Not enough clear ground there', 'warn'); return null; }
 
@@ -401,6 +415,11 @@ function outputMultiplier(type, m) {
 
 function stepProduction(dt) {
   const m = mods();
+  // If nothing is producing yet, a slow trickle keeps a run from dead-ending.
+  const hasLumber = sim.buildings.some((b) => b.built && b.type === 'lumber');
+  const hasQuarry = sim.buildings.some((b) => b.built && b.type === 'quarry');
+  if (!hasLumber && sim.resources.wood < 40) sim.resources.wood += 0.25 * dt;
+  if (!hasQuarry && sim.resources.stone < 30) sim.resources.stone += 0.15 * dt;
   for (const b of sim.buildings) {
     if (!b.built || !b.type || b.type === 'centre' || b.type === 'house') continue;
     const z = ZONES[b.type];
