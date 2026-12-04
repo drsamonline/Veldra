@@ -4,6 +4,12 @@
 
 # Veldra
 
+<!-- visual:start -->
+<p align="center">
+  <img src="assets/readme/card.svg" alt="Veldra — A town that builds itself. One hero who has to hold it." width="100%">
+</p>
+<!-- visual:end -->
+
 **A town that builds itself. One hero who has to hold it.**
 
 A browser town-builder wrapped around a horde-survival defence. Place zones by day and the settlement grows on its own. At night the horde comes out of the dark, and you are the only unit you control.
