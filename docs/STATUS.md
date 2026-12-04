@@ -120,7 +120,16 @@ Last updated: 3 December 2026.
 | 89 | Fixed: the Charter card gated the whole second age but was drawn at random from 24 cards, so roughly half of six-night runs never saw it. It is now guaranteed once the centre reaches tier 2 | Done | `play/src/sim.js` | pending push |
 | 90 | Age 2 verified end to end: centre auto-upgrades to tier 2, Charter offered and taken, canAdvanceAge true with the resources, age becomes 2 | Done | — | pending push |
 
+| 91 | Saves export to a JSON file and import back, restoring seed, day, kills, zones and population exactly | Done | `play/src/main.js`, `play/src/save.js` | pushed |
+| 92 | Kill count added to the save, closing audit finding 2 | Done | `play/src/save.js` | pushed |
+| 93 | Cloud saves, server functions and telemetry recorded as blocked non-goals | Done | `docs/AUDIT.md` | pushed |
+
 ## Open
+
+| Item | State | Blocking what |
+|---|---|---|
+| Cloud saves, server functions, telemetry | **Blocked by decision.** Browser storage plus file export only | Nothing |
+
 
 | Item | State | Blocking what |
 |---|---|---|
@@ -131,7 +140,7 @@ Last updated: 3 December 2026.
 | Third age art | Decision pending | Progression beyond two ages |
 | Mill, smelter, iron and gold mines | Absent from the prototype | Refined goods, military gating |
 | Ground textures | Vertex colour only | Terrain |
-| Cloud saves | Browser storage only | Playing across devices |
+
 
 ## Engine milestones
 
