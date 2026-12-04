@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { HERO, SITE_COUNT, GRID } from './config.js';
-import { state, model, audio, terrainHeight } from './world.js';
+import { state, model, audio, terrainHeight, fitCharacter } from './world.js';
 
 export const hero = {
   cls: null,
@@ -46,9 +46,7 @@ export function initHero(classId, spawn) {
 
   const m = model('Enemy_Small');
   if (m) {
-    const box = new THREE.Box3().setFromObject(m);
-    const h = Math.max(box.max.y - box.min.y, 0.01);
-    m.scale.setScalar(2.0 / h);
+    fitCharacter(m, 2.0);
     m.traverse((o) => {
       if (o.isMesh && o.material) {
         o.material = o.material.clone();

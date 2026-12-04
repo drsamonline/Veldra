@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
 import { GRID, NODE_DENSITY, MAP } from './config.js';
 
 export const state = {
@@ -25,6 +26,7 @@ const MODEL_NAMES = [
   'Archery_FirstAge_Level1', 'Market_FirstAge_Level1',
   'Wall_FirstAge', 'WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2',
   'Resource_Tree1', 'Resource_Rock_1', 'Resource_Gold_1', 'Mine', 'Enemy_Small', 'Wolf',
+  'Male_Peasant', 'Female_Peasant', 'Male_Ranger', 'Female_Ranger',
 ];
 
 export function makeRng(seed) {
@@ -143,10 +145,37 @@ async function loadModels() {
   await Promise.all(jobs);
 }
 
+// Height of a character, measured from its bones. Box3 measures the bind pose of a
+// SkinnedMesh and reports nonsense once the skeleton is bound.
+export function characterHeight(obj) {
+  let minY = Infinity, maxY = -Infinity, bones = 0;
+  const p = new THREE.Vector3();
+  obj.updateWorldMatrix(true, true);
+  obj.traverse((o) => {
+    if (!o.isBone) return;
+    o.getWorldPosition(p);
+    minY = Math.min(minY, p.y);
+    maxY = Math.max(maxY, p.y);
+    bones += 1;
+  });
+  if (bones > 2 && maxY > minY) return maxY - minY;
+  const box = new THREE.Box3().setFromObject(obj);
+  return Math.max(box.max.y - box.min.y, 0.01);
+}
+
+export function fitCharacter(obj, targetHeight) {
+  const h = characterHeight(obj);
+  obj.scale.setScalar(targetHeight / Math.max(h, 0.01));
+  return obj;
+}
+
 export function model(name) {
   const m = state.models.get(name);
   if (!m) return null;
-  return m.clone(true);
+  // Skinned characters need their skeleton rebound; a plain clone collapses them.
+  let skinned = false;
+  m.traverse((o) => { if (o.isSkinnedMesh) skinned = true; });
+  return skinned ? skeletonClone(m) : m.clone(true);
 }
 
 // Place scattered resource nodes: trees, rocks, gold outcrops.

@@ -82,6 +82,11 @@ Last updated: 3 December 2026.
 | 62 | Campaign: five missions with objectives, unlock chain kept in the browser, victory screen | Done | `play/src/missions.js`, `play/src/main.js` | pending push |
 | 63 | Saves now record the mission, so resuming keeps the objective | Done | `play/src/save.js`, `play/src/main.js` | pending push |
 
+| 64 | Gate zone: sits in a wall run, opens at dawn and closes at dusk, blocking pathing when shut | Done | `play/src/config.js`, `play/src/sim.js` | pending push |
+| 65 | Villagers: up to 34 walk the town by day and shelter by houses at night | Done | `play/src/people.js` | pending push |
+| 66 | Fixed: every character was a skinned mesh cloned without rebinding its skeleton, so villagers, soldiers, enemies and the hero all rendered collapsed. Clones now rebind, and scale is fitted from bone span | Done | `play/src/world.js` | pending push |
+| 67 | Character textures downscaled 4096 to 512, cutting 73 MB to 2.7 MB and unblocking the load | Done | `play/assets/models/` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

@@ -5,9 +5,10 @@ import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
   RESEARCH, AGE2, MAP,
 } from './config.js';
-import { state, model, audio, setDaylight, terrainHeight, makeRng } from './world.js';
+import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 import { checkObjective } from './missions.js';
+import { initPeople, stepPeople } from './people.js';
 
 const N = GRID.cells;
 let garrisonTimer = 0;
@@ -204,6 +205,7 @@ export function initSim(opts = {}) {
   let seed = 991;
   const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   placeSites(rng, onSiteTaken);
+  initPeople();
 }
 
 function occupy(b, v) {
@@ -218,6 +220,14 @@ function placeBuildingMesh(b, modelName) {
   const pos = cellCentre(b.cx + b.w / 2 - 0.5, b.cz + b.h / 2 - 0.5);
   if (b.mesh) state.scene.remove(b.mesh);
   let m = model(modelName);
+  if (m && b.type === 'gate') {
+    m.traverse((o) => {
+      if (o.isMesh && o.material) {
+        o.material = o.material.clone();
+        o.material.color.setHex(0xb08a2e);
+      }
+    });
+  }
   if (!m) {
     // never leave an invisible building behind
     m = new THREE.Mesh(
@@ -369,6 +379,7 @@ function stepBuildQueue(dt) {
     b.built = true;
     sim.queue.splice(sim.queue.indexOf(b), 1);
     b.tier = 0;
+    if (b.type === 'gate') updateGates();
     if (b.type === 'wall') {
       const bonus = 1 + mods().wallHp;
       b.maxHp = (ZONES.wall.hp[0] || 400) * bonus;
@@ -569,9 +580,7 @@ function edgePoint(edge) {
 function makeEnemy(key, u, x, z) {
   const m = model(u.model);
   if (m) {
-    const box = new THREE.Box3().setFromObject(m);
-    const h = Math.max(box.max.y - box.min.y, 0.01);
-    m.scale.setScalar((u.height || 1.9) / h);
+    fitCharacter(m, u.height || 1.9);
     m.position.set(x, terrainHeight(x, z), z);
     m.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(u.colour); } });
     state.scene.add(m);
@@ -593,9 +602,7 @@ function makeSoldier(kind, x, z) {
     : { ...base, hp: base.hp * (1 + m.soldierHp), damage: base.damage * (1 + m.soldierDamage) };
   const mesh = model(def.model);
   if (mesh) {
-    const box = new THREE.Box3().setFromObject(mesh);
-    const h = Math.max(box.max.y - box.min.y, 0.01);
-    mesh.scale.setScalar((def.height || 1.9) / h);
+    fitCharacter(mesh, def.height || 1.9);
     mesh.position.set(x, terrainHeight(x, z), z);
     mesh.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(def.colour); } });
     state.scene.add(mesh);
@@ -833,9 +840,23 @@ export function phaseLength(p) {
   return base;
 }
 
+export function updateGates() {
+  const closed = sim.phase === 'night' || sim.phase === 'dusk';
+  for (const b of sim.buildings) {
+    if (b.type !== 'gate' || !b.built) continue;
+    for (let z = b.cz; z < b.cz + b.h; z++) {
+      for (let x = b.cx; x < b.cx + b.w; x++) {
+        if (x >= 0 && z >= 0 && x < N && z < N) sim.blocked[cellIndex(x, z)] = closed ? 1 : 0;
+      }
+    }
+  }
+  sim.flowDirty = true;
+}
+
 export function setPhase(p) {
   sim.phase = p;
   sim.phaseTime = 0;
+  updateGates();
   if (p === 'dawn') {
     sim.waveSpawnedThisNight = false;
     sim.dayNumber += 1;
@@ -889,6 +910,7 @@ export function updateSim(dt) {
 
   stepAge(scaled);
   stepHero(scaled, sim.enemies, sim.soldiers);
+  stepPeople(scaled, sim);
 
   if (sim.phase !== 'night') {
     stepBuildQueue(scaled);

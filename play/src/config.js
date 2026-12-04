@@ -71,6 +71,12 @@ export const ZONES = {
     models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
     hp: [400, 400, 400], buildSeconds: 30,
   },
+  gate: {
+    label: 'Gate', key: 'g', footprint: [2, 2], colour: 0xc9a227, heightCap: 4, gate: true,
+    cost: { stone: 25, wood: 10 }, output: {}, cat: 'mil',
+    models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
+    hp: [600, 600, 600], buildSeconds: 40,
+  },
   tower: {
     label: 'Watchtower', key: '0', footprint: [3, 3], colour: 0x777777, heightCap: 13,
     cost: { stone: 40, wood: 20 }, output: {}, cat: 'mil',
