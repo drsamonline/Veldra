@@ -117,6 +117,9 @@ Last updated: 3 December 2026.
 | 87 | Measured a ten-night curve: food hit zero by night 4 and the town fell on 6. Farm output 0.6 → 0.9 and hunger 0.02 → 0.018 per person; food now holds to night 6 at 85 people | Done | `play/src/config.js` | pending push |
 | 88 | Kill quotas cut from 80 and 150 to 40 and 70, against a measured ~6 kills a night with a light garrison | Done | `play/src/missions.js` | pending push |
 
+| 89 | Fixed: the Charter card gated the whole second age but was drawn at random from 24 cards, so roughly half of six-night runs never saw it. It is now guaranteed once the centre reaches tier 2 | Done | `play/src/sim.js` | pending push |
+| 90 | Age 2 verified end to end: centre auto-upgrades to tier 2, Charter offered and taken, canAdvanceAge true with the resources, age becomes 2 | Done | — | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

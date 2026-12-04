@@ -103,6 +103,14 @@ export function drawCards() {
   while (picked.length < n && rest.length) {
     picked.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
   }
+  // The charter gates the whole second age, so it must not be a coin flip:
+  // offer it as soon as the centre is ready for it.
+  const centreReady = sim.townCentre && sim.townCentre.tier >= AGE2.centreTier;
+  if (centreReady && sim.age < 2 && !sim.research.includes('charter')) {
+    const charter = RESEARCH.find((r) => r.id === 'charter');
+    if (charter && !picked.includes(charter)) picked[picked.length - 1] = charter;
+  }
+
   sim.cards = picked;
   return picked;
 }
