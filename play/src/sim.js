@@ -22,7 +22,7 @@ export const sim = {
   speed: 1,
   running: true,
   gameOver: false,
-  resources: { wood: 220, stone: 120, food: 160, gold: 60 },
+  resources: { wood: 220, stone: 120, food: 160, gold: 120 },
   storage: { wood: 300, stone: 300, food: 300, gold: 300 },
   population: 6,
   happiness: ECON.happinessStart,
@@ -178,7 +178,7 @@ export function initSim(opts = {}) {
   sim.soldiers.length = 0;
   sim.blocked.fill(0);
   sim.flowDirty = true;
-  sim.resources = { wood: 220, stone: 120, food: 160, gold: 60 };
+  sim.resources = { wood: 220, stone: 120, food: 160, gold: 120 };
   sim.population = 6;
   sim.happiness = ECON.happinessStart;
   sim.dayNumber = 1;
@@ -494,7 +494,8 @@ function stepUpgrades() {
   for (const b of sim.buildings) if (b.built && b.type !== 'centre') counts[b.type] = (counts[b.type] || 0) + 1;
 
   const m = mods();
-  const centreCost = { wood: 200, stone: 150, gold: 100 };
+  // gold is reserved for the age advance; the centre costs wood and stone only
+  const centreCost = { wood: 90, stone: 60 };
 
   for (const b of sim.buildings) {
     if (!b.built || b.tier >= 2) continue;

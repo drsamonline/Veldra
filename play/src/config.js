@@ -49,7 +49,7 @@ export const ZONES = {
   },
   market: {
     label: 'Market', key: '6', footprint: [4, 4], colour: 0xb0723c, heightCap: 5,
-    cost: { wood: 40, gold: 20 }, output: { gold: 0.10 }, cat: 'econ',
+    cost: { wood: 40, gold: 20 }, output: { gold: 0.18 }, cat: 'econ',
     models: ['Market_FirstAge_Level1', 'Market_FirstAge_Level1', 'Market_FirstAge_Level1'],
     happiness: 8,
   },
@@ -188,7 +188,7 @@ export const RESEARCH = [
 export const BRANCH_LABEL = { econ: 'Economy', mil: 'Military', mys: 'Mysteries' };
 
 export const AGE2 = {
-  wood: 400, stone: 300, gold: 150,
+  wood: 300, stone: 180, gold: 80,
   centreTier: 1,          // town centre must be at Tier 2 (index 1)
   research: 'charter',
   seconds: 60,

@@ -138,6 +138,10 @@ Last updated: 3 December 2026.
 | 103 | Fixed: the wall-break sound passed `wall.x`, which buildings do not have, sending undefined into the stereo pan and throwing on an AudioParam. Every wall hit during a siege crashed the frame | Done | `play/src/sim.js`, `play/src/world.js` | pushed |
 | 104 | Wall cost 15 stone to 8, so ten segments are reachable inside four nights | Done | `play/src/config.js` | pushed |
 
+| 105 | Mission 4 played to completion: 45 people by day 3 in arid | Done | — | pushed |
+| 106 | Age 2 balance: centre upgrade now costs wood and stone only, 90/60 base; starting gold 60 to 120; age cost 400/300/150 to 300/180/80; market gold 0.10 to 0.18 | Done | `play/src/sim.js`, `play/src/config.js` | pushed |
+| 107 | Fixed: `initSim` reset resources to 60 gold, silently overriding the default | Done | `play/src/sim.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
