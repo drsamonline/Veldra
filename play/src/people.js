@@ -98,9 +98,12 @@ export function stepPeople(dt, sim) {
       const step = Math.min(dist, v.speed * dt);
       const nx = v.x + (dx / dist) * step;
       const nz = v.z + (dz / dist) * step;
-      const c = worldToCell(nx, nz);
-      if (c.cx >= 0 && c.cz >= 0 && c.cx < 72 && c.cz < 72 && sim.blocked[c.cz * 72 + c.cx]) {
-        // walked into a building: choose somewhere else
+      const here = worldToCell(v.x, v.z);
+      const there = worldToCell(nx, nz);
+      const inGrid = (c) => c.cx >= 0 && c.cz >= 0 && c.cx < 72 && c.cz < 72;
+      const stuck = inGrid(here) && sim.blocked[here.cz * 72 + here.cx];
+      if (!stuck && inGrid(there) && sim.blocked[there.cz * 72 + there.cx]) {
+        // about to walk into a building: choose somewhere else
         v.wait = 0.3 + Math.random() * 0.8;
         pickTarget(v, sim, night);
         continue;
