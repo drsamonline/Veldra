@@ -26,7 +26,7 @@ export const ZONES = {
   },
   quarry: {
     label: 'Quarry', key: '2', footprint: [4, 4], colour: 0x8a8a8a, heightCap: 5,
-    cost: { wood: 20, stone: 10 }, output: { stone: 0.45 }, needs: 'rock', cat: 'econ',
+    cost: { wood: 20, stone: 10 }, output: { stone: 0.8 }, needs: 'rock', cat: 'econ',
     models: ['Mine', 'Mine', 'Mine'],
   },
   farm: {

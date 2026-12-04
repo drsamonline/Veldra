@@ -149,6 +149,9 @@ Last updated: 3 December 2026.
 | 111 | Centre upgrade base cost 90/60 to 40/30, so the town centre actually reaches tier 2 inside a run; before this it never did | Done | `play/src/sim.js` | pushed |
 | 112 | Mission 5 moved from blighted to temperate and given eight nights; blighted was unwinnable before the charter arrived | Done | `play/src/missions.js` | pushed |
 
+| 113 | Quarry output 0.45 to 0.8 stone a second. Stone was the universal bottleneck across every playthrough: walls, barracks, the centre upgrade and the age all competed for it | Done | `play/src/config.js` | pushed |
+| 114 | With the quarry buff, mission 5 reached 14 walls and day 6, up from 3 walls and day 5 | Measured | — | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
