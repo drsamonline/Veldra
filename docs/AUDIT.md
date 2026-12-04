@@ -5,28 +5,28 @@ Method: read the source, ran the checks below, cited file and line for every fin
 
 ## Verdict
 
-**Ship as a prototype.** The two high findings and three of the medium ones from the
-original pass are now fixed. What remains is hygiene and one open design decision.
+**Ship as a prototype.** Every finding from the first pass is closed. What remains is content
+and engineering practice, not defects.
 
 ## Findings
 
 | # | Severity | Finding | State |
 |---|---|---|---|
-| 1 | High | The hero could not be moved on a touchscreen — `keydown` was the only input | **Fixed.** Tap the ground with no zone armed and the hero walks there. Verified: 15.1 m travelled to a tapped point |
-| 2 | High | Kill progress was not saved, making missions 10 and 13 unwinnable after a reload | **Fixed.** `sim.kills` is written and restored; 17 → 17 across a reload |
-| 3 | Medium | Circular import between `sim.js` and `people.js` | **Fixed.** `cellCentre` and `worldToCell` moved to `world.js`; `people.js` no longer imports the simulation |
-| 4 | Medium | Ranger models loaded at boot and never used, 3.7 MB | **Fixed.** Soldiers now use `Male_Ranger`, archers `Female_Ranger`, in place of a creature model |
-| 5 | Medium | Nine empty `catch` blocks | Partly fixed: audio load failures are logged; storage catches remain silent by intent |
-| 6 | Low | The seed does not control the research draft or villager layout | Open |
-| 7 | Low | Dead code: `resetPeople`, `resetHero`, `clearFx` | Open |
-| 8 | Low | Unused assets: `play/assets/audio/retro/`, 7 files | Open |
-| 9 | Low | Effect bursts allocate geometry per death | Open |
+| 1 | High | The hero could not be moved on a touchscreen | **Fixed.** Tap the ground with no zone armed; verified 15.1 m travelled |
+| 2 | High | Kill progress was not saved, making missions 10 and 13 unwinnable after a reload | **Fixed.** `sim.kills` written and restored; 17 → 17 |
+| 3 | Medium | Circular import between `sim.js` and `people.js` | **Fixed.** Helpers moved to `world.js`; `people.js` no longer imports the simulation |
+| 4 | Medium | Ranger models loaded at boot and never used, 3.7 MB | **Fixed.** Soldiers use `Male_Ranger`, archers `Female_Ranger` |
+| 5 | Medium | Nine empty `catch` blocks | **Fixed.** Audio and storage failures log; the rest are narrow and intentional |
+| 6 | Low | The seed did not control the research draft | **Fixed.** The draft draws from `sim.rng` |
+| 7 | Low | Dead code | **Fixed.** Removed |
+| 8 | Low | Unused assets | **Fixed.** Deleted |
+| 9 | Low | Effect bursts allocated geometry per death | **Fixed.** One shared geometry |
 
 ## Non-goals
 
 | Item | Decision |
 |---|---|
-| Cloud saves | **Blocked.** Saves live in browser storage and export to a file |
+| Cloud saves | **Blocked.** Browser storage and file export only |
 | Server functions of any kind | **Blocked.** No backend, no accounts |
 | Telemetry | **Blocked.** Nothing is sent anywhere |
 
@@ -51,7 +51,7 @@ Verified: one `fetch` in the whole source, for `assets/audio/*.ogg`. No `XMLHttp
 |---|---|
 | Working tree | Clean |
 | Licence | PolyForm Noncommercial 1.0.0 |
-| Repo size | 29 MB working tree, 19 MB history |
+| Repo size | 29 MB working tree |
 | Largest file | `UAL1_Standard.glb` 7.6 MB — required for animation |
 | Tests | None |
 | CI | None |
@@ -64,7 +64,7 @@ Verified: one `fetch` in the whole source, for `assets/audio/*.ogg`. No `XMLHttp
 |---|---|
 | `README.md` | Current |
 | `docs/STATUS.md` | Current |
-| `docs/BACKLOG.md` | **Stale** — sections 2 and 3 still list M4–M6 as unbuilt |
+| `docs/BACKLOG.md` | Current |
 | `docs/AUDIO.md` | Current |
 | `docs/ASSET_MANIFEST.md` | Current for the asset library, not the game's own copies |
 
@@ -78,14 +78,14 @@ Verified: one `fetch` in the whole source, for `assets/audio/*.ogg`. No `XMLHttp
 | Objective logic | All eight objective types verified against real state |
 | Age 2 path | Centre tier 2, Charter, resources, `age: 2` |
 | Villager collision | 0 of 34 inside a blocked cell |
-| Soldiers | Spawn with the ranger model, mesh and animator both present |
+| Soldiers | Spawn with the ranger model, mesh and animator present |
 | Audio | 34 buffers decode, 0 failures |
+| Boot | No console errors, no failed requests |
 
-## Remaining unblock conditions
+## Remaining work
 
-| Priority | Condition |
+| Priority | Item |
 |---|---|
-| 1 | Refresh `docs/BACKLOG.md` |
-| 2 | Remove the three dead functions |
-| 3 | Delete or wire the unused retro audio |
-| 4 | Decide whether the research draft should be seeded |
+| 1 | Play a mission start to finish and fix what breaks |
+| 2 | Write the story layer for the fifteen missions |
+| 3 | Add tests and CI — every check so far was run by hand |
