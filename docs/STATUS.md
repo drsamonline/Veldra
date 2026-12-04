@@ -106,6 +106,8 @@ Last updated: 3 December 2026.
 | 80 | All five mission objectives verified against real state: survive, population 30, ten walls, population 45, Age 2 | Done | — | pending push |
 | 81 | Walls now unlock at 10 people instead of behind a barracks, so mission 3 is playable as briefed | Done | `play/src/config.js` | pending push |
 
+| 82 | Full end-to-end check after every change: 9 buildings, a night fought to zero enemies, centre at 3000/3000, 43 clips, 34 audio buffers, music running, no console errors | Done | — | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

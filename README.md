@@ -64,10 +64,10 @@ You are not the town. You are the one person in it who can fight.
 | ![Daylight town](assets/readme/shot-day.png) | ![Dawn research draft](assets/readme/shot-dawn.png) |
 | Twelve buildings, fifty people, twelve builders on the queue | Three cards, one branch each, the game waiting on the choice |
 
-| Night, with the hero |
-| --- |
-| ![The hero holding the centre at night](assets/readme/shot-hero.png) |
-| A Warden at the town centre after dark: 0 / 90 experience, four abilities on cooldown |
+| Night, with the hero | Night, the town sheltering |
+| --- | --- |
+| ![The hero holding the centre at night](assets/readme/shot-hero.png) | ![Villagers at their houses after dark](assets/readme/shot-night.png) |
+| A Warden at the town centre after dark | Villagers shelter at the houses, walls and a gate closed, 43 clips playing |
 
 ---
 
