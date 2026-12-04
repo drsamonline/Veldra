@@ -31,7 +31,7 @@ export const ZONES = {
   },
   farm: {
     label: 'Farm', key: '3', footprint: [6, 6], colour: 0xc9b458, heightCap: 3,
-    cost: { wood: 25 }, output: { food: 0.6 },
+    cost: { wood: 25 }, output: { food: 0.9 },
     needs: null, cat: 'econ',
     models: ['Farm_FirstAge_Level1', 'Farm_FirstAge_Level2', 'Farm_FirstAge_Level3'],
   },
@@ -112,7 +112,7 @@ export const RESOURCE_LABEL = { wood: 'Wood', stone: 'Stone', food: 'Food', gold
 
 export const ECON = {
   baseStorage: 300,
-  foodPerPerson: 0.02,      // per second
+  foodPerPerson: 0.018,      // per second
   builderFraction: 0.25,
   builderMin: 4,
   builderMax: 12,

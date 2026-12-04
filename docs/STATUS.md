@@ -114,6 +114,9 @@ Last updated: 3 December 2026.
 | 85 | Campaign expanded from 5 to 15 missions, with four new objective types: hold, stockpile, kills, hero level | Done | `play/src/missions.js` | pending push |
 | 86 | Kill counter and hero level mirrored onto the sim so objectives can read them | Done | `play/src/sim.js` | pending push |
 
+| 87 | Measured a ten-night curve: food hit zero by night 4 and the town fell on 6. Farm output 0.6 → 0.9 and hunger 0.02 → 0.018 per person; food now holds to night 6 at 85 people | Done | `play/src/config.js` | pending push |
+| 88 | Kill quotas cut from 80 and 150 to 40 and 70, against a measured ~6 kills a night with a light garrison | Done | `play/src/missions.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |
