@@ -103,6 +103,9 @@ Last updated: 3 December 2026.
 | 78 | The town centre mends 12% at every dawn | Done | `play/src/sim.js` | pending push |
 | 79 | Villagers turn away from buildings instead of walking through them, and can leave a blocked cell rather than being trapped in it | Done | `play/src/people.js` | pending push |
 
+| 80 | All five mission objectives verified against real state: survive, population 30, ten walls, population 45, Age 2 | Done | — | pending push |
+| 81 | Walls now unlock at 10 people instead of behind a barracks, so mission 3 is playable as briefed | Done | `play/src/config.js` | pending push |
+
 ## Open
 
 | Item | State | Blocking what |

@@ -100,7 +100,7 @@ export const UNLOCKS = {
   quarry: { need: 'lumber', count: 1, text: 'after 1 lumber camp' },
   storage: { need: 'pop', count: 12, text: 'at 12 people' },
   barracks: { need: 'day', count: 2, text: 'after the first night' },
-  wall: { need: 'barracks', count: 1, text: 'after a barracks' },
+  wall: { need: 'pop', count: 10, text: 'at 10 people' },
   gate: { need: 'wall', count: 4, text: 'after 4 walls' },
   archery: { need: 'day', count: 3, text: 'on day 3' },
   market: { need: 'storage', count: 1, text: 'after a warehouse' },
