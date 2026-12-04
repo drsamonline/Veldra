@@ -29,15 +29,20 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
 };
 
+const missing = [];
+
 function serve() {
   const server = createServer(async (req, res) => {
+    const path = normalize(decodeURIComponent(req.url.split('?')[0])).replace(/^(\.\.[/\\])+/, '');
+    // browsers ask for this unprompted; it is not an asset
+    if (path.endsWith('/favicon.ico')) { res.writeHead(204).end(); return; }
     try {
-      const path = normalize(decodeURIComponent(req.url.split('?')[0])).replace(/^(\.\.[/\\])+/, '');
       const file = join(ROOT, path.endsWith('/') ? `${path}index.html` : path);
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
       res.end(body);
     } catch {
+      if (!missing.includes(path)) missing.push(path);
       res.writeHead(404).end('not found');
     }
   });
@@ -57,7 +62,12 @@ async function boot(browser, port, query) {
   await page.setViewport({ width: 900, height: 600 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    // asset 404s are collected by the server with the path, which is more useful
+    if (m.text().includes('Failed to load resource')) return;
+    errors.push(m.text());
+  });
   await page.evaluateOnNewDocument(() => {
     try { localStorage.clear(); } catch { /* storage blocked */ }
   });
@@ -203,11 +213,17 @@ async function main() {
     check('hero walks to a move target', hero.moved > 5, `${hero.moved.toFixed(1)} m`);
 
     check('no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    check('no missing assets', missing.length === 0, missing.slice(0, 3).join(', '));
 
     await page.close();
   } finally {
     await browser.close();
     server.close();
+  }
+
+  if (missing.length) {
+    console.log('\nPaths the page asked for that the server does not have:');
+    for (const m of missing) console.log(`  ${m}`);
   }
 
   const failed = results.filter((r) => !r.ok);
