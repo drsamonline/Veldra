@@ -704,7 +704,8 @@ function stepCombat(dt) {
         if (wall.mesh) { state.scene.remove(wall.mesh); wall.mesh = null; }
         occupy(wall, 0);
         sim.flowDirty = true;
-        audio.play('combat/wall_break', 0.7, 1, { x: wall.x, z: wall.z });
+        const wp = cellCentre(wall.cx + wall.w / 2, wall.cz + wall.h / 2);
+        audio.play('combat/wall_break', 0.7, 1, wp);
         message('A wall segment has fallen', 'bad');
       }
       continue;

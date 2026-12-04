@@ -67,7 +67,7 @@ export const ZONES = {
   },
   wall: {
     label: 'Wall', key: '9', footprint: [1, 2], colour: 0x9d9d9d, heightCap: 3, rotatable: true,
-    cost: { stone: 15, wood: 5 }, output: {}, cat: 'mil',
+    cost: { stone: 8, wood: 3 }, output: {}, cat: 'mil',
     models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
     hp: [400, 400, 400], buildSeconds: 30,
   },

@@ -534,6 +534,7 @@ export const audio = {
   // pos, when given, attenuates by distance from the camera and pans by side.
   play(name, gain = 1, rate = 1, pos = null) {
     if (this.muted || !this.enabled || !this.ctx || !this.buffers.has(name)) return;
+    if (!Number.isFinite(gain) || !Number.isFinite(rate)) return;
     const src = this.ctx.createBufferSource();
     src.buffer = this.buffers.get(name);
     src.playbackRate.value = rate;
@@ -551,9 +552,12 @@ export const audio = {
         panner = this.ctx.createStereoPanner();
         const right = Math.cos(state.cameraYaw);
         const side = (dx * right - dz * Math.sin(state.cameraYaw)) / 30;
-        panner.pan.value = Math.max(-1, Math.min(1, side));
+        const pan = Math.max(-1, Math.min(1, side));
+        if (Number.isFinite(pan)) panner.pan.value = pan;
+        else console.warn('bad pan', JSON.stringify({ side, yaw: state.cameraYaw, x: pos.x, z: pos.z }));
       }
     }
+    if (!Number.isFinite(vol) || vol <= 0.001) return;
     g.gain.value = vol;
     if (panner) src.connect(g).connect(panner).connect(this.master);
     else src.connect(g).connect(this.master);

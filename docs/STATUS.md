@@ -133,6 +133,11 @@ Last updated: 3 December 2026.
 | 99 | Unused retro audio deleted; burst geometry shared instead of allocated per death | Done | `play/assets/audio/`, `play/src/fx.js` | pushed |
 | 100 | `docs/BACKLOG.md` rewritten to the current state | Done | `docs/BACKLOG.md` | pushed |
 
+| 101 | Mission 2 played to completion: 46 people by day 3, centre held | Done | — | pushed |
+| 102 | Mission 3 played to completion: 12 walls by day 3 | Done | — | pushed |
+| 103 | Fixed: the wall-break sound passed `wall.x`, which buildings do not have, sending undefined into the stereo pan and throwing on an AudioParam. Every wall hit during a siege crashed the frame | Done | `play/src/sim.js`, `play/src/world.js` | pushed |
+| 104 | Wall cost 15 stone to 8, so ten segments are reachable inside four nights | Done | `play/src/config.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
