@@ -105,6 +105,15 @@ npm test
 
 `CHROMIUM_PATH` points the suite at a browser binary; CI installs one through Puppeteer.
 
+## Biomes
+
+Five seeds, five moods. The ground map is near-white so each biome's own colour sets the hue.
+
+| Boreal | Arid oasis | Blighted |
+| --- | --- | --- |
+| ![Boreal](assets/readme/biome-boreal.png) | ![Arid](assets/readme/biome-arid.png) | ![Blighted](assets/readme/biome-blighted.png) |
+| Dense timber, thin harvest | Sand, stone, little shade | Dead ground, low yields |
+
 ## Controls
 
 | Action | Input | | Action | Input |
