@@ -219,6 +219,9 @@ Last updated: 3 December 2026.
 | 159 | Mill has its own hotkey (m) and a sail icon rather than borrowing the house | Done | `play/src/config.js`, `play/src/icons.js` | pushed |
 | 160 | Two checks: the mill places and builds, and it measurably raises farm output | Done | `tools/test.mjs` | pushed |
 
+| 161 | Age 2 now rebuilds the town: 26 SecondAge models added and every zone carries a second model set. Reaching the second age swaps the centre, houses, farms, storage, market, barracks, archery range, walls and towers | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 162 | Three checks: the advance reaches age 2, the centre swaps to a SecondAge model at runtime, and all nine second sets point at SecondAge models | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
@@ -226,7 +229,6 @@ Last updated: 3 December 2026.
 | Cloud saves, server functions, telemetry | **Blocked by decision.** Browser storage plus file export only | Nothing |
 | Smelter | Absent. No model in the asset set | Refined goods |
 | Iron mine | Absent. The game has no iron resource to produce | Same |
-| Third age | Needs art beyond the two the kit provides | Progression depth |
 | Act transitions | Missions have briefings and epilogues; no narrative spine between them | Campaign feel |
 | Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
 | Interface art licence | The Aethelgard art is PolyForm Noncommercial | Any paid release |

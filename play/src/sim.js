@@ -163,8 +163,10 @@ function stepAge(dt) {
   if (sim.ageProgress >= sim.ageSeconds) {
     sim.advancing = false;
     sim.age = 2;
+    refreshAllBuildingMeshes();
+    message('The town is rebuilt in stone.', 'good');
     sim.townCentre.tier = Math.max(sim.townCentre.tier, 1);
-    placeBuildingMesh(sim.townCentre, builtModel(TOWN_CENTRE.models, sim.townCentre.tier));
+    placeBuildingMesh(sim.townCentre, builtModel(modelSetFor('centre'), sim.townCentre.tier));
     audio.play('ui/age_advance', 1);
     message('Age 2. Every building steps up.', 'good');
   }
@@ -204,7 +206,7 @@ export function initSim(opts = {}) {
     w: TOWN_CENTRE.footprint[0], h: TOWN_CENTRE.footprint[1],
     built: true, hp: TOWN_CENTRE.hp, maxHp: TOWN_CENTRE.hp, progress: 1,
   };
-  placeBuildingMesh(centre, builtModel(TOWN_CENTRE.models, 0));
+  placeBuildingMesh(centre, builtModel(modelSetFor('centre'), 0));
   occupy(centre, 1);
   sim.townCentre = centre;
   sim.buildings.push(centre);
@@ -263,7 +265,7 @@ function placeBuildingMesh(b, modelName) {
 // Swap a building's model to match its current type and tier.
 export function refreshBuildingMesh(b) {
   if (!b || b.type === 'centre') return;
-  const models = b.type === 'house' ? ZONES.housing.models : ZONES[b.type]?.models;
+  const models = modelSetFor(b.type);
   if (!models) return;
   placeBuildingMesh(b, builtModel(models, b.tier || 0));
 }
@@ -301,6 +303,25 @@ export function canPlace(type, cx, cz, rot = 0) {
     }
   }
   return true;
+}
+
+// Age 2 rebuilds the town in stone: every zone carries a second model set.
+function modelSetFor(type) {
+  if (type === 'centre') {
+    return sim.age >= 2 && TOWN_CENTRE.modelsAge2 ? TOWN_CENTRE.modelsAge2 : TOWN_CENTRE.models;
+  }
+  const z = type === 'house' ? ZONES.housing : ZONES[type];
+  if (!z) return null;
+  if (sim.age >= 2 && z.modelsAge2) return z.modelsAge2;
+  return z.models;
+}
+
+function refreshAllBuildingMeshes() {
+  for (const b of sim.buildings) {
+    if (!b.built) continue;
+    const models = b.type === 'centre' ? modelSetFor('centre') : modelSetFor(b.type);
+    if (models) placeBuildingMesh(b, builtModel(models, b.tier || 0));
+  }
 }
 
 export function builtModel(models, tier) {
@@ -384,7 +405,7 @@ export function placeAtCell(type, cx, cz, rot = 0) {
     sim.buildings.push(b);
   }
   for (const b of zone.slots) {
-    const models = b.type === 'house' ? ZONES.housing.models : ZONES[b.type]?.models;
+    const models = modelSetFor(b.type);
     if (models) placeBuildingMesh(b, constructionModel(models));
   }
   audio.play('build/build_start', 0.5);
@@ -413,7 +434,7 @@ function stepBuildQueue(dt) {
       b.maxHp = (ZONES.wall.hp[0] || 400) * bonus;
       b.hp = b.maxHp;
     }
-    const models = b.type === 'house' ? ZONES.housing.models : ZONES[b.type]?.models;
+    const models = modelSetFor(b.type);
     if (models) placeBuildingMesh(b, builtModel(models, 0));
     audio.play('build/build_complete', 0.45);
     sim.flowDirty = true;
@@ -541,7 +562,7 @@ function stepUpgrades() {
     }
     for (const [res, amt] of Object.entries(z.cost)) sim.resources[res] -= amt * mult;
     b.tier += 1;
-    const models = b.type === 'house' ? ZONES.housing.models : z.models;
+    const models = modelSetFor(b.type);
     if (models) placeBuildingMesh(b, builtModel(models, b.tier));
     audio.play('ui/upgrade_complete', 0.5);
     message(`${z.label || 'House'} upgraded to tier ${b.tier + 1}`, 'good');

@@ -111,7 +111,7 @@ async function main() {
     check('animation clips load', loaded.clips === 43, `${loaded.clips} clips`);
     check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
     check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
-    check('all declared models load', loaded.models === 31, `${loaded.models} of 31`);
+    check('all declared models load', loaded.models === 56, `${loaded.models} of 56`);
 
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
@@ -472,6 +472,54 @@ async function main() {
     });
     check('gold mine places and builds', goldMine.ok && goldMine.built);
     check('gold mine produces gold', goldMine.gained > 1, `+${goldMine.gained.toFixed(1)} gold`);
+
+    const ageModels = await page.evaluate(() => {
+      const V = window.__veldra; const s = V.sim;
+      s.population = 40; s.capacity = 40;
+      s.resources.wood = 2000; s.resources.stone = 2000; s.resources.gold = 900;
+      const nameOf = (b) => {
+        let found = '';
+        if (b && b.mesh) {
+          b.mesh.traverse((o) => { if (!found && o.name && /Age/.test(o.name)) found = o.name; });
+        }
+        return found;
+      };
+      // run the real advance to completion
+      s.age = 1; s.advancing = true; s.ageSeconds = 60; s.ageProgress = 60;
+      s.running = true; s.paused = false; s.gameOver = false;
+      V.step(1 / 20); V.step(1 / 20);
+      const centre = nameOf(s.townCentre);
+
+      // a building raised after the advance should use the new set
+      const t = s.townCentre;
+      const cx = -72 + (t.cx + t.w / 2) * 2;
+      const cz = -72 + (t.cz + t.h / 2) * 2;
+      let house = null;
+      for (const [dx, dz] of [[30, 26], [-32, 26], [30, -30], [-34, -30]]) {
+        if (!V.placeZone('housing', cx + dx, cz + dz)) continue;
+        for (let i = 0; i < 20 * 120; i++) V.step(1 / 20);
+        house = s.buildings.find((b) => b.built && b.type === 'house'
+          && b.cx >= cx + dx - 4 && b.cx <= cx + dx + 4);
+        if (house) break;
+      }
+      return { age: s.age, centre, house: house ? nameOf(house) : '' };
+    });
+    check('advancing reaches age 2', ageModels.age === 2);
+    check('the town centre swaps to its age-2 model', /SecondAge/.test(ageModels.centre),
+      ageModels.centre);
+    const ageSets = await page.evaluate(async () => {
+      const cfg = await import('./src/config.js');
+      const out = {};
+      for (const [key, z] of Object.entries(cfg.ZONES)) {
+        if (z.modelsAge2) out[key] = z.modelsAge2.every((m) => /SecondAge/.test(m));
+      }
+      out.centre = cfg.TOWN_CENTRE.modelsAge2.every((m) => /SecondAge/.test(m));
+      return out;
+    });
+    const withSets = Object.entries(ageSets).filter(([, ok]) => ok).map(([k]) => k);
+    check('every zone with an age-2 set points at SecondAge models',
+      withSets.length >= 8 && Object.values(ageSets).every(Boolean),
+      `${withSets.length} zones`);
 
     check('no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
     check('no missing assets', missing.length === 0, missing.slice(0, 3).join(', '));

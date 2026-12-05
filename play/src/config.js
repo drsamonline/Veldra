@@ -23,6 +23,7 @@ export const ZONES = {
     label: 'Lumber Camp', key: '1', footprint: [5, 5], colour: 0x6b8e4e, heightCap: 7,
     cost: { wood: 30 }, output: { wood: 0.5 }, needs: 'forest', cat: 'econ',
     models: ['Houses_FirstAge_1_Level1', 'Houses_FirstAge_1_Level2', 'Houses_FirstAge_1_Level3'],
+    modelsAge2: ['Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2', 'Houses_SecondAge_1_Level3'],
   },
   quarry: {
     label: 'Quarry', key: '2', footprint: [4, 4], colour: 0x8a8a8a, heightCap: 5,
@@ -44,6 +45,7 @@ export const ZONES = {
     cost: { wood: 25 }, output: { food: 0.9 },
     needs: null, cat: 'econ',
     models: ['Farm_FirstAge_Level1', 'Farm_FirstAge_Level2', 'Farm_FirstAge_Level3'],
+    modelsAge2: ['Farm_SecondAge_Level1', 'Farm_SecondAge_Level2', 'Farm_SecondAge_Level3'],
   },
   housing: {
     label: 'Housing', key: '4', footprint: [6, 6], colour: 0xc98a5e, heightCap: 6,
@@ -55,30 +57,35 @@ export const ZONES = {
     label: 'Warehouse', key: '5', footprint: [5, 5], colour: 0x9a7b52, heightCap: 6,
     cost: { wood: 50, stone: 20 }, output: {}, cat: 'econ',
     models: ['Storage_FirstAge_Level1', 'Storage_FirstAge_Level2', 'Storage_FirstAge_Level2'],
+    modelsAge2: ['Storage_SecondAge_Level1', 'Storage_SecondAge_Level2', 'Storage_SecondAge_Level3'],
     storage: [400, 800, 1200],
   },
   market: {
     label: 'Market', key: '6', footprint: [4, 4], colour: 0xb0723c, heightCap: 5,
     cost: { wood: 40, gold: 20 }, output: { gold: 0.10 }, cat: 'econ',
     models: ['Market_FirstAge_Level1', 'Market_FirstAge_Level1', 'Market_FirstAge_Level1'],
+    modelsAge2: ['Market_SecondAge_Level1', 'Market_SecondAge_Level2', 'Market_SecondAge_Level3'],
     happiness: 8,
   },
   barracks: {
     label: 'Barracks', key: '7', footprint: [5, 5], colour: 0x8b4a3a, heightCap: 9,
     cost: { wood: 60, stone: 40 }, output: {}, cat: 'mil',
     models: ['Barracks_FirstAge_Level1', 'Barracks_FirstAge_Level2', 'Barracks_FirstAge_Level3'],
+    modelsAge2: ['Barracks_SecondAge_Level1', 'Barracks_SecondAge_Level2', 'Barracks_SecondAge_Level3'],
     soldierCap: [4, 7, 10],
   },
   archery: {
     label: 'Archery Range', key: '8', footprint: [5, 5], colour: 0x7a6a3a, heightCap: 7,
     cost: { wood: 60, stone: 30 }, output: {}, cat: 'mil',
     models: ['Archery_FirstAge_Level1', 'Archery_FirstAge_Level1', 'Archery_FirstAge_Level1'],
+    modelsAge2: ['Archery_SecondAge_Level1', 'Archery_SecondAge_Level2', 'Archery_SecondAge_Level3'],
     archerCap: [4, 7, 10],
   },
   wall: {
     label: 'Wall', key: '9', footprint: [1, 2], colour: 0x9d9d9d, heightCap: 3, rotatable: true,
     cost: { stone: 8, wood: 3 }, output: {}, cat: 'mil',
     models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
+    modelsAge2: ['Wall_SecondAge', 'Wall_SecondAge', 'Wall_SecondAge'],
     hp: [400, 400, 400], buildSeconds: 30,
   },
   gate: {
@@ -91,6 +98,7 @@ export const ZONES = {
     label: 'Watchtower', key: '0', footprint: [3, 3], colour: 0x777777, heightCap: 13,
     cost: { stone: 40, wood: 20 }, output: {}, cat: 'mil',
     models: ['WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2', 'WatchTower_FirstAge_Level2'],
+    modelsAge2: ['WatchTower_SecondAge_Level1', 'WatchTower_SecondAge_Level2', 'WatchTower_SecondAge_Level3'],
     damage: [15, 22, 30], range: 18,
   },
 };
@@ -98,6 +106,7 @@ export const ZONES = {
 export const TOWN_CENTRE = {
   model: 'TownCenter_FirstAge_Level1',
   models: ['TownCenter_FirstAge_Level1', 'TownCenter_FirstAge_Level2', 'TownCenter_FirstAge_Level3'],
+  modelsAge2: ['TownCenter_SecondAge_Level1', 'TownCenter_SecondAge_Level2', 'TownCenter_SecondAge_Level3'],
   footprint: [7, 7], heightCap: 11,
   hp: 3000,
 };
