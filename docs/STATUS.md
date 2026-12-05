@@ -209,6 +209,9 @@ Last updated: 3 December 2026.
 | 152 | Pause: a button and Space, freezing the clock, waves, economy and units. Choosing a speed unpauses | Done | `play/index.html`, `play/src/main.js`, `play/src/sim.js` | pushed |
 | 153 | Two checks: pause freezes the simulation, unpausing resumes it | Done | `tools/test.mjs` | pushed |
 
+| 154 | Voice lines duck the ambience bed for the length of the clip, through a dedicated node between the bed and the effects bus | Done | `play/src/world.js` | pushed |
+| 155 | Two checks: the duck node exists, and a voice line triggers exactly one duck for the clip's duration | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

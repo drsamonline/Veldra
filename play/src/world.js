@@ -672,9 +672,15 @@ export const audio = {
     this.sfxBus.gain.value = 1;
     this.sfxBus.connect(this.master);
 
+    // A voice line should not fight the rain, so the bed runs through a node
+    // that can be pulled down for the length of the line.
+    this.ambDuck = this.ctx.createGain();
+    this.ambDuck.gain.value = 1;
+    this.ambDuck.connect(this.sfxBus);
+
     this.ambBus = this.ctx.createGain();
     this.ambBus.gain.value = 0;
-    this.ambBus.connect(this.sfxBus);
+    this.ambBus.connect(this.ambDuck);
 
     this.failed = [];
     const load = async (folder, name) => {
@@ -726,6 +732,8 @@ export const audio = {
     if (panner) src.connect(g).connect(panner).connect(this.sfxBus);
     else src.connect(g).connect(this.sfxBus);
     src.start();
+
+    if (name.startsWith('voice/')) this.duckBedFor(src.buffer.duration / rate);
   },
 
   voice(name, gain = 0.5, pos = null) {
@@ -811,6 +819,15 @@ export const audio = {
     if (!this.master || !this.ctx) return;
     const target = this.muted ? 0 : 0.55 * (this.volume ?? 1);
     this.master.gain.setTargetAtTime(target, this.ctx.currentTime, 0.1);
+  },
+
+  // Pull the ambience down for the length of a spoken line, then let it back.
+  duckBedFor(seconds) {
+    if (!this.ambDuck || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.ambDuck.gain.cancelScheduledValues(now);
+    this.ambDuck.gain.setTargetAtTime(0.25, now, 0.12);
+    this.ambDuck.gain.setTargetAtTime(1, now + Math.max(0.3, seconds), 0.4);
   },
 
   resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },

@@ -138,6 +138,22 @@ async function main() {
     check('master has a limiter', mix.limiter && mix.threshold < 0, `${mix.threshold} dB`);
     check('effects and ambience have their own buses', mix.sfxBus && mix.ambBus);
 
+    const voice = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const a = w.audio;
+      let calls = 0;
+      let seconds = 0;
+      const real = a.duckBedFor.bind(a);
+      a.duckBedFor = (s) => { calls += 1; seconds = s; return real(s); };
+      const name = [...a.buffers.keys()].find((k) => k.startsWith('voice/'));
+      if (name) a.play(name, 1);
+      a.duckBedFor = real;
+      return { hasDuckNode: !!a.ambDuck, name: name || null, calls, seconds };
+    });
+    check('ambience runs through a duck node', voice.hasDuckNode);
+    check('a voice line ducks the bed', voice.calls === 1 && voice.seconds > 0,
+      `${voice.name || 'no voice buffer'} for ${voice.seconds.toFixed(2)}s`);
+
     const icons = await page.evaluate(() => {
       const btns = [...document.querySelectorAll('#palette .zone-btn')];
       const withIcon = btns.filter((b) => b.querySelector('svg.ico')).length;

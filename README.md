@@ -93,7 +93,7 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 
 ### Tests
 
-Fifty headless checks cover what has broken before: clip and audio loading, zone
+Fifty-four headless checks cover what has broken before: clip and audio loading, zone
 placement, unlock gating, walls finishing, the save round trip including the kill count,
 every mission objective type, villagers staying out of buildings, and the hero walking to a
 tap. They run on every push.
