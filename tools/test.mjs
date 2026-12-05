@@ -238,6 +238,21 @@ async function main() {
       if (key !== 'count') check(`objective "${key}" evaluates`, value === true);
     }
 
+    const pause = await page.evaluate(() => {
+      const V = window.__veldra;
+      const s = V.sim;
+      const t0 = s.phaseTime;
+      document.getElementById('pause').click();
+      for (let i = 0; i < 40; i++) V.step(1 / 20);
+      const frozen = s.phaseTime === t0;
+      document.getElementById('pause').click();
+      for (let i = 0; i < 40; i++) V.step(1 / 20);
+      const resumed = s.phaseTime > t0;
+      return { frozen, resumed, paused: s.paused };
+    });
+    check('pause freezes the simulation', pause.frozen && !pause.paused, `resumed: ${pause.resumed}`);
+    check('unpausing resumes it', pause.resumed);
+
     const settings = await page.evaluate(async () => {
       const w = await import('./src/world.js');
       const V = window.__veldra;

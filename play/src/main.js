@@ -363,6 +363,7 @@ function bindSpeedButtons() {
     b.addEventListener('click', () => setSpeed(Number(b.dataset.speed)));
   });
   setSpeed(1);
+  el('pause').addEventListener('click', togglePause);
 }
 
 function bindUiToggle() {
@@ -475,8 +476,26 @@ function buildPalette() {
 
 function setSpeed(n) {
   sim.speed = n;
-  document.querySelectorAll('.spd').forEach((b) => {
+  sim.paused = false;
+  document.querySelectorAll('.spd[data-speed]').forEach((b) => {
     b.classList.toggle('active', Number(b.dataset.speed) === n);
+  });
+  const pause = el('pause');
+  if (pause) {
+    pause.classList.remove('active');
+    pause.textContent = '❚❚';
+  }
+}
+
+function togglePause() {
+  sim.paused = !sim.paused;
+  const pause = el('pause');
+  if (pause) {
+    pause.classList.toggle('active', sim.paused);
+    pause.textContent = sim.paused ? '▶' : '❚❚';
+  }
+  document.querySelectorAll('.spd[data-speed]').forEach((b) => {
+    b.classList.toggle('active', !sim.paused && Number(b.dataset.speed) === sim.speed);
   });
 }
 
@@ -558,6 +577,7 @@ function bindInput(canvas) {
     if (k === 'x') { demolish = !demolish; el('hint').textContent = demolish
       ? 'Demolish: click a building to remove it and recover half its cost'
       : HINT; return; }
+    if (k === ' ') { togglePause(); return; }
     if (k === ',' || k === '-') setSpeed(Math.max(1, sim.speed - 1));
     if (k === '.' || k === '=') setSpeed(Math.min(3, sim.speed + 1));
   });

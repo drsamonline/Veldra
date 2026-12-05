@@ -974,7 +974,7 @@ export function setPhase(p) {
 
 export function updateSim(dt) {
   if (!sim.running || sim.gameOver) return;
-  const scaled = dt * sim.speed;
+  const scaled = dt * (sim.paused ? 0 : sim.speed);
   sim.phaseTime += scaled;
 
   const len = phaseLength(sim.phase);

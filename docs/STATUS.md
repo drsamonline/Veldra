@@ -206,6 +206,9 @@ Last updated: 3 December 2026.
 | 150 | Settings panel: motion (full or reduced) and volume, saved to browser storage. Reduced motion turns off the camera shake and hit-stop added earlier | Done | `play/index.html`, `play/src/main.js`, `play/src/world.js` | pushed |
 | 151 | Three checks: reduced motion blocks trauma, settings persist, volume applies | Done | `tools/test.mjs` | pushed |
 
+| 152 | Pause: a button and Space, freezing the clock, waves, economy and units. Choosing a speed unpauses | Done | `play/index.html`, `play/src/main.js`, `play/src/sim.js` | pushed |
+| 153 | Two checks: pause freezes the simulation, unpausing resumes it | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
