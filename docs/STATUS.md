@@ -177,6 +177,9 @@ Last updated: 3 December 2026.
 
 | 131 | Tried the base-character head instead of the hood: it is welded into one body mesh, and clipping it left shoulder patches and a white material. Reverted to the hood graft, which is a separate part on the same rig and renders clean | Reverted | `play/src/world.js` | pushed |
 
+| 132 | Villagers wear one of eight clothing colours, so a crowd reads as people rather than copies; the grafted head keeps its own material so faces stay natural | Done | `play/src/people.js` | pushed |
+| 133 | Two checks cover clothing variety and that heads are never tinted | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

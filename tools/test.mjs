@@ -219,6 +219,29 @@ async function main() {
     check('villagers exist', folk.visible > 0, `${folk.visible} visible`);
     check('no villager stands inside a building', folk.inside === 0, `${folk.inside} inside`);
 
+    const cloth = await page.evaluate(async () => {
+      const ppl = await import('./src/people.js');
+      const cols = new Set();
+      let heads = 0;
+      let tintedHeads = 0;
+      for (const v of ppl.people.villagers) {
+        if (!v.mesh || !v.mesh.visible) continue;
+        v.mesh.traverse((o) => {
+          if (!o.isMesh || !o.material) return;
+          if (o.name === 'GraftedHead') {
+            heads += 1;
+            if (o.material.color.getHex() !== 0xffffff) tintedHeads += 1;
+          } else {
+            cols.add(o.material.color.getHexString());
+          }
+        });
+      }
+      return { colours: cols.size, heads, tintedHeads };
+    });
+    check('villagers wear varied clothing', cloth.colours >= 4, `${cloth.colours} colours`);
+    check('villager heads keep their own material', cloth.heads > 0 && cloth.tintedHeads === 0,
+      `${cloth.tintedHeads} of ${cloth.heads} tinted`);
+
     const hero = await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
       s.phase = 'day';

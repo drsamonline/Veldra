@@ -12,12 +12,25 @@ export const people = {
   ready: false,
 };
 
+// A small palette so a crowd reads as people rather than copies. The head keeps
+// its own material, so faces stay natural while the clothing varies.
+const CLOTH = [0xd8cfc0, 0xc9b79a, 0xa8b59a, 0xb9a68c, 0xcfc2ae, 0x9fa8b5, 0xc4a98f, 0xb0b8a0];
+
 function makeVillager(i) {
   const name = i % 2 === 0 ? 'Male_Peasant' : 'Female_Peasant';
   const m = model(name);
   if (!m) return null;
   fitCharacter(m, 2.1);
-  m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const cloth = CLOTH[i % CLOTH.length];
+  m.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    if (o.name !== 'GraftedHead' && o.material) {
+      o.material = o.material.clone();
+      o.material.color.setHex(cloth);
+    }
+  });
   m.visible = false;
   state.scene.add(m);
   return m;
