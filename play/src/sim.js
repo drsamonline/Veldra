@@ -515,6 +515,8 @@ function stepPopulation(dt) {
   for (const b of sim.buildings) {
     if (!b.built) continue;
     if (b.type === 'market') target += ZONES.market.happiness;
+    // a temple lifts the mood of the whole town, up to a point
+    if (b.type === 'temple') target += (ZONES.temple.happiness || 8) * (1 + 0.5 * (b.tier || 0));
     if (b.type === 'centre') target += 5;
   }
   if (starving) target -= 30;

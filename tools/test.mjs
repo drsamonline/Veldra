@@ -111,7 +111,7 @@ async function main() {
     check('animation clips load', loaded.clips === 43, `${loaded.clips} clips`);
     check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
     check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
-    check('all declared models load', loaded.models === 56, `${loaded.models} of 56`);
+    check('all declared models load', loaded.models === 62, `${loaded.models} of 62`);
 
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
@@ -458,6 +458,30 @@ async function main() {
     check('mill places and builds', mill.placed && mill.built);
     check('mill raises farm output', mill.after > mill.before,
       `${mill.before} to ${mill.after} food/s`);
+
+    const temple = await page.evaluate(() => {
+      const V = window.__veldra; const s = V.sim;
+      s.resources.wood = 900; s.resources.stone = 900; s.resources.gold = 400;
+      s.resources.food = 900;
+      s.phase = 'day'; s.phaseTime = 2;
+      for (let i = 0; i < 20 * 40; i++) { s.phase = 'day'; V.step(1 / 20); }
+      const before = s.happiness;
+      s.population = 30;   // capacity is recomputed from houses
+      const t = s.townCentre;
+      const cx = -72 + (t.cx + t.w / 2) * 2;
+      const cz = -72 + (t.cz + t.h / 2) * 2;
+      let placed = false;
+      for (const [dx, dz] of [[18, -16], [-20, 18], [22, 14], [-22, -18], [26, -6]]) {
+        if (V.placeZone('temple', cx + dx, cz + dz)) { placed = true; break; }
+      }
+      for (let i = 0; i < 20 * 140; i++) { s.phase = 'day'; V.step(1 / 20); }
+      const built = s.buildings.some((b) => b.built && b.type === 'temple');
+      for (let i = 0; i < 20 * 60; i++) { s.phase = 'day'; V.step(1 / 20); }
+      return { placed, built, before: +before.toFixed(1), after: +s.happiness.toFixed(1) };
+    });
+    check('temple places and builds', temple.placed && temple.built);
+    check('temple lifts happiness', temple.after > temple.before,
+      `${temple.before} to ${temple.after}`);
 
     const goldMine = await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;

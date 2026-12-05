@@ -222,6 +222,9 @@ Last updated: 3 December 2026.
 | 161 | Age 2 now rebuilds the town: 26 SecondAge models added and every zone carries a second model set. Reaching the second age swaps the centre, houses, farms, storage, market, barracks, archery range, walls and towers | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
 | 162 | Three checks: the advance reaches age 2, the centre swaps to a SecondAge model at runtime, and all nine second sets point at SecondAge models | Done | `tools/test.mjs` | pushed |
 
+| 163 | Temple: a fourteenth zone, unlocked at 25 people, raising town happiness by 8 (more at higher tiers). FirstAge and SecondAge models from the same kit | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 164 | Two checks: the temple places and builds, and it measurably lifts happiness | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

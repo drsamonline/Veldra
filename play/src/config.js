@@ -35,6 +35,12 @@ export const ZONES = {
     cost: { wood: 60, stone: 20 }, output: {}, cat: 'econ',
     models: ['Windmill_FirstAge', 'Windmill_SecondAge', 'Windmill_SecondAge'],
   },
+  temple: {
+    label: 'Temple', key: 't', footprint: [4, 4], colour: 0xd8cfa8, heightCap: 8,
+    cost: { wood: 80, stone: 40, gold: 30 }, output: {}, cat: 'econ', happiness: 8,
+    models: ['Temple_FirstAge_Level1', 'Temple_FirstAge_Level2', 'Temple_FirstAge_Level3'],
+    modelsAge2: ['Temple_SecondAge_Level1', 'Temple_SecondAge_Level2', 'Temple_SecondAge_Level3'],
+  },
   goldmine: {
     label: 'Gold mine', key: '0', footprint: [4, 4], colour: 0xb8963a, heightCap: 4,
     cost: { wood: 30, stone: 20 }, output: { gold: 0.14 }, cat: 'econ',
@@ -117,6 +123,7 @@ export const UNLOCKS = {
   farm: null,
   housing: null,
   quarry: { need: 'lumber', count: 1, text: 'after 1 lumber camp' },
+  temple: { need: 'pop', count: 25, text: 'at 25 people' },
   mill: { need: 'farm', count: 2, text: 'after 2 farms' },
   goldmine: { need: 'pop', count: 20, text: 'at 20 people' },
   storage: { need: 'pop', count: 12, text: 'at 12 people' },
