@@ -172,6 +172,9 @@ Last updated: 3 December 2026.
 | 127 | Every mission's night limit set from measurement plus one night of headroom; six had been completing past a limit that was only decorative | Done | `play/src/missions.js` | pushed |
 | 128 | Mission 14 needed twenty standing walls, which is unreachable because walls fall overnight; it now needs fourteen | Done | `play/src/missions.js` | pushed |
 
+| 129 | Fixed: villagers had no heads. The peasant outfit ships without one — the head is a separate modular part only the ranger outfit carries. Both are exported from the same 65-joint rig in the same order, so the ranger's head is grafted onto a peasant's skeleton at load | Done | `play/src/world.js` | pushed |
+| 130 | Four checks assert every character model has a head | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

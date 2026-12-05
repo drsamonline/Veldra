@@ -184,6 +184,23 @@ async function main() {
       if (key !== 'count') check(`objective "${key}" evaluates`, value === true);
     }
 
+    const heads = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const out = {};
+      for (const name of ['Male_Peasant', 'Female_Peasant', 'Male_Ranger', 'Female_Ranger']) {
+        const m = w.model(name);
+        let found = false;
+        m.traverse((o) => {
+          if (o.isMesh && (/head/i.test(o.name) || o.name === 'GraftedHead')) found = true;
+        });
+        out[name] = found;
+      }
+      return out;
+    });
+    for (const [name, hasHead] of Object.entries(heads)) {
+      check(`${name} has a head`, hasHead);
+    }
+
     const folk = await page.evaluate(async () => {
       const V = window.__veldra; const s = V.sim;
       const ppl = await import('./src/people.js');

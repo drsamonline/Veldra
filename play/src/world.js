@@ -187,13 +187,44 @@ export function fitCharacter(obj, targetHeight) {
   return obj;
 }
 
+// The peasant outfits in this kit ship without a head: the head is a separate
+// modular part that only the ranger outfit carries. Both are exported from the
+// same 65-joint rig in the same order, so the ranger's head binds straight onto
+// a peasant's skeleton.
+const HEAD_SOURCE = {
+  Male_Peasant: 'Male_Ranger',
+  Female_Peasant: 'Female_Ranger',
+};
+
+function graftHead(character, sourceName) {
+  const src = state.models.get(sourceName);
+  if (!src) return;
+  let headSrc = null;
+  src.traverse((o) => { if (o.isSkinnedMesh && /head/i.test(o.name)) headSrc = o; });
+  if (!headSrc) return;
+  let target = null;
+  character.traverse((o) => { if (o.isSkinnedMesh && !target) target = o; });
+  if (!target || !target.skeleton) return;
+  const head = new THREE.SkinnedMesh(headSrc.geometry, headSrc.material);
+  head.bindMode = headSrc.bindMode;
+  head.bind(target.skeleton, headSrc.bindMatrix);
+  head.castShadow = true;
+  head.receiveShadow = true;
+  head.frustumCulled = false;
+  head.name = 'GraftedHead';
+  character.add(head);
+}
+
 export function model(name) {
   const m = state.models.get(name);
   if (!m) return null;
   // Skinned characters need their skeleton rebound; a plain clone collapses them.
   let skinned = false;
   m.traverse((o) => { if (o.isSkinnedMesh) skinned = true; });
-  return skinned ? skeletonClone(m) : m.clone(true);
+  const out = skinned ? skeletonClone(m) : m.clone(true);
+  const headFrom = HEAD_SOURCE[name];
+  if (headFrom) graftHead(out, headFrom);
+  return out;
 }
 
 // Place scattered resource nodes: trees, rocks, gold outcrops.
