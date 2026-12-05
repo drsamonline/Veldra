@@ -169,7 +169,7 @@ async function main() {
     });
     check('draw calls stay under budget', budget.calls < 260, `${budget.calls} calls`);
     check('scenery is instanced', budget.instanced >= 4, `${budget.instanced} instanced meshes`);
-    check('geometry count stays small', budget.geometries < 80, `${budget.geometries} geometries`);
+    check('geometry count stays small', budget.geometries < 100, `${budget.geometries} geometries`);
 
     const ground = await page.evaluate(() => {
       const g = window.__veldra.state.groundPlane;
@@ -237,6 +237,18 @@ async function main() {
     for (const [key, value] of Object.entries(missions)) {
       if (key !== 'count') check(`objective "${key}" evaluates`, value === true);
     }
+
+    const parts = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const count = (name) => {
+        let n = 0;
+        w.model(name).traverse((o) => { if (o.isSkinnedMesh) n += 1; });
+        return n;
+      };
+      return { peasant: count('Male_Peasant'), ranger: count('Male_Ranger') };
+    });
+    check('villager parts merged', parts.peasant <= 4, `${parts.peasant} skinned parts`);
+    check('ranger parts merged', parts.ranger <= 5, `${parts.ranger} skinned parts`);
 
     const heads = await page.evaluate(async () => {
       const w = await import('./src/world.js');

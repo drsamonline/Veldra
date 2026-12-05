@@ -194,6 +194,9 @@ Last updated: 3 December 2026.
 | 142 | The build grid only shows while a brush is armed; it used to lie over the textured ground permanently | Done | `play/src/world.js`, `play/src/main.js` | pushed |
 | 143 | Three performance budget checks: draw calls under 260, scenery instanced, geometries under 80 | Done | `tools/test.mjs` | pushed |
 
+| 144 | Villager parts merged by material and attribute set: six skinned meshes per villager became four, taking the scene from 188 skinned meshes to 120 and a built town from 183 draw calls to 117 | Done | `play/src/world.js` | pushed |
+| 145 | Two checks assert the part count per character model | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

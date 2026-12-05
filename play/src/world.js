@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GRID, NODE_DENSITY, MAP } from './config.js';
 
 export const state = {
@@ -243,6 +244,45 @@ function graftHead(character, sourceName) {
   return added;
 }
 
+// A villager is six skinned meshes on one skeleton. Parts that share a material
+// merge into a single mesh, which halves the skinned draw calls for the crowd.
+function mergeSharedParts(character) {
+  const groups = new Map();
+  const attrs = (g) => Object.keys(g.attributes).sort().join(',');
+  character.traverse((o) => {
+    if (!o.isSkinnedMesh || o.name === 'GraftedHead') return;
+    // Materials are cloned per part on load, so group by name. Parts must also
+    // carry the same attributes: one peasant arm ships an extra uv1, and mixing
+    // it in would fail the merge for the whole material.
+    const mat = o.material ? (o.material.name || o.material.uuid) : 'none';
+    const key = `${mat}|${attrs(o.geometry)}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(o);
+  });
+  let merged = 0;
+  for (const parts of groups.values()) {
+    if (parts.length < 2) continue;
+    try {
+      const geometry = mergeGeometries(parts.map((p) => p.geometry), false);
+      if (!geometry) continue;
+      const base = parts[0];
+      const mesh = new THREE.SkinnedMesh(geometry, base.material);
+      mesh.bindMode = base.bindMode;
+      mesh.bind(base.skeleton, base.bindMatrix);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      mesh.name = base.name;
+      for (const p of parts) p.parent.remove(p);
+      character.add(mesh);
+      merged += 1;
+    } catch (err) {
+      console.warn('skinned merge skipped', parts[0].name, err.message);
+    }
+  }
+  return merged;
+}
+
 export function model(name) {
   const m = state.models.get(name);
   if (!m) return null;
@@ -251,6 +291,7 @@ export function model(name) {
   m.traverse((o) => { if (o.isSkinnedMesh) skinned = true; });
   const out = skinned ? skeletonClone(m) : m.clone(true);
   if (HOOD_HEAD[name]) graftHead(out, HOOD_HEAD[name]);
+  if (skinned) mergeSharedParts(out);
   return out;
 }
 
