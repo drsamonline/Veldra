@@ -194,6 +194,23 @@ async function main() {
     });
     check('ground carries a texture', ground.hasMap && ground.size >= 256, `${ground.size}px`);
 
+    const groundTone = await page.evaluate(() => {
+      const g = window.__veldra.state.groundPlane;
+      const map = g && g.material && g.material.map;
+      if (!map || !map.image) return { mean: 0 };
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(map.image, 0, 0, 64, 64);
+      const d = ctx.getImageData(0, 0, 64, 64).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += (d[i] + d[i + 1] + d[i + 2]) / 3;
+      return { mean: sum / (d.length / 4) / 255 };
+    });
+    // a dark map multiplied by a dark biome tint reads as black ground
+    check('ground texture is a light detail map', groundTone.mean > 0.5,
+      `${(groundTone.mean * 100).toFixed(0)}% brightness`);
+
     const placed = await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
       const before = s.queue.length;

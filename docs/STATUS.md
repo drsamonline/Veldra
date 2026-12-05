@@ -212,6 +212,9 @@ Last updated: 3 December 2026.
 | 154 | Voice lines duck the ambience bed for the length of the clip, through a dedicated node between the bed and the effects bus | Done | `play/src/world.js` | pushed |
 | 155 | Two checks: the duck node exists, and a voice line triggers exactly one duck for the clip's duration | Done | `tools/test.mjs` | pushed |
 
+| 156 | Fixed: the ground was near-black. The texture I generated was a full dark colour, multiplied against an already dark biome tint. Regenerated as a near-white detail map (86% brightness) so the biome colour sets the hue and the map only adds grain | Done | `play/assets/textures/ground.png` | pushed |
+| 157 | A check asserts the ground map stays a light detail map above 50% brightness | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
