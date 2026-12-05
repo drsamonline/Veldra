@@ -175,6 +175,8 @@ Last updated: 3 December 2026.
 | 129 | Fixed: villagers had no heads. The peasant outfit ships without one — the head is a separate modular part only the ranger outfit carries. Both are exported from the same 65-joint rig in the same order, so the ranger's head is grafted onto a peasant's skeleton at load | Done | `play/src/world.js` | pushed |
 | 130 | Four checks assert every character model has a head | Done | `tools/test.mjs` | pushed |
 
+| 131 | Tried the base-character head instead of the hood: it is welded into one body mesh, and clipping it left shoulder patches and a white material. Reverted to the hood graft, which is a separate part on the same rig and renders clean | Reverted | `play/src/world.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

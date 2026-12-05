@@ -187,32 +187,45 @@ export function fitCharacter(obj, targetHeight) {
   return obj;
 }
 
-// The peasant outfits in this kit ship without a head: the head is a separate
-// modular part that only the ranger outfit carries. Both are exported from the
-// same 65-joint rig in the same order, so the ranger's head binds straight onto
-// a peasant's skeleton.
-const HEAD_SOURCE = {
+// The peasant outfits in this kit ship without a head: the head belongs to the
+// base character the outfit is layered over. Every part here is exported from the
+// same 65-joint rig in the same order, so a head can be bound onto any of them.
+// The base character carries a head, but it is welded into one body mesh and
+// clipping it leaves shoulder patches. The ranger's hooded head is a separate
+// part on the same rig and grafts cleanly, so every human wears one.
+const HOOD_HEAD = {
   Male_Peasant: 'Male_Ranger',
   Female_Peasant: 'Female_Ranger',
+  Male_Ranger: 'Male_Ranger',
+  Female_Ranger: 'Female_Ranger',
 };
+
+function bindPart(geometry, material, source, skeleton) {
+  const mesh = new THREE.SkinnedMesh(geometry, material);
+  mesh.bindMode = source.bindMode;
+  mesh.bind(skeleton, source.bindMatrix);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  return mesh;
+}
 
 function graftHead(character, sourceName) {
   const src = state.models.get(sourceName);
   if (!src) return;
-  let headSrc = null;
-  src.traverse((o) => { if (o.isSkinnedMesh && /head/i.test(o.name)) headSrc = o; });
-  if (!headSrc) return;
   let target = null;
   character.traverse((o) => { if (o.isSkinnedMesh && !target) target = o; });
   if (!target || !target.skeleton) return;
-  const head = new THREE.SkinnedMesh(headSrc.geometry, headSrc.material);
-  head.bindMode = headSrc.bindMode;
-  head.bind(target.skeleton, headSrc.bindMatrix);
-  head.castShadow = true;
-  head.receiveShadow = true;
-  head.frustumCulled = false;
-  head.name = 'GraftedHead';
-  character.add(head);
+
+  let added = 0;
+  src.traverse((o) => {
+    if (!(o.isSkinnedMesh || o.isMesh) || !/head/i.test(o.name)) return;
+    const head = bindPart(o.geometry, o.material, o, target.skeleton);
+    head.name = 'GraftedHead';
+    character.add(head);
+    added += 1;
+  });
+  return added;
 }
 
 export function model(name) {
@@ -222,8 +235,7 @@ export function model(name) {
   let skinned = false;
   m.traverse((o) => { if (o.isSkinnedMesh) skinned = true; });
   const out = skinned ? skeletonClone(m) : m.clone(true);
-  const headFrom = HEAD_SOURCE[name];
-  if (headFrom) graftHead(out, headFrom);
+  if (HOOD_HEAD[name]) graftHead(out, HOOD_HEAD[name]);
   return out;
 }
 
