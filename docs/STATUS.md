@@ -180,6 +180,9 @@ Last updated: 3 December 2026.
 | 132 | Villagers wear one of eight clothing colours, so a crowd reads as people rather than copies; the grafted head keeps its own material so faces stay natural | Done | `play/src/people.js` | pushed |
 | 133 | Two checks cover clothing variety and that heads are never tinted | Done | `tools/test.mjs` | pushed |
 
+| 134 | Ground texture: a tileable 512px grass tile generated from filtered noise, tiled 48 times over the terrain and multiplied with the biome vertex colours | Done | `play/assets/textures/ground.png`, `play/src/world.js` | pushed |
+| 135 | A check asserts the ground plane carries a texture | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
@@ -188,7 +191,6 @@ Last updated: 3 December 2026.
 | Mill and smelter | Absent. No models for them in the game's asset set | Refined goods, military gating |
 | Iron mine | Absent. The game has no iron resource to produce | Same |
 | Third age | Needs art beyond the two the kit provides | Progression depth |
-| Ground textures | Vertex colour only | Terrain finish |
 | Act transitions | Missions have briefings and epilogues; no narrative spine between them | Campaign feel |
 | Interface art | Icons and badges exist but panels are plain | Presentation |
 | Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |

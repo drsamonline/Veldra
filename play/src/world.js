@@ -121,7 +121,18 @@ function buildTerrain(scene, biome) {
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
   geo.computeVertexNormals();
 
+  // A tiling ground texture over the vertex colours, so the terrain is not a
+  // flat wash of colour at close range.
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
+  new THREE.TextureLoader().load('assets/textures/ground.png', (tex) => {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(48, 48);
+    tex.anisotropy = 4;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    mat.map = tex;
+    mat.needsUpdate = true;
+  });
   const ground = new THREE.Mesh(geo, mat);
   ground.receiveShadow = true;
   ground.name = 'ground';

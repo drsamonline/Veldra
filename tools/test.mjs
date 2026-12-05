@@ -124,6 +124,13 @@ async function main() {
       window.__at = (dx, dz) => [cx + dx, cz + dz];
     });
 
+    const ground = await page.evaluate(() => {
+      const g = window.__veldra.state.groundPlane;
+      const map = g && g.material && g.material.map;
+      return { hasMap: !!map, size: map && map.image ? map.image.width : 0 };
+    });
+    check('ground carries a texture', ground.hasMap && ground.size >= 256, `${ground.size}px`);
+
     const placed = await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
       const before = s.queue.length;
