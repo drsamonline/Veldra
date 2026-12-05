@@ -172,18 +172,17 @@ Last updated: 3 December 2026.
 | Item | State | Blocking what |
 |---|---|---|
 | Cloud saves, server functions, telemetry | **Blocked by decision.** Browser storage plus file export only | Nothing |
-
-
-| Item | State | Blocking what |
-|---|---|---|
+| Missions 6 to 15 | Never played. Objectives verified as checkers only | Difficulty confidence |
+| Mill and smelter | Absent. No models for them in the game's asset set | Refined goods, military gating |
+| Iron mine | Absent. The game has no iron resource to produce | Same |
+| Third age | Needs art beyond the two the kit provides | Progression depth |
+| Ground textures | Vertex colour only | Terrain finish |
+| Act transitions | Missions have briefings and epilogues; no narrative spine between them | Campaign feel |
+| Interface art | Icons and badges exist but panels are plain | Presentation |
 | Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
-| Interface art licence | Decision. The Aethelgard art is PolyForm Noncommercial | Any paid release |
-
-| Missions played end to end | Objective checkers verified; no mission has been completed by playing | Difficulty confidence |
-| Third age art | Decision pending | Progression beyond two ages |
-| Mill, smelter, iron and gold mines | Absent from the prototype | Refined goods, military gating |
-| Ground textures | Vertex colour only | Terrain |
-
+| Interface art licence | The Aethelgard art is PolyForm Noncommercial | Any paid release |
+| Foot-slide at speed extremes | Playback rate clamped 0.6 to 1.8 | Polish |
+| Mix balance | Music, rain and effects share one bus | Polish |
 
 ## Engine milestones
 
