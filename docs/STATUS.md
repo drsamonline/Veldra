@@ -201,6 +201,8 @@ Last updated: 3 December 2026.
 | 147 | Hit-stop: 60 ms on a wall breaking, taken out of the frame loop's time budget so nothing else changes speed | Done | `play/src/main.js` | pushed |
 | 148 | Three checks cover shake displacement, decay to exactly zero, and hit-stop | Done | `tools/test.mjs` | pushed |
 
+| 149 | Profiled the simulation: villagers were 96% of the step cost, and their animation mixers 96% of that. Mixers now advance every second step with the time owed, and a villager beyond 55 m holds its pose. Measured 8.0 ms to 4.6 ms per step over two runs | Done | `play/src/people.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

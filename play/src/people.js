@@ -5,6 +5,9 @@ import { state, model, terrainHeight, fitCharacter, worldToCell } from './world.
 import { makeAnimator } from './anim.js';
 
 const MAX_VILLAGERS = 34;
+const ANIM_RADIUS = 55;   // beyond this a villager holds its pose
+const ANIM_EVERY = 2;     // mixers advance every second step, with the time owed
+let animTick = 0;
 const WALK = 1.7;
 
 export const people = {
@@ -79,6 +82,9 @@ function pickTarget(v, sim, night) {
 
 export function stepPeople(dt, sim) {
   if (!people.ready) return;
+  animTick += 1;
+  const animDt = dt * ANIM_EVERY;
+  const animate = animTick % ANIM_EVERY === 0;
   const night = sim.phase === 'night' || sim.phase === 'dusk';
   const wanted = Math.max(0, Math.min(MAX_VILLAGERS, Math.round(sim.population * 0.75)));
 
@@ -129,10 +135,16 @@ export function stepPeople(dt, sim) {
       pickTarget(v, sim, night);
     }
 
+    // Skinning is the whole cost of the crowd, so a villager well outside the
+    // view keeps its pose instead of advancing its mixer every step.
     if (v.anim) {
+      const cam = state.cameraTarget;
+      const far = cam && Math.hypot(v.x - cam.x, v.z - cam.z) > ANIM_RADIUS;
       const moving = v.wait <= 0 && dist > 0.6;
-      v.anim.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, Math.min(1.6, Math.max(0.6, v.speed / 1.7)));
-      v.anim.update(dt);
+      if (!far && animate) {
+        v.anim.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, Math.min(1.6, Math.max(0.6, v.speed / 1.7)));
+        v.anim.update(animDt);
+      }
     }
     v.mesh.position.set(v.x, terrainHeight(v.x, v.z), v.z);
     v.mesh.rotation.z = 0;
