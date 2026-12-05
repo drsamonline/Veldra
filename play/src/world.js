@@ -545,7 +545,19 @@ function clampTarget() {
   state.cameraTarget.z = THREE.MathUtils.clamp(state.cameraTarget.z, -lim, lim);
 }
 
-export function updateCamera() {
+// Camera shake. Trauma decays every frame and the offset is applied to the
+// camera only: moving the world instead would desync picking and collision.
+export function addTrauma(amount) {
+  state.trauma = Math.min(1, (state.trauma || 0) + amount);
+}
+
+// A brief freeze on a heavy impact. The frame loop consumes less time rather
+// than the simulation running slower, so nothing else changes speed.
+export function addHitStop(seconds) {
+  state.hitStop = Math.max(state.hitStop || 0, seconds);
+}
+
+export function updateCamera(dt = 0.016) {
   const pitch = THREE.MathUtils.degToRad(56);
   const d = state.cameraDistance;
   state.camera.position.set(
@@ -553,6 +565,17 @@ export function updateCamera() {
     state.cameraTarget.y + Math.sin(pitch) * d,
     state.cameraTarget.z + Math.cos(state.cameraYaw) * Math.cos(pitch) * d
   );
+
+  if (state.trauma > 0) {
+    state.trauma = Math.max(0, state.trauma - dt * 1.6);
+    const s = state.trauma * state.trauma;   // quadratic: small knocks stay subtle
+    const t = performance.now() * 0.001;
+    const amp = 0.9 * s * (d / 70);
+    state.camera.position.x += Math.sin(t * 37.1) * amp;
+    state.camera.position.y += Math.sin(t * 41.7) * amp * 0.6;
+    state.camera.position.z += Math.cos(t * 33.3) * amp;
+  }
+
   state.camera.lookAt(state.cameraTarget);
 }
 

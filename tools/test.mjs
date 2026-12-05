@@ -238,6 +238,24 @@ async function main() {
       if (key !== 'count') check(`objective "${key}" evaluates`, value === true);
     }
 
+    const feel = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const V = window.__veldra;
+      w.updateCamera(0.016);
+      const calm = { x: V.state.camera.position.x, y: V.state.camera.position.y };
+      w.addTrauma(0.8);
+      w.updateCamera(0.016);
+      const shaken = Math.hypot(V.state.camera.position.x - calm.x, V.state.camera.position.y - calm.y);
+      for (let i = 0; i < 90; i++) w.updateCamera(0.016);
+      const settled = Math.hypot(V.state.camera.position.x - calm.x, V.state.camera.position.y - calm.y);
+      w.addHitStop(0.06);
+      const stop = V.state.hitStop;
+      return { shaken, settled, trauma: V.state.trauma, stop };
+    });
+    check('camera shake moves the view', feel.shaken > 0.05, `${feel.shaken.toFixed(2)} offset`);
+    check('camera shake settles to zero', feel.settled < 0.001 && feel.trauma === 0, `${feel.settled.toFixed(4)}`);
+    check('hit-stop can be armed', feel.stop > 0, `${feel.stop}s`);
+
     const parts = await page.evaluate(async () => {
       const w = await import('./src/world.js');
       const count = (name) => {

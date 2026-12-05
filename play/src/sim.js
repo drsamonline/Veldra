@@ -11,6 +11,7 @@ import { checkObjective } from './missions.js';
 import { initPeople, stepPeople } from './people.js';
 import { makeAnimator } from './anim.js';
 import { spawnRing, spawnBurst, stepFx } from './fx.js';
+import { addTrauma, addHitStop } from './world.js';
 
 const N = GRID.cells;
 let garrisonTimer = 0;
@@ -725,6 +726,8 @@ function stepCombat(dt) {
         if (wall.mesh) { state.scene.remove(wall.mesh); wall.mesh = null; }
         occupy(wall, 0);
         sim.flowDirty = true;
+        addTrauma(0.34);
+        addHitStop(0.06);
         const wp = cellCentre(wall.cx + wall.w / 2, wall.cz + wall.h / 2);
         audio.play('combat/wall_break', 0.7, 1, wp);
         message('A wall segment has fallen', 'bad');
@@ -790,6 +793,7 @@ function stepCombat(dt) {
     const tp = cellCentre(tc.cx + tc.w / 2, tc.cz + tc.h / 2);
     if (Math.hypot(tp.x - e.x, tp.z - e.z) < 7) {
       tc.hp -= e.damage * dt;
+      if (tc.hp < tc.maxHp && Math.random() < dt * 2.2) addTrauma(0.16);
       if (tc.hp <= 0 && !sim.gameOver) {
         sim.gameOver = true;
         sim.running = false;

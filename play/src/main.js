@@ -525,6 +525,10 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   accumulator += dt;
+  if (state.hitStop > 0) {
+    state.hitStop = Math.max(0, state.hitStop - dt);
+    accumulator -= dt * 0.8;
+  }
   if (simLoop) {
     while (accumulator >= STEP) {
       updateSim(STEP);
@@ -533,6 +537,7 @@ function frame(now) {
   }
   panCamera(dt);
   if (hero.cls && hero.alive) followTarget(hero.x, hero.z, dt);
+  updateCamera(dt);
   updateHud(dt);
   if (rendering) state.renderer.render(state.scene, state.camera);
   requestAnimationFrame(frame);

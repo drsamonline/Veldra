@@ -197,6 +197,10 @@ Last updated: 3 December 2026.
 | 144 | Villager parts merged by material and attribute set: six skinned meshes per villager became four, taking the scene from 188 skinned meshes to 120 and a built town from 183 draw calls to 117 | Done | `play/src/world.js` | pushed |
 | 145 | Two checks assert the part count per character model | Done | `tools/test.mjs` | pushed |
 
+| 146 | Camera shake: trauma decays every frame and the offset is applied to the camera only, so picking and collision stay in sync. Walls breaking add 0.34, the centre taking damage adds a trickle | Done | `play/src/world.js`, `play/src/sim.js` | pushed |
+| 147 | Hit-stop: 60 ms on a wall breaking, taken out of the frame loop's time budget so nothing else changes speed | Done | `play/src/main.js` | pushed |
+| 148 | Three checks cover shake displacement, decay to exactly zero, and hit-stop | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
