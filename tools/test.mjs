@@ -124,6 +124,20 @@ async function main() {
       window.__at = (dx, dz) => [cx + dx, cz + dz];
     });
 
+    const mix = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const a = w.audio;
+      for (let i = 0; i < 24; i++) a.play('combat/sword_hit', 0.6, 1, { x: i, z: i });
+      return {
+        limiter: !!a.limiter,
+        threshold: a.limiter ? a.limiter.threshold.value : null,
+        sfxBus: !!a.sfxBus,
+        ambBus: !!a.ambBus,
+      };
+    });
+    check('master has a limiter', mix.limiter && mix.threshold < 0, `${mix.threshold} dB`);
+    check('effects and ambience have their own buses', mix.sfxBus && mix.ambBus);
+
     const icons = await page.evaluate(() => {
       const btns = [...document.querySelectorAll('#palette .zone-btn')];
       const withIcon = btns.filter((b) => b.querySelector('svg.ico')).length;

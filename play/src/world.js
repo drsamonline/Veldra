@@ -558,13 +558,25 @@ export const audio = {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) { this.enabled = false; return; }
     this.ctx = new Ctx();
+    // A limiter on the master so thirty units attacking at once cannot clip.
     this.master = this.ctx.createGain();
     this.master.gain.value = 0.55;
-    this.master.connect(this.ctx.destination);
+    this.limiter = this.ctx.createDynamicsCompressor();
+    this.limiter.threshold.value = -8;
+    this.limiter.knee.value = 6;
+    this.limiter.ratio.value = 12;
+    this.limiter.attack.value = 0.004;
+    this.limiter.release.value = 0.18;
+    this.master.connect(this.limiter).connect(this.ctx.destination);
+
+    // Separate buses, so a voice line can duck the bed without touching effects.
+    this.sfxBus = this.ctx.createGain();
+    this.sfxBus.gain.value = 1;
+    this.sfxBus.connect(this.master);
 
     this.ambBus = this.ctx.createGain();
     this.ambBus.gain.value = 0;
-    this.ambBus.connect(this.master);
+    this.ambBus.connect(this.sfxBus);
 
     this.failed = [];
     const load = async (folder, name) => {
@@ -613,8 +625,8 @@ export const audio = {
     }
     if (!Number.isFinite(vol) || vol <= 0.001) return;
     g.gain.value = vol;
-    if (panner) src.connect(g).connect(panner).connect(this.master);
-    else src.connect(g).connect(this.master);
+    if (panner) src.connect(g).connect(panner).connect(this.sfxBus);
+    else src.connect(g).connect(this.sfxBus);
     src.start();
   },
 

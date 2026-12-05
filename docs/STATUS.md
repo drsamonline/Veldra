@@ -186,6 +186,9 @@ Last updated: 3 December 2026.
 | 136 | Build palette carries a line icon per zone, drawn inline so it dims with a locked entry | Done | `play/src/icons.js`, `play/index.html` | pushed |
 | 137 | A check asserts every palette entry has an icon | Done | `tools/test.mjs` | pushed |
 
+| 138 | Audio master runs through a limiter (-8 dB, 12:1) so a large fight cannot clip; effects and ambience have separate buses | Done | `play/src/world.js` | pushed |
+| 139 | Two checks cover the limiter and the buses, firing 24 effects at once | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
@@ -198,7 +201,6 @@ Last updated: 3 December 2026.
 | Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
 | Interface art licence | The Aethelgard art is PolyForm Noncommercial | Any paid release |
 | Foot-slide at speed extremes | Playback rate clamped 0.6 to 1.8 | Polish |
-| Mix balance | Music, rain and effects share one bus | Polish |
 
 ## Engine milestones
 
