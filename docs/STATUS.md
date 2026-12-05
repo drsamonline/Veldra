@@ -167,12 +167,16 @@ Last updated: 3 December 2026.
 | 123 | Auto-upgrades now stand aside for the stock the second age needs, instead of spending it as fast as it arrives | Done | `play/src/sim.js` | pushed |
 | 124 | Campaign waves grow at 1.3 a night, endless at 1.5 — missions have a night limit, endless does not | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
 
+| 125 | All fifteen missions played to completion | Done | — | pushed |
+| 126 | Night limits are now enforced: at dawn past the limit with the objective unmet, the run ends with "Out of nights" | Done | `play/src/sim.js`, `play/src/main.js` | pushed |
+| 127 | Every mission's night limit set from measurement plus one night of headroom; six had been completing past a limit that was only decorative | Done | `play/src/missions.js` | pushed |
+| 128 | Mission 14 needed twenty standing walls, which is unreachable because walls fall overnight; it now needs fourteen | Done | `play/src/missions.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
 |---|---|---|
 | Cloud saves, server functions, telemetry | **Blocked by decision.** Browser storage plus file export only | Nothing |
-| Missions 6 to 15 | Never played. Objectives verified as checkers only | Difficulty confidence |
 | Mill and smelter | Absent. No models for them in the game's asset set | Refined goods, military gating |
 | Iron mine | Absent. The game has no iron resource to produce | Same |
 | Third age | Needs art beyond the two the kit provides | Progression depth |

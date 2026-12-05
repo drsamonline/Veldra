@@ -212,6 +212,31 @@ async function main() {
     });
     check('hero walks to a move target', hero.moved > 5, `${hero.moved.toFixed(1)} m`);
 
+    const deadline = await page.evaluate(async () => {
+      const M = await import('./src/missions.js');
+      const sm = await import('./src/sim.js');
+      const s = window.__veldra.sim;
+      // an objective that can never be met, with a one-night limit
+      s.mission = { id: 99, name: 'Deadline', nights: 2, objective: { type: 'population', value: 9999 } };
+      s.missionComplete = false; s.missionFailed = false; s.gameOver = false;
+      s.dayNumber = 1;
+      sm.setPhase('dawn');
+      const afterOne = { failed: !!s.missionFailed, day: s.dayNumber };
+      return afterOne;
+    });
+    check('a mission survives its first dawn', deadline.failed === false, `day ${deadline.day}`);
+    const overrun = await page.evaluate(async () => {
+      const sm = await import('./src/sim.js');
+      const s = window.__veldra.sim;
+      s.running = true; s.awaitingDraft = false;
+      sm.setPhase('dawn');
+      const out = { failed: !!s.missionFailed, over: !!s.gameOver, day: s.dayNumber };
+      // leave the world usable for the checks that follow
+      s.mission = null; s.missionFailed = false; s.gameOver = false; s.running = true;
+      return out;
+    });
+    check('a mission fails when the nights run out', overrun.failed && overrun.over, `day ${overrun.day}`);
+
     const goldMine = await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
       s.population = 40; s.capacity = 40;

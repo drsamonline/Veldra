@@ -22,6 +22,7 @@ export const sim = {
   speed: 1,
   running: true,
   gameOver: false,
+  missionFailed: false,
   resources: { wood: 220, stone: 120, food: 160, gold: 120 },
   storage: { wood: 300, stone: 300, food: 300, gold: 300 },
   population: 6,
@@ -186,6 +187,7 @@ export function initSim(opts = {}) {
   sim.phase = 'day';
   sim.phaseTime = 0;
   sim.gameOver = false;
+  sim.missionFailed = false;
   sim.running = true;
   sim.waveSpawnedThisNight = false;
 
@@ -930,6 +932,14 @@ export function setPhase(p) {
       sim.running = false;
       message(`Objective complete: ${sim.mission.name}`, 'good');
       if (sim.onMissionComplete) sim.onMissionComplete(sim.mission);
+      return;
+    }
+    // the night limit is a real deadline, not a label on the card
+    if (sim.mission && !sim.missionComplete && sim.dayNumber > sim.mission.nights) {
+      sim.missionFailed = true;
+      sim.running = false;
+      sim.gameOver = true;
+      message(`Out of nights: ${sim.mission.name}`, 'warn');
       return;
     }
     drawCards();

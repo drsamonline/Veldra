@@ -665,6 +665,12 @@ function updateHud(dt) {
   if (sim.gameOver && !el('gameover').classList.contains('shown')) {
     el('gameover').classList.add('shown');
     el('go-day').textContent = sim.dayNumber;
+    const title = el('go-title');
+    if (title) {
+      title.textContent = sim.missionFailed
+        ? 'Out of nights'
+        : 'The town has fallen';
+    }
   }
 }
 
