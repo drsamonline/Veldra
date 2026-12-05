@@ -124,6 +124,14 @@ async function main() {
       window.__at = (dx, dz) => [cx + dx, cz + dz];
     });
 
+    const icons = await page.evaluate(() => {
+      const btns = [...document.querySelectorAll('#palette .zone-btn')];
+      const withIcon = btns.filter((b) => b.querySelector('svg.ico')).length;
+      return { buttons: btns.length, withIcon };
+    });
+    check('every palette entry has an icon', icons.buttons > 0 && icons.withIcon === icons.buttons,
+      `${icons.withIcon} of ${icons.buttons}`);
+
     const ground = await page.evaluate(() => {
       const g = window.__veldra.state.groundPlane;
       const map = g && g.material && g.material.map;

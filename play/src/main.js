@@ -9,6 +9,7 @@ import {
   takeCard, canAdvanceAge, advanceAge, mods,
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld, moveHeroTo } from './hero.js';
+import { iconFor } from './icons.js';
 import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 
@@ -422,8 +423,8 @@ function buildPalette() {
     btn.dataset.zone = key;
     const cost = Object.entries(z.cost).map(([r, v]) => `${v} ${RESOURCE_LABEL[r].toLowerCase()}`).join(' · ');
     btn.innerHTML = open
-      ? `<span class="key">${z.key}</span><span class="zname">${z.label}</span><span class="zcost">${cost}</span>`
-      : `<span class="key">${z.key}</span><span class="zname">${z.label}</span><span class="zlock">${unlockText(key)}</span>`;
+      ? `${iconFor(key)}<span class="key">${z.key}</span><span class="zname">${z.label}</span><span class="zcost">${cost}</span>`
+      : `${iconFor(key)}<span class="key">${z.key}</span><span class="zname">${z.label}</span><span class="zlock">${unlockText(key)}</span>`;
     btn.addEventListener('click', () => { if (zoneUnlocked(key)) selectZone(key); });
     wrap.appendChild(btn);
   }

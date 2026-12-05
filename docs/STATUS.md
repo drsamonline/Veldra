@@ -183,6 +183,9 @@ Last updated: 3 December 2026.
 | 134 | Ground texture: a tileable 512px grass tile generated from filtered noise, tiled 48 times over the terrain and multiplied with the biome vertex colours | Done | `play/assets/textures/ground.png`, `play/src/world.js` | pushed |
 | 135 | A check asserts the ground plane carries a texture | Done | `tools/test.mjs` | pushed |
 
+| 136 | Build palette carries a line icon per zone, drawn inline so it dims with a locked entry | Done | `play/src/icons.js`, `play/index.html` | pushed |
+| 137 | A check asserts every palette entry has an icon | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
@@ -192,7 +195,6 @@ Last updated: 3 December 2026.
 | Iron mine | Absent. The game has no iron resource to produce | Same |
 | Third age | Needs art beyond the two the kit provides | Progression depth |
 | Act transitions | Missions have briefings and epilogues; no narrative spine between them | Campaign feel |
-| Interface art | Icons and badges exist but panels are plain | Presentation |
 | Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
 | Interface art licence | The Aethelgard art is PolyForm Noncommercial | Any paid release |
 | Foot-slide at speed extremes | Playback rate clamped 0.6 to 1.8 | Polish |
