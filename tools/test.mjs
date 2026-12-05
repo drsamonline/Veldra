@@ -111,7 +111,7 @@ async function main() {
     check('animation clips load', loaded.clips === 43, `${loaded.clips} clips`);
     check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
     check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
-    check('all declared models load', loaded.models === 29, `${loaded.models} of 29`);
+    check('all declared models load', loaded.models === 31, `${loaded.models} of 31`);
 
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
@@ -429,6 +429,35 @@ async function main() {
       return out;
     });
     check('a mission fails when the nights run out', overrun.failed && overrun.over, `day ${overrun.day}`);
+
+    const mill = await page.evaluate(() => {
+      const V = window.__veldra; const s = V.sim;
+      s.population = 40; s.capacity = 40;
+      s.resources.wood = 900; s.resources.stone = 900;
+      const t = s.townCentre;
+      const cx = -72 + (t.cx + t.w / 2) * 2;
+      const cz = -72 + (t.cz + t.h / 2) * 2;
+      const at = (dx, dz) => [cx + dx, cz + dz];
+      V.placeZone('farm', ...at(-8, -20));
+      V.placeZone('farm', ...at(8, -20));
+      for (let i = 0; i < 20 * 120; i++) V.step(1 / 20);
+      const measure = () => {
+        s.phase = 'day'; s.phaseTime = 2; s.enemies = [];
+        s.resources.food = 40;
+        const f0 = s.resources.food;
+        for (let i = 0; i < 20 * 20; i++) { s.phase = 'day'; V.step(1 / 20); }
+        return (s.resources.food - f0) / 20;
+      };
+      const before = measure();
+      const placed = !!V.placeZone('mill', ...at(20, 14));
+      for (let i = 0; i < 20 * 160; i++) V.step(1 / 20);
+      const built = s.buildings.some((b) => b.built && b.type === 'mill');
+      const after = measure();
+      return { placed, built, before: +before.toFixed(2), after: +after.toFixed(2) };
+    });
+    check('mill places and builds', mill.placed && mill.built);
+    check('mill raises farm output', mill.after > mill.before,
+      `${mill.before} to ${mill.after} food/s`);
 
     const goldMine = await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;

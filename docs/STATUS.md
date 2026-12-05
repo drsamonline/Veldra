@@ -215,12 +215,16 @@ Last updated: 3 December 2026.
 | 156 | Fixed: the ground was near-black. The texture I generated was a full dark colour, multiplied against an already dark biome tint. Regenerated as a near-white detail map (86% brightness) so the biome colour sets the hue and the map only adds grain | Done | `play/assets/textures/ground.png` | pushed |
 | 157 | A check asserts the ground map stays a light detail map above 50% brightness | Done | `tools/test.mjs` | pushed |
 
+| 158 | Mill: a thirteenth zone, unlocked after two farms, that raises every farm's output by 15% a mill up to four. Uses the Quaternius windmill from the archery-progression kit | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 159 | Mill has its own hotkey (m) and a sail icon rather than borrowing the house | Done | `play/src/config.js`, `play/src/icons.js` | pushed |
+| 160 | Two checks: the mill places and builds, and it measurably raises farm output | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
 |---|---|---|
 | Cloud saves, server functions, telemetry | **Blocked by decision.** Browser storage plus file export only | Nothing |
-| Mill and smelter | Absent. No models for them in the game's asset set | Refined goods, military gating |
+| Smelter | Absent. No model in the asset set | Refined goods |
 | Iron mine | Absent. The game has no iron resource to produce | Same |
 | Third age | Needs art beyond the two the kit provides | Progression depth |
 | Act transitions | Missions have briefings and epilogues; no narrative spine between them | Campaign feel |

@@ -421,7 +421,11 @@ function stepBuildQueue(dt) {
 }
 
 function outputMultiplier(type, m) {
-  if (type === 'farm') return 1 + m.farmOutput;
+  // a mill grinds grain for every farm in the town
+  if (type === 'farm') {
+    const mills = sim.buildings.filter((b) => b.built && b.type === 'mill').length;
+    return (1 + m.farmOutput) * (1 + 0.15 * Math.min(4, mills));
+  }
   if (type === 'lumber') return 1 + m.lumberOutput;
   if (type === 'quarry' || type === 'mine') return 1 + m.mineOutput;
   return 1;

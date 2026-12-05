@@ -25,7 +25,7 @@ const MODEL_NAMES = [
   'Farm_FirstAge_Level1', 'Farm_FirstAge_Level2', 'Farm_FirstAge_Level3',
   'Storage_FirstAge_Level1', 'Storage_FirstAge_Level2',
   'Barracks_FirstAge_Level1', 'Barracks_FirstAge_Level2', 'Barracks_FirstAge_Level3',
-  'Archery_FirstAge_Level1', 'Market_FirstAge_Level1',
+  'Archery_FirstAge_Level1', 'Market_FirstAge_Level1', 'Windmill_FirstAge', 'Windmill_SecondAge',
   'Wall_FirstAge', 'WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2',
   'Resource_Tree1', 'Resource_Rock_1', 'Resource_Gold_1', 'Mine', 'Enemy_Small', 'Wolf',
   'Male_Peasant', 'Female_Peasant', 'Male_Ranger', 'Female_Ranger',

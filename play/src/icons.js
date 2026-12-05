@@ -18,6 +18,7 @@ export const ICONS = {
   gate: svg('<path d="M4 20V9a8 8 0 0116 0v11"/><path d="M8 20V10a4 4 0 018 0v10"/><path d="M3 20h18"/>'),
   tower: svg('<path d="M8 21V8h8v13"/><path d="M6 8h12"/><path d="M6 4h3v4"/><path d="M15 4h3v4"/><path d="M10 21v-4h4v4"/>'),
   centre: svg('<path d="M12 21V6"/><path d="M12 6l7 3-7 3z"/><path d="M7 21h10"/><path d="M9 21v-4h6v4"/>'),
+  mill: svg('<path d="M8 21V9h8v12"/><path d="M6 9l6-5 6 5"/><path d="M12 12l6-3"/><path d="M12 12l-6-3"/><path d="M12 12v-6"/><path d="M12 12l3 6"/>'),
   house: svg('<path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/>'),
 };
 
