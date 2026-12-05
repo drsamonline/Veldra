@@ -324,7 +324,14 @@ function clearScenery(cx, cz, w, h) {
     if (!n.alive) continue;
     if (n.x > x0 - 1.5 && n.x < x1 + 1.5 && n.z > z0 - 1.5 && n.z < z1 + 1.5) {
       n.alive = false;
-      if (n.obj) state.scene.remove(n.obj);
+      if (n.imeshes) {
+        for (const im of n.imeshes) {
+          im.setMatrixAt(n.index, state.nodeHideMatrix);
+          im.instanceMatrix.needsUpdate = true;
+        }
+      } else if (n.obj) {
+        state.scene.remove(n.obj);
+      }
     }
   }
 }

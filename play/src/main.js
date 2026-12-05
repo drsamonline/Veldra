@@ -443,6 +443,7 @@ function selectZone(key) {
     b.classList.toggle('active', b.dataset.zone === selectedZone);
   });
   if (ghost) ghost.visible = !!selectedZone;
+  if (state.buildGrid) state.buildGrid.visible = !!selectedZone;
 }
 
 function makeGhost() {

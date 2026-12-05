@@ -189,6 +189,11 @@ Last updated: 3 December 2026.
 | 138 | Audio master runs through a limiter (-8 dB, 12:1) so a large fight cannot clip; effects and ambience have separate buses | Done | `play/src/world.js` | pushed |
 | 139 | Two checks cover the limiter and the buses, firing 24 effects at once | Done | `tools/test.mjs` | pushed |
 
+| 140 | Scenery instanced: 260 tree, rock and gold meshes became five InstancedMeshes, taking the scene from 340 draw calls to 183 in a built town and 48 at boot | Done | `play/src/world.js`, `play/src/sim.js` | pushed |
+| 141 | Clearing ground for a building now hides instances instead of removing objects from the scene | Done | `play/src/sim.js` | pushed |
+| 142 | The build grid only shows while a brush is armed; it used to lie over the textured ground permanently | Done | `play/src/world.js`, `play/src/main.js` | pushed |
+| 143 | Three performance budget checks: draw calls under 260, scenery instanced, geometries under 80 | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

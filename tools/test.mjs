@@ -146,6 +146,31 @@ async function main() {
     check('every palette entry has an icon', icons.buttons > 0 && icons.withIcon === icons.buttons,
       `${icons.withIcon} of ${icons.buttons}`);
 
+    const budget = await page.evaluate(async () => {
+      const V = window.__veldra;
+      V.setRendering(true);
+      await new Promise((r) => setTimeout(r, 900));
+      const info = V.state.renderer.info;
+      let instanced = 0;
+      let skinned = 0;
+      V.state.scene.traverse((o) => {
+        if (o.isInstancedMesh) instanced += 1;
+        else if (o.isSkinnedMesh) skinned += 1;
+      });
+      const out = {
+        calls: info.render.calls,
+        triangles: info.render.triangles,
+        geometries: info.memory.geometries,
+        instanced,
+        skinned,
+      };
+      V.setRendering(false);   // the software renderer is slow; later checks do not need it
+      return out;
+    });
+    check('draw calls stay under budget', budget.calls < 260, `${budget.calls} calls`);
+    check('scenery is instanced', budget.instanced >= 4, `${budget.instanced} instanced meshes`);
+    check('geometry count stays small', budget.geometries < 80, `${budget.geometries} geometries`);
+
     const ground = await page.evaluate(() => {
       const g = window.__veldra.state.groundPlane;
       const map = g && g.material && g.material.map;

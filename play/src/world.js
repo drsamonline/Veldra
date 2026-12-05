@@ -145,6 +145,10 @@ function buildGrid(scene) {
   grid.material.opacity = 0.16;
   grid.material.transparent = true;
   grid.position.y = 0.05;
+  // only meaningful while a brush is armed, so it starts hidden
+  grid.visible = false;
+  grid.name = 'buildGrid';
+  state.buildGrid = grid;
   scene.add(grid);
 }
 
@@ -251,35 +255,63 @@ export function model(name) {
 }
 
 // Place scattered resource nodes: trees, rocks, gold outcrops.
+// Each type becomes one InstancedMesh: 260 scenery pieces used to cost 260 draw
+// calls, now they cost three.
 export function scatterResources(seed, biome) {
   const b = biome || MAP.biomes.temperate;
   const rnd = makeRng(seed);
   const nodes = [];
+  const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+  const tmp = new THREE.Object3D();
+
   const push = (type, modelName, count, minR, maxR, targetHeight) => {
+    const src = state.models.get(modelName);
+    if (!src) return;
+    const parts = [];
+    src.traverse((o) => { if (o.isMesh) parts.push(o); });
+    if (!parts.length) return;
+    src.updateWorldMatrix(true, true);
+    const box = new THREE.Box3().setFromObject(src);
+    const size = box.getSize(new THREE.Vector3());
+    const baseScale = targetHeight / Math.max(size.y, 0.001);
+
+    const items = [];
     for (let i = 0; i < count; i++) {
       const a = rnd() * Math.PI * 2;
       const r = minR + rnd() * (maxR - minR);
       const x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (Math.abs(x) > GRID.half - 4 || Math.abs(z) > GRID.half - 4) continue;
       if (r < 14) continue; // keep the town centre clear
-      const obj = model(modelName);
-      if (!obj) continue;
-      // normalise to a real-world height: these models are authored ~1 unit tall
-      const box = new THREE.Box3().setFromObject(obj);
-      const size = new THREE.Vector3();
-      box.getSize(size);
-      const sc = (targetHeight / Math.max(size.y, 0.001)) * (0.85 + rnd() * 0.4);
-      obj.scale.setScalar(sc);
-      obj.position.set(x, 0, z);
-      obj.rotation.y = rnd() * Math.PI * 2;
-      state.scene.add(obj);
-      nodes.push({ type, x, z, obj, alive: true });
+      items.push({ x, z, sc: baseScale * (0.85 + rnd() * 0.4), rot: rnd() * Math.PI * 2 });
     }
+    if (!items.length) return;
+
+    // A tree is a trunk and a canopy: instance every part, or only the first shows.
+    const meshes = parts.map((part) => {
+      const im = new THREE.InstancedMesh(part.geometry, part.material, items.length);
+      im.castShadow = true;
+      im.receiveShadow = true;
+      im.name = `scenery_${type}`;
+      state.scene.add(im);
+      return im;
+    });
+
+    items.forEach((it, i) => {
+      tmp.position.set(it.x, 0, it.z);
+      tmp.rotation.set(0, it.rot, 0);
+      tmp.scale.setScalar(it.sc);
+      tmp.updateMatrix();
+      for (const im of meshes) im.setMatrixAt(i, tmp.matrix);
+      nodes.push({ type, x: it.x, z: it.z, imeshes: meshes, index: i, alive: true });
+    });
+    for (const im of meshes) im.instanceMatrix.needsUpdate = true;
   };
+
   push('tree', 'Resource_Tree1', b.trees, 22, GRID.half - 6, 4.6 * b.treeScale);
   push('rock', 'Resource_Rock_1', b.rocks, 24, GRID.half - 6, 1.7);
   push('gold', 'Resource_Gold_1', b.gold, 44, GRID.half - 6, 1.6);
   state.nodes = nodes;
+  state.nodeHideMatrix = zero;
   return nodes;
 }
 
