@@ -203,6 +203,9 @@ Last updated: 3 December 2026.
 
 | 149 | Profiled the simulation: villagers were 96% of the step cost, and their animation mixers 96% of that. Mixers now advance every second step with the time owed, and a villager beyond 55 m holds its pose. Measured 8.0 ms to 4.6 ms per step over two runs | Done | `play/src/people.js` | pushed |
 
+| 150 | Settings panel: motion (full or reduced) and volume, saved to browser storage. Reduced motion turns off the camera shake and hit-stop added earlier | Done | `play/index.html`, `play/src/main.js`, `play/src/world.js` | pushed |
+| 151 | Three checks: reduced motion blocks trauma, settings persist, volume applies | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
@@ -214,7 +217,6 @@ Last updated: 3 December 2026.
 | Act transitions | Missions have briefings and epilogues; no narrative spine between them | Campaign feel |
 | Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
 | Interface art licence | The Aethelgard art is PolyForm Noncommercial | Any paid release |
-| Foot-slide at speed extremes | Playback rate clamped 0.6 to 1.8 | Polish |
 
 ## Engine milestones
 

@@ -548,12 +548,14 @@ function clampTarget() {
 // Camera shake. Trauma decays every frame and the offset is applied to the
 // camera only: moving the world instead would desync picking and collision.
 export function addTrauma(amount) {
+  if (state.reducedMotion) return;
   state.trauma = Math.min(1, (state.trauma || 0) + amount);
 }
 
 // A brief freeze on a heavy impact. The frame loop consumes less time rather
 // than the simulation running slower, so nothing else changes speed.
 export function addHitStop(seconds) {
+  if (state.reducedMotion) return;
   state.hitStop = Math.max(state.hitStop || 0, seconds);
 }
 
@@ -797,7 +799,18 @@ export const audio = {
 
   setMuted(m) {
     this.muted = m;
-    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.55, this.ctx.currentTime, 0.1);
+    this.applyVolume();
+  },
+
+  setVolume(v) {
+    this.volume = Math.max(0, Math.min(1, v));
+    this.applyVolume();
+  },
+
+  applyVolume() {
+    if (!this.master || !this.ctx) return;
+    const target = this.muted ? 0 : 0.55 * (this.volume ?? 1);
+    this.master.gain.setTargetAtTime(target, this.ctx.currentTime, 0.1);
   },
 
   resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },

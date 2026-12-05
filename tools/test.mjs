@@ -238,6 +238,27 @@ async function main() {
       if (key !== 'count') check(`objective "${key}" evaluates`, value === true);
     }
 
+    const settings = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const V = window.__veldra;
+      const sel = document.getElementById('set-motion');
+      sel.value = 'reduced';
+      sel.dispatchEvent(new Event('change'));
+      w.addTrauma(0.9);
+      const blocked = (V.state.trauma || 0) === 0;
+      const vol = document.getElementById('set-volume');
+      vol.value = '40';
+      vol.dispatchEvent(new Event('input'));
+      const stored = JSON.parse(localStorage.getItem('veldra.settings.v1') || '{}');
+      // restore so the feel checks below run against normal settings
+      sel.value = 'full';
+      sel.dispatchEvent(new Event('change'));
+      return { blocked, reduced: V.state.reducedMotion, volume: w.audio.volume, stored };
+    });
+    check('reduced motion blocks camera shake', settings.blocked, `trauma 0 with reduced motion`);
+    check('settings persist', settings.stored.motion === 'reduced' && settings.stored.volume === 0.4);
+    check('volume setting applies', Math.abs(settings.volume - 0.4) < 0.01, `${settings.volume}`);
+
     const feel = await page.evaluate(async () => {
       const w = await import('./src/world.js');
       const V = window.__veldra;

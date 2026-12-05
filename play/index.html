@@ -129,6 +129,22 @@
   .q-item.pinned > span:first-child { color: var(--accent); }
   .q-item.pinned::after { content: '●'; color: var(--accent); font-size: 8px; margin-left: 2px; }
 
+  /* settings */
+  #settings-panel {
+    position: fixed; right: 12px; top: 56px; z-index: 40; display: none;
+    width: 232px; padding: 12px 14px; border-radius: 10px;
+    background: rgba(22,26,20,.96); border: 1px solid var(--line);
+  }
+  #settings-panel.shown { display: block; }
+  #settings-panel h3 { margin: 0 0 10px; font-size: 12px; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--dim); font-weight: 600; }
+  .set-row { display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 10px; font-size: 12.5px; }
+  .set-row select, .set-row input[type=range] { width: 110px; }
+  .set-row select { background: #1b201a; color: var(--ink); border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 12px; }
+  .set-note { margin: 4px 0 0; font-size: 11px; line-height: 1.45; color: var(--dim); }
+
   /* palette icons */
   .zone-btn .ico {
     width: 17px; height: 17px; opacity: .8; color: var(--accent);
@@ -309,6 +325,21 @@
 <canvas id="view"></canvas>
 
 <button id="ui-toggle" title="Show or hide the panels">☰</button>
+<div id="settings-panel">
+  <h3>Settings</h3>
+  <label class="set-row">
+    <span>Motion</span>
+    <select id="set-motion">
+      <option value="full">Full</option>
+      <option value="reduced">Reduced</option>
+    </select>
+  </label>
+  <label class="set-row">
+    <span>Volume</span>
+    <input id="set-volume" type="range" min="0" max="100" step="5" value="100" />
+  </label>
+  <p class="set-note">Reduced motion turns off camera shake and hit-stop.</p>
+</div>
 <input type="file" id="import-file" accept="application/json,.json" style="display:none" />
 
 <div id="topbar" class="panel">
@@ -351,6 +382,7 @@
   <button class="spd" id="export" title="Download this run as a file">⭳</button>
   <button class="spd" id="import" title="Load a run from a file">⭱</button>
   <button class="spd" id="mute" title="Mute">🔊</button>
+  <button class="spd" id="settings" title="Settings">⚙</button>
   <button class="spd" id="save" title="Save now">💾</button>
   <button class="spd" id="newmap" title="New map, new seed">⟳</button>
 </div>

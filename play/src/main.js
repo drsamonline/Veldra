@@ -240,6 +240,7 @@ function bindRotateButtons() {
 }
 
 function bindMuteButton() {
+  bindSettings();
   el('mute').addEventListener('click', () => {
     unlockAudio();
     audio.setMuted(!audio.muted);
@@ -285,6 +286,48 @@ function importSave(file) {
     setTimeout(() => location.reload(), 600);
   };
   reader.readAsText(file);
+}
+
+const SETTINGS_KEY = 'veldra.settings.v1';
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch { /* storage blocked */ }
+  return { motion: 'full', volume: 1 };
+}
+
+function saveSettings(s) {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch { /* storage blocked */ }
+}
+
+function applySettings(s) {
+  state.reducedMotion = s.motion === 'reduced';
+  if (state.trauma) state.trauma = 0;
+  audio.setVolume(s.volume);
+}
+
+function bindSettings() {
+  const settings = loadSettings();
+  const panel = el('settings-panel');
+  const motion = el('set-motion');
+  const volume = el('set-volume');
+  motion.value = settings.motion;
+  volume.value = String(Math.round(settings.volume * 100));
+  applySettings(settings);
+
+  el('settings').addEventListener('click', () => panel.classList.toggle('shown'));
+  motion.addEventListener('change', () => {
+    settings.motion = motion.value;
+    saveSettings(settings);
+    applySettings(settings);
+  });
+  volume.addEventListener('input', () => {
+    settings.volume = Number(volume.value) / 100;
+    saveSettings(settings);
+    applySettings(settings);
+  });
 }
 
 function bindSaveButton() {
