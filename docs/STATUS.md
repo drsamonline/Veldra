@@ -233,6 +233,9 @@ Last updated: 3 December 2026.
 
 | 169 | Three checks over the zone catalogue: every model a zone names is loaded, the centre's is loaded, and no zone is built from the housing models. Proven by reintroducing the lumber-as-house bug and the missing-model case | Done | `tools/test.mjs` | pushed |
 
+| 170 | Interactive QA pass with rendering on: mission 3 played from dusk into night, enemies spawned, no console errors, and the screenshot confirmed the log-pile lumber camp and three house shapes | Verified | — | pushed |
+| 171 | Garrison re-checked after the QA run showed no soldiers: a built barracks raises four at night. The earlier zero was a barracks still under construction, not a fault | Verified | — | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
