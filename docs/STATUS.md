@@ -231,6 +231,8 @@ Last updated: 3 December 2026.
 | 167 | Housing now uses three shapes per age, picked by a hash of the cell, so a street is not one building repeated | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
 | 168 | Fixed: the housing age-2 set and variants had landed on the lumber entry, so houses never swapped at age 2 either | Done | `play/src/config.js` | pushed |
 
+| 169 | Three checks over the zone catalogue: every model a zone names is loaded, the centre's is loaded, and no zone is built from the housing models. Proven by reintroducing the lumber-as-house bug and the missing-model case | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

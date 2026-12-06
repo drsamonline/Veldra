@@ -531,6 +531,36 @@ async function main() {
     check('advancing reaches age 2', ageModels.age === 2);
     check('the town centre swaps to its age-2 model', /SecondAge/.test(ageModels.centre),
       ageModels.centre);
+    const zoneModels = await page.evaluate(async () => {
+      const cfg = await import('./src/config.js');
+      const w = await import('./src/world.js');
+      const loaded = new Set(w.state.models.keys());
+      const bad = [];
+      const families = {};
+      for (const [key, z] of Object.entries(cfg.ZONES)) {
+        const lists = [z.models, z.modelsAge2, ...(z.variants || []), ...(z.variantsAge2 || [])];
+        for (const list of lists) {
+          if (!list) continue;
+          for (const m of list) if (!loaded.has(m)) bad.push(`${key}:${m}`);
+        }
+        families[key] = new Set((z.models || []).map((m) => m.replace(/_Level\d.*$/, '')));
+      }
+      const centreBad = (cfg.TOWN_CENTRE.models || []).filter((m) => !loaded.has(m));
+      // a zone must not be built out of another zone's building
+      const house = families.housing || new Set();
+      const borrowed = Object.entries(families)
+        .filter(([k]) => k !== 'housing')
+        .filter(([, set]) => [...set].some((m) => house.has(m)))
+        .map(([k]) => k);
+      return { bad, centreBad, borrowed, zones: Object.keys(cfg.ZONES).length };
+    });
+    check('every zone model is loaded', zoneModels.bad.length === 0,
+      zoneModels.bad.slice(0, 3).join(', '));
+    check('the town centre model is loaded', zoneModels.centreBad.length === 0,
+      zoneModels.centreBad.join(', '));
+    check('no zone is built from the housing models', zoneModels.borrowed.length === 0,
+      zoneModels.borrowed.join(', '));
+
     const ageSets = await page.evaluate(async () => {
       const cfg = await import('./src/config.js');
       const out = {};
