@@ -227,6 +227,10 @@ Last updated: 3 December 2026.
 
 | 165 | Re-verified after four economy changes (gold mine, mill, temple, age-2 rebuild): mission 5 still completes on day 4 and mission 13 on day 10, unchanged, so the additions neither broke the campaign nor trivialised it | Verified | — | pushed |
 
+| 166 | Fixed: the lumber camp was rendering as a house. Its model list pointed at the house models, so every lumber camp in every screenshot was a cottage | Done | `play/src/config.js` | pushed |
+| 167 | Housing now uses three shapes per age, picked by a hash of the cell, so a street is not one building repeated | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 168 | Fixed: the housing age-2 set and variants had landed on the lumber entry, so houses never swapped at age 2 either | Done | `play/src/config.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

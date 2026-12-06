@@ -265,7 +265,7 @@ function placeBuildingMesh(b, modelName) {
 // Swap a building's model to match its current type and tier.
 export function refreshBuildingMesh(b) {
   if (!b || b.type === 'centre') return;
-  const models = modelSetFor(b.type);
+  const models = b.type === 'house' ? houseModels(b) : modelSetFor(b.type);
   if (!models) return;
   placeBuildingMesh(b, builtModel(models, b.tier || 0));
 }
@@ -316,10 +316,23 @@ function modelSetFor(type) {
   return z.models;
 }
 
+// Houses pick one of three shapes from their cell, so the choice is stable
+// across a reload and does not need saving.
+function houseModels(b) {
+  const z = ZONES.housing;
+  const list = sim.age >= 2 && z.variantsAge2 ? z.variantsAge2 : z.variants;
+  if (!list) return modelSetFor('house');
+  // Houses in one zone sit three cells apart, and any multiplier times three is
+  // divisible by three, so a linear index put every house in the same variant.
+  const hash = ((b.cx * 73856093) ^ (b.cz * 19349663)) >>> 0;
+  const pick = hash % list.length;
+  return list[pick];
+}
+
 function refreshAllBuildingMeshes() {
   for (const b of sim.buildings) {
     if (!b.built) continue;
-    const models = b.type === 'centre' ? modelSetFor('centre') : modelSetFor(b.type);
+    const models = b.type === 'house' ? houseModels(b) : modelSetFor(b.type);
     if (models) placeBuildingMesh(b, builtModel(models, b.tier || 0));
   }
 }
@@ -405,7 +418,7 @@ export function placeAtCell(type, cx, cz, rot = 0) {
     sim.buildings.push(b);
   }
   for (const b of zone.slots) {
-    const models = modelSetFor(b.type);
+    const models = b.type === 'house' ? houseModels(b) : modelSetFor(b.type);
     if (models) placeBuildingMesh(b, constructionModel(models));
   }
   audio.play('build/build_start', 0.5);
@@ -434,7 +447,7 @@ function stepBuildQueue(dt) {
       b.maxHp = (ZONES.wall.hp[0] || 400) * bonus;
       b.hp = b.maxHp;
     }
-    const models = modelSetFor(b.type);
+    const models = b.type === 'house' ? houseModels(b) : modelSetFor(b.type);
     if (models) placeBuildingMesh(b, builtModel(models, 0));
     audio.play('build/build_complete', 0.45);
     sim.flowDirty = true;
@@ -564,7 +577,7 @@ function stepUpgrades() {
     }
     for (const [res, amt] of Object.entries(z.cost)) sim.resources[res] -= amt * mult;
     b.tier += 1;
-    const models = modelSetFor(b.type);
+    const models = b.type === 'house' ? houseModels(b) : modelSetFor(b.type);
     if (models) placeBuildingMesh(b, builtModel(models, b.tier));
     audio.play('ui/upgrade_complete', 0.5);
     message(`${z.label || 'House'} upgraded to tier ${b.tier + 1}`, 'good');

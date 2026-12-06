@@ -22,8 +22,7 @@ export const ZONES = {
   lumber: {
     label: 'Lumber Camp', key: '1', footprint: [5, 5], colour: 0x6b8e4e, heightCap: 7,
     cost: { wood: 30 }, output: { wood: 0.5 }, needs: 'forest', cat: 'econ',
-    models: ['Houses_FirstAge_1_Level1', 'Houses_FirstAge_1_Level2', 'Houses_FirstAge_1_Level3'],
-    modelsAge2: ['Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2', 'Houses_SecondAge_1_Level3'],
+    models: ['Logs', 'Logs', 'Logs'],
   },
   quarry: {
     label: 'Quarry', key: '2', footprint: [4, 4], colour: 0x8a8a8a, heightCap: 5,
@@ -57,6 +56,18 @@ export const ZONES = {
     label: 'Housing', key: '4', footprint: [6, 6], colour: 0xc98a5e, heightCap: 6,
     cost: { wood: 20, stone: 5 }, output: {}, cat: 'econ',
     models: ['Houses_FirstAge_1_Level1', 'Houses_FirstAge_1_Level2', 'Houses_FirstAge_1_Level3'],
+    modelsAge2: ['Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2', 'Houses_SecondAge_1_Level3'],
+    // three house shapes per age, so a street is not one building repeated
+    variants: [
+      ['Houses_FirstAge_1_Level1', 'Houses_FirstAge_1_Level2', 'Houses_FirstAge_1_Level3'],
+      ['Houses_FirstAge_2_Level1', 'Houses_FirstAge_2_Level2', 'Houses_FirstAge_2_Level3'],
+      ['Houses_FirstAge_3_Level1', 'Houses_FirstAge_3_Level2', 'Houses_FirstAge_3_Level3'],
+    ],
+    variantsAge2: [
+      ['Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2', 'Houses_SecondAge_1_Level3'],
+      ['Houses_SecondAge_2_Level1', 'Houses_SecondAge_2_Level2', 'Houses_SecondAge_2_Level3'],
+      ['Houses_SecondAge_3_Level1', 'Houses_SecondAge_3_Level2', 'Houses_SecondAge_3_Level3'],
+    ],
     capacity: [6, 10, 16],
   },
   storage: {

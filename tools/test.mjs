@@ -111,7 +111,7 @@ async function main() {
     check('animation clips load', loaded.clips === 43, `${loaded.clips} clips`);
     check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
     check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
-    check('all declared models load', loaded.models === 62, `${loaded.models} of 62`);
+    check('all declared models load', loaded.models === 75, `${loaded.models} of 75`);
 
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;

@@ -22,6 +22,7 @@ export const state = {
 const MODEL_NAMES = [
   'TownCenter_FirstAge_Level1', 'TownCenter_FirstAge_Level2', 'TownCenter_FirstAge_Level3',
   'Houses_FirstAge_1_Level1', 'Houses_FirstAge_1_Level2', 'Houses_FirstAge_1_Level3',
+  'Houses_FirstAge_2_Level1', 'Houses_FirstAge_2_Level2', 'Houses_FirstAge_2_Level3', 'Houses_FirstAge_3_Level1', 'Houses_FirstAge_3_Level2', 'Houses_FirstAge_3_Level3', 'Houses_SecondAge_2_Level1', 'Houses_SecondAge_2_Level2', 'Houses_SecondAge_2_Level3', 'Houses_SecondAge_3_Level1', 'Houses_SecondAge_3_Level2', 'Houses_SecondAge_3_Level3',
   'Farm_FirstAge_Level1', 'Farm_FirstAge_Level2', 'Farm_FirstAge_Level3',
   'Storage_FirstAge_Level1', 'Storage_FirstAge_Level2',
   'Barracks_FirstAge_Level1', 'Barracks_FirstAge_Level2', 'Barracks_FirstAge_Level3',
@@ -30,7 +31,7 @@ const MODEL_NAMES = [
   'Temple_SecondAge_Level1', 'Temple_SecondAge_Level2', 'Temple_SecondAge_Level3',
   'Archery_SecondAge_Level1', 'Archery_SecondAge_Level2', 'Archery_SecondAge_Level3', 'Barracks_SecondAge_Level1', 'Barracks_SecondAge_Level2', 'Barracks_SecondAge_Level3', 'Farm_SecondAge_Level1', 'Farm_SecondAge_Level2', 'Farm_SecondAge_Level3', 'Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2', 'Houses_SecondAge_1_Level3', 'Market_SecondAge_Level1', 'Market_SecondAge_Level2', 'Market_SecondAge_Level3', 'Storage_SecondAge_Level1', 'Storage_SecondAge_Level2', 'Storage_SecondAge_Level3', 'TownCenter_SecondAge_Level1', 'TownCenter_SecondAge_Level2', 'TownCenter_SecondAge_Level3', 'Wall_SecondAge', 'WatchTower_SecondAge_Level1', 'WatchTower_SecondAge_Level2', 'WatchTower_SecondAge_Level3', 'Windmill_SecondAge',
   'Wall_FirstAge', 'WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2',
-  'Resource_Tree1', 'Resource_Rock_1', 'Resource_Gold_1', 'Mine', 'Enemy_Small', 'Wolf',
+  'Resource_Tree1', 'Resource_Rock_1', 'Resource_Gold_1', 'Logs', 'Mine', 'Enemy_Small', 'Wolf',
   'Male_Peasant', 'Female_Peasant', 'Male_Ranger', 'Female_Ranger',
 ];
 
