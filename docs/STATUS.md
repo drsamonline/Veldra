@@ -225,6 +225,8 @@ Last updated: 3 December 2026.
 | 163 | Temple: a fourteenth zone, unlocked at 25 people, raising town happiness by 8 (more at higher tiers). FirstAge and SecondAge models from the same kit | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
 | 164 | Two checks: the temple places and builds, and it measurably lifts happiness | Done | `tools/test.mjs` | pushed |
 
+| 165 | Re-verified after four economy changes (gold mine, mill, temple, age-2 rebuild): mission 5 still completes on day 4 and mission 13 on day 10, unchanged, so the additions neither broke the campaign nor trivialised it | Verified | — | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
