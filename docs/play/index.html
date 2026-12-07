@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Veldra — a town that builds itself, one hero who has to hold it</title>
+<meta name="description" content="A browser town-builder wrapped around a horde-survival defence. Place zones by day, the town grows itself, and at night you fight as the one unit you control." />
+<meta name="theme-color" content="#0d1210" />
+<meta property="og:title" content="Veldra" />
+<meta property="og:description" content="A town that builds itself. One hero who has to hold it." />
+<meta property="og:image" content="assets/readme/shot-day.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231E2A22'/%3E%3Cpath d='M7 25 16 6l9 19z' fill='%23D89A4E'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #0d1210;
+    --bg2: #121a16;
+    --ink: #ece6d8;
+    --dim: #9aa89c;
+    --amber: #d89a4e;
+    --amber2: #a85c1e;
+    --moss: #7fa85c;
+    --line: rgba(216, 154, 78, 0.20);
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font);
+    line-height: 1.65; -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(80% 50% at 50% 0%, rgba(216, 154, 78, 0.10), transparent 70%),
+      radial-gradient(60% 40% at 85% 8%, rgba(127, 168, 92, 0.09), transparent 70%);
+  }
+  a { color: var(--amber); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+
+  nav {
+    position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px);
+    background: rgba(13, 18, 16, 0.84); border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  nav .wrap { display: flex; align-items: center; gap: 20px; height: 58px; }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; font-size: 13px; }
+  .mark svg { width: 20px; height: 20px; }
+  nav .spacer { flex: 1; }
+  nav a.navlink { color: var(--dim); font-size: 13.5px; }
+  nav a.navlink:hover { color: var(--ink); text-decoration: none; }
+  nav .play {
+    background: var(--amber); color: #17120c; padding: 7px 15px; border-radius: 7px;
+    font-weight: 650; font-size: 13.5px;
+  }
+  nav .play:hover { text-decoration: none; filter: brightness(1.08); }
+
+  header { padding: 58px 0 30px; }
+  .kicker { font-family: var(--mono); font-size: 11.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); margin: 0 0 14px; }
+  h1 { font-size: clamp(38px, 6vw, 62px); line-height: 1.04; letter-spacing: -.025em; margin: 0 0 16px; font-weight: 750; }
+  .lede { font-size: clamp(16px, 2vw, 19px); color: var(--dim); max-width: 640px; margin: 0 0 26px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px; padding: 12px 22px; border-radius: 9px;
+    font-weight: 650; font-size: 15px; border: 1px solid transparent;
+  }
+  .btn.primary { background: var(--amber); color: #17120c; }
+  .btn.primary:hover { text-decoration: none; filter: brightness(1.08); }
+  .btn.ghost { border-color: var(--line); color: var(--ink); }
+  .btn.ghost:hover { text-decoration: none; border-color: var(--amber); }
+
+  .hero-shot { margin: 40px 0 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px -30px rgba(0,0,0,.9); }
+  .hero-shot img { display: block; width: 100%; height: auto; }
+
+  section { padding: 62px 0; border-top: 1px solid rgba(255,255,255,.055); }
+  h2 { font-size: 13px; font-family: var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--amber); margin: 0 0 22px; }
+  h3 { font-size: 17px; margin: 0 0 6px; font-weight: 650; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(268px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--bg2); border: 1px solid rgba(255,255,255,.07); border-radius: 12px; padding: 20px 20px 18px;
+  }
+  .card p { margin: 0; color: var(--dim); font-size: 14px; }
+  .card .tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--moss); display: block; margin-bottom: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+  td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  td:last-child { color: var(--dim); }
+
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .shots figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg2); }
+  .shots img { display: block; width: 100%; }
+  .shots figcaption { padding: 10px 14px; font-size: 12.5px; color: var(--dim); border-top: 1px solid rgba(255,255,255,.06); }
+
+  pre {
+    background: #080c0a; border: 1px solid rgba(255,255,255,.08); border-radius: 10px;
+    padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 13px; color: #cfe3d2;
+  }
+  pre .c { color: #6b7f70; }
+
+  .sponsor { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .sponsor a {
+    display: block; padding: 14px 16px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px;
+    background: var(--bg2); color: var(--ink); font-size: 14px;
+  }
+  .sponsor a:hover { border-color: var(--amber); text-decoration: none; }
+  .sponsor span { display: block; font-size: 11px; font-family: var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 4px; }
+
+  footer { padding: 44px 0 60px; border-top: 1px solid rgba(255,255,255,.055); color: var(--dim); font-size: 13.5px; }
+  footer .row { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .pill { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--amber); }
+
+  @media (max-width: 720px) {
+    .shots { grid-template-columns: 1fr; }
+    nav a.navlink { display: none; }
+  }
+</style>
+<meta name="description" content="A browser town-builder wrapped around a horde-survival defence. Place zones by day, the town grows itself, and at night you fight as the one unit you control.">
+<link rel="canonical" href="https://drsamonline.github.io/Veldra/play/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A town that builds itself.One hero who has to hold it. — live demo">
+<meta property="og:description" content="A browser town-builder wrapped around a horde-survival defence. Place zones by day, the town grows itself, and at night you fight as the one unit you control.">
+<meta property="og:url" content="https://drsamonline.github.io/Veldra/play/">
+<meta name="twitter:card" content="summary">
+<meta name="robots" content="index, follow">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="mark">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1E2A22"/><path d="M7 25 16 6l9 19z" fill="#D89A4E"/></svg>
+      Veldra
+    </span>
+    <span class="spacer"></span>
+    <a class="navlink" href="#what">What it is</a>
+    <a class="navlink" href="#loop">The loop</a>
+    <a class="navlink" href="#shots">Screens</a>
+    <a class="navlink" href="#run">Run it</a>
+    <a class="navlink" href="#sponsor">Sponsor</a>
+    <a class="play" href="play/">Play</a>
+  </div>
+</nav>
+
+<header class="wrap">
+  <p class="kicker">Town-builder · Horde survival · Browser</p>
+  <h1>A town that builds itself.<br />One hero who has to hold it.</h1>
+  <p class="lede">
+    Place zones by day and the settlement does the rest — people arrive, houses go up, buildings
+    upgrade themselves as the stockpile allows. At night the horde comes out of the dark, and you
+    are the only unit you control.
+  </p>
+  <div class="cta">
+    <a class="btn primary" href="play/">▶ Play in browser</a>
+    <a class="btn ghost" href="https://github.com/drsamonline/Veldra">Source</a>
+    <a class="btn ghost" href="https://github.com/drsamonline/Veldra/blob/main/docs/BACKLOG.md">What is left</a>
+  </div>
+  <div class="hero-shot">
+    <img src="assets/readme/shot-day.png" alt="A grown Veldra town in daylight: town centre, houses, barracks, storage and farms among low-poly forest" />
+  </div>
+</header>
+
+<section id="what">
+  <div class="wrap">
+    <h2>What it is</h2>
+    <div class="grid">
+      <div class="card"><span class="tag">Zones</span><h3>Placement is the only build verb</h3><p>Ten zone types. You draw a footprint; the town decides what goes inside it, where, and in what order.</p></div>
+      <div class="card"><span class="tag">Growth</span><h3>It upgrades itself</h3><p>Buildings step up a tier when the stockpile clears the cost, the age allows it and the town is not miserable. Three tiers, all visible.</p></div>
+      <div class="card"><span class="tag">Clock</span><h3>Day is for the economy, night is for the horde</h3><p>Dawn, day, dusk and night on a four-minute cycle at 1×, up to 3×. Night is capped at 2× so combat stays readable.</p></div>
+      <div class="card"><span class="tag">Research</span><h3>One card, every dawn</h3><p>Three cards drawn, one from each branch — Economy, Military, Mysteries. Twenty-four unlocks, and the choice is the whole system.</p></div>
+      <div class="card"><span class="tag">Defence</span><h3>The town fights without you</h3><p>Soldiers and archers raise from barracks and archery ranges, towers fire on their own, walls block pathing and break when hit.</p></div>
+      <div class="card"><span class="tag">Hero</span><h3>One unit you drive</h3><p>Warden, Bastion or Ember, four abilities each on Q E R F. Enemies within 13 m break off the town and come for you instead.</p></div>
+      <div class="card"><span class="tag">Maps</span><h3>A new map every run</h3><p>Five biomes — Temperate, Boreal, Arid oasis, Blighted, Meadow — each changing tree density, ground colour and every yield. Three sites to settle, then a seed you can replay.</p></div>
+      <div class="card"><span class="tag">Campaign</span><h3>Five missions, five different asks</h3><p>Survive a night. Reach thirty people. Raise ten wall segments. Reach forty-five. Carry the town into Age 2. Each one unlocks the next.</p></div>
+      <div class="card"><span class="tag">Saves</span><h3>Pick up where you left off</h3><p>Autosaves at every dawn. Reload and the run resumes exactly — seed, settlement, buildings, research, population and hero.</p></div>
+      <div class="card"><span class="tag">Exploration</span><h3>Fourteen sites outside the walls</h3><p>Caches, ruins, survivors and lairs, collected by walking up to them. Every one is a reason to leave the town during the day.</p></div>
+      <div class="card"><span class="tag">Pressure</span><h3>Every loss carries</h3><p>Each dead soldier is one population gone, so a bad night is felt all through the next day. Only a fallen town centre ends the run.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="loop">
+  <div class="wrap">
+    <h2>How a night works</h2>
+    <table>
+      <tr><th>Phase</th><th>Length at 1×</th><th>What happens</th></tr>
+      <tr><td>Dawn</td><td>20 s</td><td>The game stops and offers three research cards. Pick one, the game resumes.</td></tr>
+      <tr><td>Day</td><td>180 s</td><td>Build, produce, upgrade — and walk the hero out to the sites beyond the walls.</td></tr>
+      <tr><td>Dusk</td><td>15 s</td><td>The horn sounds. The garrison mans the walls.</td></tr>
+      <tr><td>Night</td><td>90 s</td><td>The wave arrives on a budget that compounds 1.45× a night. Hold, or lose the centre.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="shots">
+  <div class="wrap">
+    <h2>Screens</h2>
+    <div class="shots">
+      <figure>
+        <img src="assets/readme/shot-day.png" alt="Daylight town with forest, farms and houses" />
+        <figcaption>Day 1. Twelve buildings, fifty people, twelve builders on the queue.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/readme/shot-dawn.png" alt="The dawn research draft offering three cards" />
+        <figcaption>Dawn. Three cards, one branch each. The game waits for the choice.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="run">
+  <div class="wrap">
+    <h2>Run it</h2>
+    <p style="color:var(--dim);margin:0 0 16px">No build step, no package manager. Three.js and the glTF loader are vendored; twenty-five models sit in <code>play/assets/models</code>.</p>
+<pre><span class="c"># from the repository root</span>
+python3 serve.py
+<span class="c"># open http://localhost:8080/play/</span></pre>
+    <p style="color:var(--dim);margin:16px 0 0;font-size:14px">
+      Pick a zone, then click the ground — the brush stays armed until <b>Esc</b> or right-click.
+      <b>W A S D</b> moves the hero, <b>Q E R F</b> cast abilities. Right-drag pans, the wheel or middle-drag
+      zooms, <b>Space</b> pauses, <b>,</b> and <b>.</b> change speed. Click a queue row to pin it.
+    </p>
+  </div>
+</section>
+
+<section id="sponsor">
+  <div class="wrap">
+    <h2>Sponsor</h2>
+    <div class="sponsor">
+      <a href="https://github.com/sponsors/drsamonline"><span>GitHub Sponsors</span>github.com/sponsors/drsamonline</a>
+      <a href="https://ko-fi.com/matneo"><span>Ko-fi</span>ko-fi.com/matneo</a>
+      <a href="https://paypal.me/drsohilmomin?locale.x=en_GB&country.x=IN"><span>PayPal</span>paypal.me/drsohilmomin</a>
+      <a href="https://www.amazon.com/stores/author/B08ZT331LY/allbooks"><span>My books</span>Amazon author store</a>
+      <a href="https://drsamonline.github.io/"><span>More apps</span>drsamonline.github.io</a>
+      <a href="mailto:sohilmomin2000@gmail.com"><span>Email</span>sohilmomin2000@gmail.com</a>
+    </div>
+    <p style="color:var(--dim);margin:18px 0 0;font-size:13.5px">Nothing is gated behind it: no accounts, no tracking, no network requests.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap row">
+    <span>Veldra — prototype. Built on 23 CC0 asset kits from GAMEASSETS and GAMEASSETS2.</span>
+    <span class="pill">v0.5.0</span>
+  </div>
+</footer>
+
+</body>
+</html>
