@@ -6,7 +6,7 @@
 
 <!-- visual:start -->
 <p align="center">
-  <img src="assets/readme/card.svg" alt="Veldra — A town that builds itself. One hero who has to hold it." width="100%">
+  <img src="assets/readme/card.svg" alt="Veldra: A town that builds itself. One hero who has to hold it." width="100%">
 </p>
 <!-- visual:end -->
 
