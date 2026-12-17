@@ -256,6 +256,9 @@ Last updated: 3 December 2026.
 | 187 | Fixed: the README listed WASD as camera panning and did not mention the tower, temple or mill hotkeys. The controls table is regenerated from the real bindings | Done | `README.md` | pushed |
 | 188 | The release pipeline pointed `app_src` at `docs/play`, which holds the landing page, and asked the kit to deploy over a root that Pages already serves. It now builds `play` and does not deploy | Done | `.github/workflows/build-apps.yml` | pushed |
 
+| 189 | Fixed: `Build + deploy` failed at startup on every push. The kit's screenshot job declares `actions: write`, and a reusable workflow cannot exceed its caller, so GitHub rejected the call before any job began. The caller now grants it | Done | `.github/workflows/build-apps.yml` | pushed |
+| 190 | The pipeline builds and releases again: `app-latest` carries Veldra-linux, Veldra-portable.exe and Veldra.apk, from the same commit as the deployed game | Verified | — | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
