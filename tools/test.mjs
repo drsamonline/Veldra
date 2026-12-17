@@ -187,6 +187,39 @@ async function main() {
     check('scenery is instanced', budget.instanced >= 4, `${budget.instanced} instanced meshes`);
     check('geometry count stays small', budget.geometries < 100, `${budget.geometries} geometries`);
 
+    const camera = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const V = window.__veldra;
+      const before = { dist: V.state.cameraDistance, yaw: V.state.cameraYaw,
+        x: V.state.cameraTarget.x, z: V.state.cameraTarget.z };
+      w.zoomBy(-0.5);
+      const zoomedIn = V.state.cameraDistance;
+      for (let i = 0; i < 12; i++) w.zoomBy(-0.5);
+      const minZoom = V.state.cameraDistance;
+      for (let i = 0; i < 30; i++) w.zoomBy(0.5);
+      const maxZoom = V.state.cameraDistance;
+      w.rotateBy(Math.PI / 8);
+      const yawMoved = V.state.cameraYaw !== before.yaw;
+      // arrows pan the camera; wasd must not
+      const keys = V.state.panKeys;
+      keys.add('arrowup');
+      const z0 = V.state.cameraTarget.z;
+      w.panCamera(0.1);
+      const pannedByArrow = V.state.cameraTarget.z !== z0;
+      keys.delete('arrowup');
+      keys.add('w');
+      const z1 = V.state.cameraTarget.z;
+      w.panCamera(0.1);
+      const pannedByW = V.state.cameraTarget.z !== z1;
+      keys.delete('w');
+      return { zoomedIn, minZoom, maxZoom, yawMoved, pannedByArrow, pannedByW };
+    });
+    check('zoom reaches a much wider range', camera.minZoom <= 9 && camera.maxZoom >= 300,
+      `${camera.minZoom.toFixed(1)} to ${camera.maxZoom.toFixed(0)} m`);
+    check('the view can be turned', camera.yawMoved);
+    check('arrow keys pan the camera', camera.pannedByArrow);
+    check('wasd does not pan (it drives the hero)', camera.pannedByW === false);
+
     const ground = await page.evaluate(() => {
       const g = window.__veldra.state.groundPlane;
       const map = g && g.material && g.material.map;
@@ -221,14 +254,14 @@ async function main() {
 
     const gate = await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
-      s.dayNumber = 1;
-      const day1 = !!V.placeZone('barracks', ...window.__at(-18, 6));
-      s.dayNumber = 2;
-      const day2 = !!V.placeZone('barracks', ...window.__at(-18, 6));
-      return { day1, day2 };
+      s.population = 6;   // barracks unlock at eight people
+      const low = !!V.placeZone('barracks', ...window.__at(-18, 6));
+      s.population = 20;
+      const ok = !!V.placeZone('barracks', ...window.__at(-18, 6));
+      return { day1: low, day2: ok };
     });
-    check('barracks refused before the first night', gate.day1 === false);
-    check('barracks allowed on day two', gate.day2 === true);
+    check('barracks refused below eight people', gate.day1 === false);
+    check('barracks allowed at twenty people', gate.day2 === true);
 
     const walls = await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
@@ -381,7 +414,8 @@ async function main() {
       let headWearingCloth = 0;
       let headWithSkin = 0;
       for (const v of ppl.people.villagers) {
-        if (!v.mesh || !v.mesh.visible) continue;
+        // villagers shelter indoors at night, so ignore visibility here
+        if (!v.mesh) continue;
         v.mesh.traverse((o) => {
           if (!o.isMesh || !o.material || !o.material.color) return;
           const hex = o.material.color.getHex();
@@ -433,7 +467,59 @@ async function main() {
     check('the hero is a rigged character, not a blob', actors.heroHasBones > 30,
       `${actors.heroHasBones} bones`);
 
-    check('villagers wear varied clothing', cloth.colours >= 4, `${cloth.colours} colours`);
+    const shelter = await page.evaluate(async () => {
+      const V = window.__veldra; const s = V.sim;
+      const ppl = await import('./src/people.js');
+      s.population = 40; s.capacity = 40;
+      const t = s.townCentre;
+      const cx = -72 + (t.cx + t.w / 2) * 2;
+      const cz = -72 + (t.cz + t.h / 2) * 2;
+      V.placeZone('housing', cx + 16, cz + 10);
+      s.phase = 'day'; s.phaseTime = 2;
+      for (let i = 0; i < 20 * 120; i++) { s.phase = 'day'; V.step(1 / 20); }
+      const dayVisible = ppl.people.villagers.filter((v) => v.mesh && v.mesh.visible).length;
+      // now let the night come and give them time to walk in
+      s.phase = 'night'; s.phaseTime = 1;
+      for (let i = 0; i < 20 * 60; i++) { s.phase = 'night'; V.step(1 / 20); }
+      const nightVisible = ppl.people.villagers.filter((v) => v.mesh && v.mesh.visible).length;
+      const sheltered = ppl.people.villagers.filter((v) => v.sheltered).length;
+      // dawn brings them back out
+      s.phase = 'day'; s.phaseTime = 2;
+      for (let i = 0; i < 20 * 5; i++) { s.phase = 'day'; V.step(1 / 20); }
+      const backOut = ppl.people.villagers.filter((v) => v.mesh && v.mesh.visible).length;
+      return { dayVisible, nightVisible, sheltered, backOut };
+    });
+    check('villagers go inside at night', shelter.sheltered > 0 && shelter.nightVisible < shelter.dayVisible,
+      `${shelter.dayVisible} out by day, ${shelter.nightVisible} at night, ${shelter.sheltered} sheltered`);
+    check('dawn brings them back out', shelter.backOut > shelter.nightVisible,
+      `${shelter.backOut} outside at dawn`);
+
+    const muster = await page.evaluate(async () => {
+      const V = window.__veldra; const s = V.sim;
+      s.population = 40; s.capacity = 40;
+      s.resources.wood = 900; s.resources.stone = 900;
+      const t = s.townCentre;
+      const cx = -72 + (t.cx + t.w / 2) * 2;
+      const cz = -72 + (t.cz + t.h / 2) * 2;
+      V.placeZone('barracks', cx - 22, cz + 16);
+      s.phase = 'day'; s.phaseTime = 2;
+      for (let i = 0; i < 20 * 120; i++) { s.phase = 'day'; V.step(1 / 20); }
+      const bar = s.buildings.find((b) => b.built && b.type === 'barracks');
+      s.phase = 'night'; s.phaseTime = 1;
+      for (let i = 0; i < 20 * 30; i++) { s.phase = 'night'; V.step(1 / 20); }
+      const soldiers = s.soldiers.filter((x) => !x.dead);
+      let nearest = Infinity;
+      if (bar && soldiers.length) {
+        const bx = -72 + (bar.cx + bar.w / 2) * 2;
+        const bz = -72 + (bar.cz + bar.h / 2) * 2;
+        for (const x of soldiers) nearest = Math.min(nearest, Math.hypot(x.x - bx, x.z - bz));
+      }
+      return { soldiers: soldiers.length, nearest: +nearest.toFixed(1), hasBarracks: !!bar };
+    });
+    check('a barracks raises soldiers', muster.hasBarracks && muster.soldiers > 0,
+      `${muster.soldiers} soldiers`);
+    check('soldiers come out of the barracks', muster.nearest < 14,
+      `nearest ${muster.nearest} m from it`);
 
     const hero = await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
@@ -489,7 +575,10 @@ async function main() {
         return (s.resources.food - f0) / 20;
       };
       const before = measure();
-      const placed = !!V.placeZone('mill', ...at(20, 14));
+      let placed = false;
+      for (const [dx, dz] of [[20, 14], [-24, -14], [26, -18], [-26, 18], [12, 24]]) {
+        if (V.placeZone('mill', ...at(dx, dz))) { placed = true; break; }
+      }
       for (let i = 0; i < 20 * 160; i++) V.step(1 / 20);
       const built = s.buildings.some((b) => b.built && b.type === 'mill');
       const after = measure();

@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL, HERO, MAP, RESEARCH } from './config.js';
-import { initWorld, state, pickGround, panCamera, audio, updateCamera, scatterResources, terrainHeight, followTarget, makeRng, showCandidates, rotateBy } from './world.js';
+import { initWorld, state, pickGround, panCamera, audio, updateCamera, zoomBy, scatterResources, terrainHeight, followTarget, makeRng, showCandidates, rotateBy } from './world.js';
 import {
   sim, initSim, placeZone, canPlace, updateSim, phaseLength,
   message, cellCentre, worldToCell, builders, setPhase, zoneDims, zoneUnlocked, unlockText,
@@ -234,6 +234,8 @@ async function startFromSave(canvas, data) {
 function bindRotateButtons() {
   el('rot-left').addEventListener('click', () => rotateBy(-Math.PI / 8));
   el('rot-right').addEventListener('click', () => rotateBy(Math.PI / 8));
+  el('zoom-in').addEventListener('click', () => zoomBy(-0.18));
+  el('zoom-out').addEventListener('click', () => zoomBy(0.18));
   el('brush-rot').addEventListener('click', () => {
     brushRot = (brushRot + 1) % 4;
     message(`Facing ${['north', 'east', 'south', 'west'][brushRot]}`, 'info');
@@ -584,6 +586,9 @@ function bindInput(canvas) {
       ? 'Demolish: click a building to remove it and recover half its cost'
       : HINT; return; }
     if (k === ' ') { togglePause(); e.preventDefault(); return; }
+    // camera: [ and ] turn the view, since q/e/r/f belong to the hero
+    if (k === '[') { rotateBy(-Math.PI / 8); return; }
+    if (k === ']') { rotateBy(Math.PI / 8); return; }
     if (k === ',' || k === '-') setSpeed(Math.max(1, sim.speed - 1));
     if (k === '.' || k === '=') setSpeed(Math.min(3, sim.speed + 1));
   });

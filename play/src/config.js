@@ -112,7 +112,7 @@ export const ZONES = {
     hp: [600, 600, 600], buildSeconds: 40,
   },
   tower: {
-    label: 'Watchtower', key: '0', footprint: [3, 3], colour: 0x777777, heightCap: 13,
+    label: 'Watchtower', key: 'o', footprint: [3, 3], colour: 0x777777, heightCap: 13,
     cost: { stone: 40, wood: 20 }, output: {}, cat: 'mil',
     models: ['WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2', 'WatchTower_FirstAge_Level2'],
     modelsAge2: ['WatchTower_SecondAge_Level1', 'WatchTower_SecondAge_Level2', 'WatchTower_SecondAge_Level3'],
@@ -138,7 +138,7 @@ export const UNLOCKS = {
   mill: { need: 'farm', count: 2, text: 'after 2 farms' },
   goldmine: { need: 'pop', count: 20, text: 'at 20 people' },
   storage: { need: 'pop', count: 12, text: 'at 12 people' },
-  barracks: { need: 'day', count: 2, text: 'after the first night' },
+  barracks: { need: 'pop', count: 8, text: 'at 8 people' },
   wall: { need: 'pop', count: 10, text: 'at 10 people' },
   gate: { need: 'wall', count: 4, text: 'after 4 walls' },
   archery: { need: 'day', count: 3, text: 'on day 3' },

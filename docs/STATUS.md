@@ -243,6 +243,13 @@ Last updated: 3 December 2026.
 | 176 | Fixed: walls could not be rotated. The R key was consumed by the hero ability branch before the brush-rotate line was ever reached. R now rotates the armed brush and only casts when nothing is armed; a duplicate Space handler is gone | Done | `play/src/main.js` | pushed |
 | 177 | Four checks: heads carry skin not clothing, enemies are not one blob, the hero is rigged, and the site props load | Done | `tools/test.mjs` | pushed |
 
+| 178 | Audit of input collisions: the watchtower shared hotkey `0` with the gold mine so it was unreachable, WASD panned the camera as well as driving the hero, and camera rotation was on q/e which the ability handler swallowed. All three fixed: tower on `o`, arrows pan, `[` `]` rotate | Done | `play/src/config.js`, `play/src/world.js`, `play/src/main.js` | pushed |
+| 179 | Camera: zoom range 12–260 m widened to 8–400 m, on-screen +/− buttons, arrow-key panning, and `[` `]` rotation | Done | `play/src/world.js`, `play/index.html` | pushed |
+| 180 | Fluid motion: a villager within 42 m animates every simulation step again instead of every second one, which is what the earlier performance throttle cost | Done | `play/src/people.js` | pushed |
+| 181 | Soldiers muster from their barracks and archery range, not out of the town centre. Barracks unlock at eight people instead of after the first night, so there can be soldiers on night one | Done | `play/src/sim.js`, `play/src/config.js` | pushed |
+| 182 | Villagers go inside at night and come back out at dawn. Measured: 28 outside by day, 14 at night with 17 sheltered, 31 outside again at dawn | Done | `play/src/people.js` | pushed |
+| 183 | Seven checks cover the above: sheltering, the dawn return, a barracks raising soldiers within 14 m of itself, zoom range, rotation, arrow panning, and WASD not panning | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

@@ -717,13 +717,23 @@ function maintainGarrison() {
   const cx = -GRID.half + (t.cx + t.w / 2) * GRID.cellSize;
   const cz = -GRID.half + (t.cz + t.h / 2) * GRID.cellSize;
 
-  if (sCount < sCap && sim.population > 3) {
+  // a garrison comes out of its military building, not out of thin air
+  const muster = (type) => {
+    const list = sim.buildings.filter((b) => b.built && b.type === type);
+    if (!list.length) return { x: cx, z: cz };
+    const b = list[Math.floor(Math.random() * list.length)];
+    const p = cellCentre(b.cx + b.w / 2 - 0.5, b.cz + b.h / 2 - 0.5);
     const a = Math.random() * Math.PI * 2;
-    sim.soldiers.push(makeSoldier('soldier', cx + Math.cos(a) * 8, cz + Math.sin(a) * 8));
+    const r = Math.max(b.w, b.h) * GRID.cellSize * 0.5 + 2;
+    return { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r };
+  };
+  if (sCount < sCap && sim.population > 3) {
+    const at = muster('barracks');
+    sim.soldiers.push(makeSoldier('soldier', at.x, at.z));
   }
   if (aCount < aCap && sim.population > 5) {
-    const a = Math.random() * Math.PI * 2;
-    sim.soldiers.push(makeSoldier('archer', cx + Math.cos(a) * 11, cz + Math.sin(a) * 11));
+    const at = muster('archery');
+    sim.soldiers.push(makeSoldier('archer', at.x, at.z));
   }
 }
 

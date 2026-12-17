@@ -5,7 +5,7 @@ import { state, model, terrainHeight, fitCharacter, worldToCell } from './world.
 import { makeAnimator } from './anim.js';
 
 const MAX_VILLAGERS = 34;
-const ANIM_RADIUS = 55;   // beyond this a villager holds its pose
+const ANIM_RADIUS = 42;   // inside this a villager animates every step
 const ANIM_EVERY = 2;     // mixers advance every second step, with the time owed
 let animTick = 0;
 const WALK = 1.7;
@@ -107,6 +107,19 @@ export function stepPeople(dt, sim) {
       pickTarget(v, sim, night);
     }
 
+    // Inside a house for the night: nothing to draw, nothing to hit.
+    if (v.sheltered) {
+      if (night) {
+        if (v.mesh.visible) v.mesh.visible = false;
+        continue;
+      }
+      v.sheltered = false;
+      v.mesh.visible = true;
+      v.x = v.shelterX;
+      v.z = v.shelterZ;
+      pickTarget(v, sim, night);
+    }
+
     const dx = v.tx - v.x, dz = v.tz - v.z;
     const dist = Math.hypot(dx, dz);
 
@@ -130,20 +143,28 @@ export function stepPeople(dt, sim) {
       v.z = nz;
       v.mesh.rotation.y = Math.atan2(dx, dz);
       v.bob += dt * 9;
+    } else if (night) {
+      // reached the door: go inside until dawn
+      v.sheltered = true;
+      v.shelterX = v.x;
+      v.shelterZ = v.z;
+      v.mesh.visible = false;
+      continue;
     } else {
-      v.wait = night ? 2 + Math.random() * 3 : 0.6 + Math.random() * 2.4;
+      v.wait = 0.6 + Math.random() * 2.4;
       pickTarget(v, sim, night);
     }
 
-    // Skinning is the whole cost of the crowd, so a villager well outside the
-    // view keeps its pose instead of advancing its mixer every step.
+    // Skinning is the whole cost of the crowd. A villager near the camera
+    // animates every step so the walk reads as motion; one far away holds a pose.
     if (v.anim) {
       const cam = state.cameraTarget;
-      const far = cam && Math.hypot(v.x - cam.x, v.z - cam.z) > ANIM_RADIUS;
+      const distCam = cam ? Math.hypot(v.x - cam.x, v.z - cam.z) : 0;
+      const near = distCam < ANIM_RADIUS;
       const moving = v.wait <= 0 && dist > 0.6;
-      if (!far && animate) {
+      if (near || animate) {
         v.anim.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, Math.min(1.6, Math.max(0.6, v.speed / 1.7)));
-        v.anim.update(animDt);
+        v.anim.update(near ? dt : animDt);
       }
     }
     v.mesh.position.set(v.x, terrainHeight(v.x, v.z), v.z);

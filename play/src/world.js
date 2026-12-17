@@ -543,7 +543,7 @@ function setupCameraControls(canvas) {
     if (touches.size === 2 && pinchDist > 0) {
       const [a, b] = [...touches.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
-      state.cameraDistance = THREE.MathUtils.clamp(pinchStart * (pinchDist / Math.max(d, 1)), 12, 200);
+      state.cameraDistance = THREE.MathUtils.clamp(pinchStart * (pinchDist / Math.max(d, 1)), 8, 400);
       const ang = Math.atan2(b.y - a.y, b.x - a.x);
       let delta = ang - twistStart;
       while (delta > Math.PI) delta -= Math.PI * 2;
@@ -576,10 +576,12 @@ export function panCamera(dt) {
   const right = new THREE.Vector3(Math.cos(state.cameraYaw), 0, -Math.sin(state.cameraYaw));
   const fwd = new THREE.Vector3(Math.sin(state.cameraYaw), 0, Math.cos(state.cameraYaw));
   let moved = false;
-  if (k.has('w') || k.has('arrowup')) { state.cameraTarget.addScaledVector(fwd, -speed); moved = true; }
-  if (k.has('s') || k.has('arrowdown')) { state.cameraTarget.addScaledVector(fwd, speed); moved = true; }
-  if (k.has('a') || k.has('arrowleft')) { state.cameraTarget.addScaledVector(right, -speed); moved = true; }
-  if (k.has('d') || k.has('arrowright')) { state.cameraTarget.addScaledVector(right, speed); moved = true; }
+  // Arrow keys pan the camera. WASD drives the hero, and using both for the
+  // camera made the two fight each other.
+  if (k.has('arrowup')) { state.cameraTarget.addScaledVector(fwd, -speed); moved = true; }
+  if (k.has('arrowdown')) { state.cameraTarget.addScaledVector(fwd, speed); moved = true; }
+  if (k.has('arrowleft')) { state.cameraTarget.addScaledVector(right, -speed); moved = true; }
+  if (k.has('arrowright')) { state.cameraTarget.addScaledVector(right, speed); moved = true; }
   if (moved) { clampTarget(); updateCamera(); }
 }
 
@@ -601,7 +603,7 @@ export function rotateBy(rad) {
 }
 
 export function zoomBy(factor) {
-  state.cameraDistance = THREE.MathUtils.clamp(state.cameraDistance * (1 + factor), 12, 260);
+  state.cameraDistance = THREE.MathUtils.clamp(state.cameraDistance * (1 + factor), 8, 400);
   updateCamera();
 }
 
