@@ -22,6 +22,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write   # the kit's screenshot job needs it; a callee cannot exceed the caller
 
 concurrency:
   group: build
@@ -40,3 +41,4 @@ jobs:
       contents: write
       pages: write
       id-token: write
+      actions: write   # the kit's screenshot job needs it
