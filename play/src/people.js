@@ -23,7 +23,8 @@ function makeVillager(i) {
   const name = i % 2 === 0 ? 'Male_Peasant' : 'Female_Peasant';
   const m = model(name);
   if (!m) return null;
-  fitCharacter(m, 2.1);
+  const child = i % 4 === 3;
+  fitCharacter(m, child ? 1.25 : 2.1);
   const cloth = CLOTH[i % CLOTH.length];
   m.traverse((o) => {
     if (!o.isMesh) return;
@@ -44,16 +45,30 @@ export function initPeople() {
   for (let i = 0; i < MAX_VILLAGERS; i++) {
     const mesh = makeVillager(i);
     if (!mesh) continue;
+    const child = i % 4 === 3;
     people.villagers.push({
       mesh, anim: makeAnimator(mesh), x: 0, z: 0, tx: 0, tz: 0, wait: Math.random() * 2,
-      speed: WALK * (0.8 + Math.random() * 0.5), bob: Math.random() * 6.28,
-      visible: false,
+      // children run; adults walk to their work
+      speed: (child ? WALK * 1.5 : WALK) * (0.85 + Math.random() * 0.3),
+      bob: Math.random() * 6.28, visible: false, child, job: null, workFor: 0,
     });
   }
   people.ready = true;
 }
 
-function pickTarget(v, sim, night) {
+// Where a villager stands to do the job. A worker stands at the edge of the
+// building, not inside it, and faces the work.
+const JOB_BUILDINGS = ['lumber', 'quarry', 'mine', 'farm', 'goldmine', 'storage', 'market', 'barracks', 'archery'];
+
+function jobSpot(b) {
+  const bx = -72 + (b.cx + b.w / 2) * 2;
+  const bz = -72 + (b.cz + b.h / 2) * 2;
+  const r = Math.max(b.w, b.h) * 1 + 1.2;
+  const a = Math.random() * Math.PI * 2;
+  return { x: bx + Math.cos(a) * r, z: bz + Math.sin(a) * r };
+}
+
+export function pickTarget(v, sim, night) {
   const t = sim.townCentre;
   const cx = -72 + (t.cx + t.w / 2) * 2;
   const cz = -72 + (t.cz + t.h / 2) * 2;
@@ -74,6 +89,42 @@ function pickTarget(v, sim, night) {
     return;
   }
 
+  // Children play near the centre and never take a job.
+  if (v.child) {
+    v.job = null;
+    const a = Math.random() * Math.PI * 2;
+    const r = 3 + Math.random() * 9;
+    v.tx = cx + Math.cos(a) * r;
+    v.tz = cz + Math.sin(a) * r;
+    return;
+  }
+
+  // Adults work at whatever the town has built. A barracks draws recruits:
+  // the garrison is raised by people walking in and training, not by magic.
+  const military = sim.buildings.filter((b) => b.built && (b.type === 'barracks' || b.type === 'archery'));
+  const underStrength = sim.soldiers.filter((s) => !s.dead).length < (sim.soldierCap || 0);
+  if (military.length && underStrength && Math.random() < 0.35) {
+    const b = military[Math.floor(Math.random() * military.length)];
+    v.job = 'train';
+    const spot = jobSpot(b);
+    v.tx = spot.x;
+    v.tz = spot.z;
+    v.workFor = 4 + Math.random() * 4;
+    return;
+  }
+  const workplaces = sim.buildings.filter((b) => b.built && JOB_BUILDINGS.includes(b.type));
+  if (workplaces.length) {
+    const b = workplaces[Math.floor(Math.random() * workplaces.length)];
+    v.job = b.type;
+    const spot = jobSpot(b);
+    v.tx = spot.x;
+    v.tz = spot.z;
+    v.workFor = 3 + Math.random() * 5;
+    return;
+  }
+
+  // Nothing built to work at: wander, which is the only option left.
+  v.job = null;
   const a = Math.random() * Math.PI * 2;
   const r = 4 + Math.random() * 16;
   v.tx = cx + Math.cos(a) * r;
@@ -151,7 +202,12 @@ export function stepPeople(dt, sim) {
       v.mesh.visible = false;
       continue;
     } else {
-      v.wait = 0.6 + Math.random() * 2.4;
+      if (!v.child && v.job) {
+        // arrived at the workplace: stand and work the shift
+        v.wait = v.workFor || 4;
+      } else {
+        v.wait = v.child ? 0.4 + Math.random() * 0.8 : 0.6 + Math.random() * 2.4;
+      }
       pickTarget(v, sim, night);
     }
 
@@ -162,8 +218,11 @@ export function stepPeople(dt, sim) {
       const distCam = cam ? Math.hypot(v.x - cam.x, v.z - cam.z) : 0;
       const near = distCam < ANIM_RADIUS;
       const moving = v.wait <= 0 && dist > 0.6;
+      // standing at a workplace is a job, not idling
+      const working = !v.child && v.job && !moving;
+      const clip = working ? 'Interact' : moving ? 'Jog_Fwd_Loop' : 'Idle_Loop';
       if (near || animate) {
-        v.anim.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, Math.min(1.6, Math.max(0.6, v.speed / 1.7)));
+        v.anim.play(clip, 0.18, Math.min(1.6, Math.max(0.6, v.speed / 1.7)));
         v.anim.update(near ? dt : animDt);
       }
     }

@@ -710,6 +710,8 @@ function maintainGarrison() {
     if (b.type === 'barracks') sCap += (ZONES.barracks.soldierCap[b.tier] || 4) + mods().muster;
     if (b.type === 'archery') aCap += ZONES.archery.archerCap[b.tier] || 4;
   }
+  // the crowd needs to know whether the garrison is short of people
+  sim.soldierCap = sCap + aCap;
   const alive = sim.soldiers.filter((s) => !s.dead);
   const sCount = alive.filter((s) => s.kind === 'soldier').length;
   const aCount = alive.filter((s) => s.kind === 'archer').length;

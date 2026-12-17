@@ -259,6 +259,11 @@ Last updated: 3 December 2026.
 | 189 | Fixed: `Build + deploy` failed at startup on every push. The kit's screenshot job declares `actions: write`, and a reusable workflow cannot exceed its caller, so GitHub rejected the call before any job began. The caller now grants it | Done | `.github/workflows/build-apps.yml` | pushed |
 | 190 | The pipeline builds and releases again: `app-latest` carries Veldra-linux, Veldra-portable.exe and Veldra.apk, from the same commit as the deployed game | Verified | — | pushed |
 
+| 191 | Villagers have roles. One in four is a child — smaller, faster, and they only play near the centre. Adults walk to a built workplace and work a shift there, using the Interact clip, instead of drifting at random | Done | `play/src/people.js` | pushed |
+| 192 | Jobs follow what the town has built: lumber camp, quarry, mine, farm, gold mine, warehouse, market, barracks and archery range. Wandering is the last branch, reached only when nothing is built | Done | `play/src/people.js` | pushed |
+| 193 | Recruits walk to a barracks or archery range when the garrison is under strength, so soldiers are raised by people going to train | Done | `play/src/people.js`, `play/src/sim.js` | pushed |
+| 194 | Six checks: children exist and are smaller, adults take jobs, nothing built means wandering, a workplace is taken, children never take a job | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

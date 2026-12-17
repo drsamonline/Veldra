@@ -489,6 +489,63 @@ async function main() {
     check('the hero is a rigged character, not a blob', actors.heroHasBones > 30,
       `${actors.heroHasBones} bones`);
 
+    const roles = await page.evaluate(async () => {
+      const V = window.__veldra; const s = V.sim;
+      const ppl = await import('./src/people.js');
+      s.population = 40; s.capacity = 40;
+      s.resources.wood = 1200; s.resources.stone = 1200;
+      const t = s.townCentre;
+      const cx = -72 + (t.cx + t.w / 2) * 2;
+      const cz = -72 + (t.cz + t.h / 2) * 2;
+      const at = (dx, dz) => [cx + dx, cz + dz];
+      V.placeZone('lumber', ...at(-24, -18));
+      V.placeZone('farm', ...at(-8, -22));
+      V.placeZone('housing', ...at(16, 10));
+      s.phase = 'day'; s.phaseTime = 2;
+      for (let i = 0; i < 20 * 150; i++) { s.phase = 'day'; V.step(1 / 20); }
+      const shown = ppl.people.villagers.filter((v) => v.mesh && v.mesh.visible);
+      const kids = shown.filter((v) => v.child);
+      const adults = shown.filter((v) => !v.child);
+      const working = adults.filter((v) => v.job);
+      const kidHeight = kids.length ? kids[0].mesh.scale.x : 0;
+      const adultHeight = adults.length ? adults[0].mesh.scale.x : 0;
+      return {
+        shown: shown.length, kids: kids.length, adults: adults.length,
+        working: working.length, jobs: [...new Set(working.map((v) => v.job))],
+        kidSmaller: kidHeight < adultHeight,
+      };
+    });
+    check('the crowd includes children', roles.kids > 0 && roles.kids < roles.adults,
+      `${roles.kids} children, ${roles.adults} adults`);
+    check('children are smaller than adults', roles.kidSmaller);
+    check('adults take jobs when there is work', roles.working > 0 && roles.working >= roles.adults * 0.5,
+      `${roles.working}/${roles.adults} at ${roles.jobs.join(', ')}`);
+
+    const fallback = await page.evaluate(async () => {
+      const ppl = await import('./src/people.js');
+      const mk = () => ({ x: 0, z: 0, tx: 0, tz: 0, child: false, job: null, workFor: 0 });
+      const town = { townCentre: { cx: 34, cz: 34, w: 4, h: 4 }, buildings: [], soldiers: [], soldierCap: 0 };
+      const empty = mk();
+      ppl.pickTarget(empty, town, false);
+      const withWork = mk();
+      ppl.pickTarget(withWork, {
+        townCentre: town.townCentre,
+        soldiers: [], soldierCap: 0,
+        buildings: [{ built: true, type: 'lumber', cx: 20, cz: 20, w: 3, h: 3, tier: 0 }],
+      }, false);
+      const kid = mk();
+      kid.child = true;
+      ppl.pickTarget(kid, {
+        townCentre: town.townCentre,
+        soldiers: [], soldierCap: 0,
+        buildings: [{ built: true, type: 'lumber', cx: 20, cz: 20, w: 3, h: 3, tier: 0 }],
+      }, false);
+      return { emptyJob: empty.job, workJob: withWork.job, kidJob: kid.job };
+    });
+    check('with nothing built they wander', fallback.emptyJob === null);
+    check('with a workplace they take the job', fallback.workJob === 'lumber');
+    check('children never take a job', fallback.kidJob === null);
+
     const shelter = await page.evaluate(async () => {
       const V = window.__veldra; const s = V.sim;
       const ppl = await import('./src/people.js');
