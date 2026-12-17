@@ -236,6 +236,13 @@ Last updated: 3 December 2026.
 | 170 | Interactive QA pass with rendering on: mission 3 played from dusk into night, enemies spawned, no console errors, and the screenshot confirmed the log-pile lumber camp and three house shapes | Verified | — | pushed |
 | 171 | Garrison re-checked after the QA run showed no soldiers: a built barracks raises four at night. The earlier zero was a barracks still under construction, not a fault | Verified | — | pushed |
 
+| 172 | Real faces: the hood was a solid dome with no face. A head is now cut from the base character by bone weight — vertices the Head bone drives — and grafted onto every human, tinted to skin. A bounding-box cut had dragged the arms in; the skin weights do not | Done | `play/src/world.js` | pushed |
+| 173 | Enemies are real creatures: Wolf for raiders, Fox for swarms, Husky for beasts, Bull for brutes. Only the flier keeps the floating shape | Done | `play/src/config.js` | pushed |
+| 174 | Fixed: the hero was a sphere. It is a rigged ranger in the class colour, 65 bones | Done | `play/src/hero.js` | pushed |
+| 175 | Exploration sites are real objects — a crate stack, a mountain, a barrel, a mine mouth — each on a coloured finder ring | Done | `play/src/hero.js` | pushed |
+| 176 | Fixed: walls could not be rotated. The R key was consumed by the hero ability branch before the brush-rotate line was ever reached. R now rotates the armed brush and only casts when nothing is armed; a duplicate Space handler is gone | Done | `play/src/main.js` | pushed |
+| 177 | Four checks: heads carry skin not clothing, enemies are not one blob, the hero is rigged, and the site props load | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

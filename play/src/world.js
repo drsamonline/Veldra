@@ -31,7 +31,10 @@ const MODEL_NAMES = [
   'Temple_SecondAge_Level1', 'Temple_SecondAge_Level2', 'Temple_SecondAge_Level3',
   'Archery_SecondAge_Level1', 'Archery_SecondAge_Level2', 'Archery_SecondAge_Level3', 'Barracks_SecondAge_Level1', 'Barracks_SecondAge_Level2', 'Barracks_SecondAge_Level3', 'Farm_SecondAge_Level1', 'Farm_SecondAge_Level2', 'Farm_SecondAge_Level3', 'Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2', 'Houses_SecondAge_1_Level3', 'Market_SecondAge_Level1', 'Market_SecondAge_Level2', 'Market_SecondAge_Level3', 'Storage_SecondAge_Level1', 'Storage_SecondAge_Level2', 'Storage_SecondAge_Level3', 'TownCenter_SecondAge_Level1', 'TownCenter_SecondAge_Level2', 'TownCenter_SecondAge_Level3', 'Wall_SecondAge', 'WatchTower_SecondAge_Level1', 'WatchTower_SecondAge_Level2', 'WatchTower_SecondAge_Level3', 'Windmill_SecondAge',
   'Wall_FirstAge', 'WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2',
-  'Resource_Tree1', 'Resource_Rock_1', 'Resource_Gold_1', 'Logs', 'Mine', 'Enemy_Small', 'Wolf',
+  'Resource_Tree1', 'Resource_Rock_1', 'Resource_Gold_1', 'Logs',
+  'Wolf', 'Fox', 'Bull', 'Stag', 'Husky', 'Deer',
+  'Crate', 'Crate_Stack1', 'Barrel', 'Mountain_Single',
+  'Superhero_Male_FullBody', 'Superhero_Female_FullBody', 'Mine', 'Enemy_Small', 'Wolf',
   'Male_Peasant', 'Female_Peasant', 'Male_Ranger', 'Female_Ranger',
 ];
 
@@ -213,17 +216,67 @@ export function fitCharacter(obj, targetHeight) {
 // The base character carries a head, but it is welded into one body mesh and
 // clipping it leaves shoulder patches. The ranger's hooded head is a separate
 // part on the same rig and grafts cleanly, so every human wears one.
-const HOOD_HEAD = {
-  Male_Peasant: 'Male_Ranger',
-  Female_Peasant: 'Female_Ranger',
-  Male_Ranger: 'Male_Ranger',
-  Female_Ranger: 'Female_Ranger',
+const FACE_HEAD = {
+  Male_Peasant: 'Superhero_Male_FullBody',
+  Female_Peasant: 'Superhero_Female_FullBody',
+  Male_Ranger: 'Superhero_Male_FullBody',
+  Female_Ranger: 'Superhero_Female_FullBody',
 };
+const HEAD_BONES = /^(Head|neck_01)$/i;
 
-function bindPart(geometry, material, source, skeleton) {
+// The head is welded into one body mesh, and a bounding-box clip drags the arms
+// in with it because they sit at shoulder height in the bind pose. The skin
+// weights know better: a head vertex is the one the Head bone drives.
+function extractHeadByBones(mesh) {
+  const geo = mesh.geometry;
+  const skinIndex = geo.attributes.skinIndex;
+  const skinWeight = geo.attributes.skinWeight;
+  if (!skinIndex || !skinWeight) return null;
+  const skeleton = mesh.skeleton;
+  const headJoints = new Set();
+  skeleton.bones.forEach((b, i) => { if (HEAD_BONES.test(b.name)) headJoints.add(i); });
+  if (!headJoints.size) return null;
+
+  const pos = geo.attributes.position;
+  const idx = geo.index;
+  const count = idx ? idx.count : pos.count;
+  const keep = [];
+  const dominated = (v) => {
+    let best = -1;
+    let bestW = 0;
+    for (let k = 0; k < 4; k++) {
+      const w = skinWeight.getComponent(v, k);
+      if (w > bestW) { bestW = w; best = skinIndex.getComponent(v, k); }
+    }
+    return headJoints.has(best);
+  };
+  for (let i = 0; i < count; i += 3) {
+    const a = idx ? idx.getX(i) : i;
+    const b = idx ? idx.getX(i + 1) : i + 1;
+    const c = idx ? idx.getX(i + 2) : i + 2;
+    if (dominated(a) && dominated(b) && dominated(c)) keep.push(a, b, c);
+  }
+  if (!keep.length) return null;
+
+  const out = new THREE.BufferGeometry();
+  for (const name of Object.keys(geo.attributes)) {
+    const src = geo.attributes[name];
+    const size = src.itemSize;
+    const arr = new Float32Array(keep.length * size);
+    for (let i = 0; i < keep.length; i++) {
+      for (let k = 0; k < size; k++) arr[i * size + k] = src.array[keep[i] * size + k];
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, size));
+  }
+  return out;
+}
+
+function bindPart(geometry, material, source, skeleton, bindMatrix) {
   const mesh = new THREE.SkinnedMesh(geometry, material);
   mesh.bindMode = source.bindMode;
-  mesh.bind(skeleton, source.bindMatrix);
+  // Bind in the host's space: the source's bind matrix belongs to a different
+  // rest pose and leaves the head floating above the neck.
+  mesh.bind(skeleton, bindMatrix || source.bindMatrix);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
@@ -239,8 +292,16 @@ function graftHead(character, sourceName) {
 
   let added = 0;
   src.traverse((o) => {
-    if (!(o.isSkinnedMesh || o.isMesh) || !/head/i.test(o.name)) return;
-    const head = bindPart(o.geometry, o.material, o, target.skeleton);
+    if (!o.isSkinnedMesh) return;
+    // eyes, brows and hair are already small separate meshes; take them whole
+    const isDetail = /eye|brow|hair/i.test(o.name);
+    const geometry = isDetail ? o.geometry : extractHeadByBones(o);
+    if (!geometry) return;
+    // the base character's material is near-white; warm it to a skin tone so the
+    // face does not read as a mask
+    const mat = o.material ? o.material.clone() : null;
+    if (mat && mat.color) mat.color.setHex(/eye|brow/i.test(o.name) ? 0x4a3b30 : 0xd9a97e);
+    const head = bindPart(geometry, mat, o, target.skeleton, target.bindMatrix);
     head.name = 'GraftedHead';
     character.add(head);
     added += 1;
@@ -248,8 +309,9 @@ function graftHead(character, sourceName) {
   return added;
 }
 
-// A villager is six skinned meshes on one skeleton. Parts that share a material
-// merge into a single mesh, which halves the skinned draw calls for the crowd.
+// A villager is several skinned meshes on one skeleton. Parts that share a
+// material and an attribute set merge into a single mesh, which halves the
+// skinned draw calls for the crowd.
 function mergeSharedParts(character) {
   const groups = new Map();
   const attrs = (g) => Object.keys(g.attributes).sort().join(',');
@@ -294,7 +356,7 @@ export function model(name) {
   let skinned = false;
   m.traverse((o) => { if (o.isSkinnedMesh) skinned = true; });
   const out = skinned ? skeletonClone(m) : m.clone(true);
-  if (HOOD_HEAD[name]) graftHead(out, HOOD_HEAD[name]);
+  if (FACE_HEAD[name]) graftHead(out, FACE_HEAD[name]);
   if (skinned) mergeSharedParts(out);
   return out;
 }

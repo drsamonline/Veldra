@@ -52,7 +52,8 @@ export function initHero(classId, spawn) {
   hero.z = spawn ? spawn.z : 0;
   hero.home = { x: hero.x, z: hero.z };
 
-  const m = model('Enemy_Small');
+  // a person, not a blob: the hero is a rigged ranger in the class colour
+  const m = model(hero.cls === 'wanderer' ? 'Female_Ranger' : 'Male_Ranger');
   if (m) {
     fitCharacter(m, 2.0);
     m.traverse((o) => {
@@ -279,15 +280,41 @@ export function placeSites(rng, onTake) {
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
     const kind = kinds[Math.floor(rng() * kinds.length)];
 
-    const geo = new THREE.CylinderGeometry(0.5, 0.9, 2.2, 6);
-    const mat = new THREE.MeshStandardMaterial({
-      color: kind === 'ruin' ? 0x8a7ad0 : kind === 'lair' ? 0x9a4a4a : kind === 'survivors' ? 0x5aa0d0 : 0xd8a84e,
-      emissive: kind === 'ruin' ? 0x3a2a70 : 0x402010,
-      emissiveIntensity: 0.6,
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(x, terrainHeight(x, z) + 1.1, z);
-    state.scene.add(mesh);
+    // A real object marks the place, with a low glowing ring so it can be found
+    // from the game camera.
+    const SITE_MODEL = {
+      cache: 'Crate_Stack1',
+      ruin: 'Mountain_Single',
+      survivors: 'Barrel',
+      lair: 'Mine',
+    };
+    const SITE_TINT = { cache: 0xd8a84e, ruin: 0x8a7ad0, survivors: 0x5aa0d0, lair: 0x9a4a4a };
+    const group = new THREE.Group();
+    group.position.set(x, terrainHeight(x, z), z);
+    const body = model(SITE_MODEL[kind]);
+    if (body) {
+      fitCharacter(body, kind === 'ruin' ? 3.4 : 2.0);
+      body.traverse((o) => {
+        if (o.isMesh && o.material) {
+          o.material = o.material.clone();
+          o.material.emissive = new THREE.Color(SITE_TINT[kind]);
+          o.material.emissiveIntensity = 0.25;
+        }
+      });
+      group.add(body);
+    }
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(1.6, 2.1, 20),
+      new THREE.MeshBasicMaterial({
+        color: SITE_TINT[kind], transparent: true, opacity: 0.55,
+        side: THREE.DoubleSide, depthWrite: false,
+      })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.12;
+    group.add(ring);
+    state.scene.add(group);
+    const mesh = group;
 
     hero.sites.push({ x, z, kind, mesh, taken: false, onTake: () => onTake(kind, x, z) });
   }

@@ -76,7 +76,8 @@ async function boot() {
     window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
       takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText, castAbility,
       setRendering: (v) => { rendering = v; },
-      setSimLoop: (v) => { simLoop = v; } };
+      setSimLoop: (v) => { simLoop = v; },
+      getBrushRot: () => brushRot };
     buildPalette();
     makeGhost();
     bindHeroKeys();
@@ -567,17 +568,22 @@ function bindInput(canvas) {
       if (z.key === k) { selectZone(key); return; }
     }
     if (k === 'escape' && selectedZone) selectZone(selectedZone);
-    if (k === ' ') { sim.running = !sim.running; e.preventDefault(); }
+    // R rotates the armed brush; it only casts an ability when nothing is armed.
+    // The ability branch used to swallow it, which is why walls never turned.
+    if (k === 'r' && selectedZone) {
+      brushRot = (brushRot + 1) % 4;
+      message(`Facing ${['north', 'east', 'south', 'west'][brushRot]}`, 'info');
+      return;
+    }
     if (['q', 'e', 'r', 'f'].includes(k)) {
       const idx = ['q', 'e', 'r', 'f'].indexOf(k);
       if (castAbility(idx, sim.enemies, sim.soldiers)) updateHud(1);
       return;
     }
-    if (k === 'r' && selectedZone) { brushRot = (brushRot + 1) % 4; return; }
     if (k === 'x') { demolish = !demolish; el('hint').textContent = demolish
       ? 'Demolish: click a building to remove it and recover half its cost'
       : HINT; return; }
-    if (k === ' ') { togglePause(); return; }
+    if (k === ' ') { togglePause(); e.preventDefault(); return; }
     if (k === ',' || k === '-') setSpeed(Math.max(1, sim.speed - 1));
     if (k === '.' || k === '=') setSpeed(Math.min(3, sim.speed + 1));
   });

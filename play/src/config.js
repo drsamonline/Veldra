@@ -171,11 +171,11 @@ export const HORDE = {
   // each night makes the horde itself tougher, not just more numerous
   powerPerNight: 0.09,
   units: {
-    raider: { name: 'Raider', cost: 6, hp: 30, damage: 6, speed: 3.6, model: 'Enemy_Small', height: 1.9, unlock: 1, colour: 0x8a4a4a },
-    swarm:  { name: 'Swarm',  cost: 3, hp: 15, damage: 3, speed: 5.5, model: 'Enemy_Small', height: 1.2, unlock: 2, colour: 0x6a5a8a },
-    beast:  { name: 'Beast',  cost: 8, hp: 40, damage: 8, speed: 6.0, model: 'Wolf', height: 1.5, unlock: 2, colour: 0x5a4a3a },
+    raider: { name: 'Raider', cost: 6, hp: 30, damage: 6, speed: 3.6, model: 'Wolf', height: 1.9, unlock: 1, colour: 0x8a4a4a },
+    swarm:  { name: 'Swarm',  cost: 3, hp: 15, damage: 3, speed: 5.5, model: 'Fox', height: 1.2, unlock: 2, colour: 0x8a6a4a },
+    beast:  { name: 'Beast',  cost: 8, hp: 40, damage: 8, speed: 6.0, model: 'Husky', height: 1.5, unlock: 2, colour: 0x5a4a3a },
     flier:  { name: 'Flier',  cost: 10, hp: 50, damage: 5, speed: 4.5, model: 'Enemy_Small', height: 2.0, unlock: 3, colour: 0x4a6a8a, flying: true },
-    brute:  { name: 'Brute',  cost: 25, hp: 150, damage: 14, speed: 2.4, model: 'Enemy_Small', height: 3.4, unlock: 4, colour: 0x6a3a2a },
+    brute:  { name: 'Brute',  cost: 25, hp: 150, damage: 14, speed: 2.4, model: 'Bull', height: 3.4, unlock: 4, colour: 0x6a3a2a },
   },
 };
 

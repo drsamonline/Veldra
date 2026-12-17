@@ -111,7 +111,7 @@ async function main() {
     check('animation clips load', loaded.clips === 43, `${loaded.clips} clips`);
     check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
     check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
-    check('all declared models load', loaded.models === 75, `${loaded.models} of 75`);
+    check('all declared models load', loaded.models === 86, `${loaded.models} of 86`);
 
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
@@ -334,8 +334,9 @@ async function main() {
       };
       return { peasant: count('Male_Peasant'), ranger: count('Male_Ranger') };
     });
-    check('villager parts merged', parts.peasant <= 4, `${parts.peasant} skinned parts`);
-    check('ranger parts merged', parts.ranger <= 5, `${parts.ranger} skinned parts`);
+    // body group + two arms + head skin + eyes + brows
+    check('villager parts merged', parts.peasant <= 6, `${parts.peasant} skinned parts`);
+    check('ranger parts merged', parts.ranger <= 7, `${parts.ranger} skinned parts`);
 
     const heads = await page.evaluate(async () => {
       const w = await import('./src/world.js');
@@ -374,26 +375,65 @@ async function main() {
 
     const cloth = await page.evaluate(async () => {
       const ppl = await import('./src/people.js');
+      const CLOTH = new Set([0xd8cfc0, 0xc9b79a, 0xa8b59a, 0xb9a68c, 0xcfc2ae, 0x9fa8b5, 0xc4a98f, 0xb0b8a0]);
       const cols = new Set();
       let heads = 0;
-      let tintedHeads = 0;
+      let headWearingCloth = 0;
+      let headWithSkin = 0;
       for (const v of ppl.people.villagers) {
         if (!v.mesh || !v.mesh.visible) continue;
         v.mesh.traverse((o) => {
-          if (!o.isMesh || !o.material) return;
+          if (!o.isMesh || !o.material || !o.material.color) return;
+          const hex = o.material.color.getHex();
           if (o.name === 'GraftedHead') {
             heads += 1;
-            if (o.material.color.getHex() !== 0xffffff) tintedHeads += 1;
+            if (CLOTH.has(hex)) headWearingCloth += 1;
+            if (hex === 0xd9a97e) headWithSkin += 1;
           } else {
             cols.add(o.material.color.getHexString());
           }
         });
       }
-      return { colours: cols.size, heads, tintedHeads };
+      return { colours: cols.size, heads, headWearingCloth, headWithSkin };
     });
     check('villagers wear varied clothing', cloth.colours >= 4, `${cloth.colours} colours`);
-    check('villager heads keep their own material', cloth.heads > 0 && cloth.tintedHeads === 0,
-      `${cloth.tintedHeads} of ${cloth.heads} tinted`);
+    check('heads never take the clothing colour', cloth.heads > 0 && cloth.headWearingCloth === 0,
+      `${cloth.headWearingCloth} of ${cloth.heads}`);
+    check('heads are skinned, not masked', cloth.headWithSkin > 0, `${cloth.headWithSkin} skin heads`);
+
+    const actors = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const cfg = await import('./src/config.js');
+      const V = window.__veldra;
+      const shape = (name) => {
+        const m = w.model(name);
+        let meshes = 0;
+        let biggest = 0;
+        m.traverse((o) => {
+          if (!o.isMesh) return;
+          meshes += 1;
+          const bb = new (o.geometry.boundingBox ? Object : Object)();
+          o.geometry.computeBoundingBox();
+          const b = o.geometry.boundingBox;
+          biggest = Math.max(biggest, (b.max.x - b.min.x) * (b.max.y - b.min.y) * (b.max.z - b.min.z));
+        });
+        return { name, meshes, biggest: +biggest.toFixed(3) };
+      };
+      const enemyModels = [...new Set(Object.values(cfg.HORDE.units).map((u) => u.model))];
+      const heroModel = V.hero.mesh ? V.hero.mesh.name || 'named' : null;
+      return {
+        enemyModels,
+        sphereEnemies: enemyModels.filter((n) => n === 'Enemy_Small'),
+        heroHasBones: !!V.hero.mesh && (() => { let bones = 0; V.hero.mesh.traverse((o) => { if (o.isBone) bones += 1; }); return bones; })(),
+      };
+    });
+    check('enemies are not all the same blob',
+      actors.enemyModels.length >= 4 && actors.sphereEnemies.length <= 1,
+      actors.enemyModels.join(', '));
+    check('the hero is a rigged character, not a blob', actors.heroHasBones > 30,
+      `${actors.heroHasBones} bones`);
+
+    check('villagers wear varied clothing', cloth.colours >= 4, `${cloth.colours} colours`);
 
     const hero = await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
