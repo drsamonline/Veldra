@@ -187,6 +187,28 @@ async function main() {
     check('scenery is instanced', budget.instanced >= 4, `${budget.instanced} instanced meshes`);
     check('geometry count stays small', budget.geometries < 100, `${budget.geometries} geometries`);
 
+    const bindings = await page.evaluate(async () => {
+      const cfg = await import('./src/config.js');
+      const main = await import('./src/main.js');
+      const claims = {};
+      const claim = (k, owner) => { (claims[k] ||= []).push(owner); };
+      for (const [name, z] of Object.entries(cfg.ZONES)) claim(z.key, `zone:${name}`);
+      // only one class is played per run, so its four ability keys are one slot
+      const abilityKeys = new Set();
+      for (const def of Object.values(cfg.HERO.classes)) {
+        for (const ab of def.abilities) abilityKeys.add(ab.key.toLowerCase());
+      }
+      for (const k of abilityKeys) claim(k, 'ability');
+      for (const c of main.CONTROLS) for (const k of c.keys) claim(k, `control:${c.id}`);
+      // the hero moves on wasd and the camera pans on the arrows
+      for (const k of ['w', 'a', 's', 'd']) claim(k, 'hero:move');
+      for (const k of ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']) claim(k, 'camera:pan');
+      const clashes = Object.entries(claims).filter(([, owners]) => owners.length > 1);
+      return { clashes, total: Object.keys(claims).length };
+    });
+    check('no two actions claim the same key', bindings.clashes.length === 0,
+      bindings.clashes.map(([k, o]) => `${k}=${o.join('/')}`).join(', ') || `${bindings.total} keys`);
+
     const camera = await page.evaluate(async () => {
       const w = await import('./src/world.js');
       const V = window.__veldra;

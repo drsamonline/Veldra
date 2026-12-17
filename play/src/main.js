@@ -1,3 +1,24 @@
+// Every binding in the game, in one place. A key may appear once: the check in
+// tools/test.mjs fails if two actions claim the same key, which is how the
+// watchtower lost its hotkey and how R stopped rotating walls.
+export const ABILITY_KEYS = ['q', 'e', 'r', 'f'];
+
+export const CONTROLS = [
+  { id: 'escape', keys: ['escape'], label: 'Cancel the armed zone' },
+  { id: 'pause', keys: [' '], label: 'Pause' },
+  { id: 'demolish', keys: ['x'], label: 'Demolish' },
+  { id: 'turn-left', keys: ['['], label: 'Turn the view left' },
+  { id: 'turn-right', keys: [']'], label: 'Turn the view right' },
+  { id: 'slower', keys: [',', '-'], label: 'Slower' },
+  { id: 'faster', keys: ['.', '='], label: 'Faster' },
+];
+
+export const CONTROL_BY_KEY = (() => {
+  const map = {};
+  for (const c of CONTROLS) for (const k of c.keys) map[k] = c;
+  return map;
+})();
+
 // Veldra — bootstrap, frame loop, interface.
 
 import * as THREE from 'three';
@@ -569,28 +590,32 @@ function bindInput(canvas) {
     for (const [key, z] of Object.entries(ZONES)) {
       if (z.key === k) { selectZone(key); return; }
     }
-    if (k === 'escape' && selectedZone) selectZone(selectedZone);
-    // R rotates the armed brush; it only casts an ability when nothing is armed.
-    // The ability branch used to swallow it, which is why walls never turned.
+    // R turns the armed brush; with nothing armed it is the hero's third ability.
     if (k === 'r' && selectedZone) {
       brushRot = (brushRot + 1) % 4;
       message(`Facing ${['north', 'east', 'south', 'west'][brushRot]}`, 'info');
       return;
     }
-    if (['q', 'e', 'r', 'f'].includes(k)) {
-      const idx = ['q', 'e', 'r', 'f'].indexOf(k);
+    if (ABILITY_KEYS.includes(k)) {
+      const idx = ABILITY_KEYS.indexOf(k);
       if (castAbility(idx, sim.enemies, sim.soldiers)) updateHud(1);
       return;
     }
-    if (k === 'x') { demolish = !demolish; el('hint').textContent = demolish
-      ? 'Demolish: click a building to remove it and recover half its cost'
-      : HINT; return; }
-    if (k === ' ') { togglePause(); e.preventDefault(); return; }
-    // camera: [ and ] turn the view, since q/e/r/f belong to the hero
-    if (k === '[') { rotateBy(-Math.PI / 8); return; }
-    if (k === ']') { rotateBy(Math.PI / 8); return; }
-    if (k === ',' || k === '-') setSpeed(Math.max(1, sim.speed - 1));
-    if (k === '.' || k === '=') setSpeed(Math.min(3, sim.speed + 1));
+    const action = CONTROL_BY_KEY[k];
+    if (!action) return;
+    if (action.id === 'escape') { if (selectedZone) selectZone(selectedZone); return; }
+    if (action.id === 'pause') { togglePause(); e.preventDefault(); return; }
+    if (action.id === 'demolish') {
+      demolish = !demolish;
+      el('hint').textContent = demolish
+        ? 'Demolish: click a building to remove it and recover half its cost'
+        : HINT;
+      return;
+    }
+    if (action.id === 'turn-left') { rotateBy(-Math.PI / 8); return; }
+    if (action.id === 'turn-right') { rotateBy(Math.PI / 8); return; }
+    if (action.id === 'slower') { setSpeed(Math.max(1, sim.speed - 1)); return; }
+    if (action.id === 'faster') { setSpeed(Math.min(3, sim.speed + 1)); }
   });
 }
 

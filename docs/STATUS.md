@@ -250,6 +250,12 @@ Last updated: 3 December 2026.
 | 182 | Villagers go inside at night and come back out at dawn. Measured: 28 outside by day, 14 at night with 17 sheltered, 31 outside again at dawn | Done | `play/src/people.js` | pushed |
 | 183 | Seven checks cover the above: sheltering, the dawn return, a barracks raising soldiers within 14 m of itself, zoom range, rotation, arrow panning, and WASD not panning | Done | `tools/test.mjs` | pushed |
 
+| 184 | Every binding now lives in one table in `main.js` (`CONTROLS`, `ABILITY_KEYS`) instead of being scattered through the key handler, so a duplicate is visible rather than buried | Done | `play/src/main.js` | pushed |
+| 185 | A check reads the table, the zone catalogue, the ability sets, the hero keys and the camera keys, and fails if any key is claimed twice. It caught the ability grouping immediately, which is the proof it is live | Done | `tools/test.mjs` | pushed |
+| 186 | The new-map button wore the same ⟳ glyph as rotate-brush; it has its own now | Done | `play/index.html` | pushed |
+| 187 | Fixed: the README listed WASD as camera panning and did not mention the tower, temple or mill hotkeys. The controls table is regenerated from the real bindings | Done | `README.md` | pushed |
+| 188 | The release pipeline pointed `app_src` at `docs/play`, which holds the landing page, and asked the kit to deploy over a root that Pages already serves. It now builds `play` and does not deploy | Done | `.github/workflows/build-apps.yml` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

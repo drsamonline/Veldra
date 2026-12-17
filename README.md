@@ -116,17 +116,17 @@ Five seeds, five moods. The ground map is near-white so each biome's own colour 
 
 ## Controls
 
-| Action | Input | | Action | Input |
-| --- | --- | --- | --- | --- |
-| Select zone | Click the palette, or `1`–`9` `0` | | Place zone | Click the ground |
-| Wall run | `Shift`-click | | Pan camera | Right-drag, or `W A S D` |
-| Zoom | Wheel | | Pause | `Space` |
-| Speed | `1` `2` `3` | | Pin a build task | Click a queue row |
-| Move the hero | `W A S D`, or tap the ground | | Hero abilities | `Q` `E` `R` `F` |
-| Pick research | Click a card at dawn | | Enter Age 2 | Button when eligible | | New map | `⟳` in the top right |
-| Rotate the brush | `R` | | Demolish a building | `X`, then click it |
-| Save now | 💾 | | Resume | Prompted on load |
-| Panels on a phone | `☰` | | Place on touch | Tap |
+Every key is claimed once. A check fails if two actions ask for the same one.
+
+| Action | Input | Action | Input |
+| --- | --- | --- | --- |
+| Select zone | Click the palette, or its hotkey | Place zone | Click the ground |
+| Zone hotkeys | `1` Lumber · `2` Quarry · `3` Farm · `4` Housing · `5` Warehouse · `6` Market · `7` Barracks · `8` Archery · `9` Wall · `0` Gold mine · `M` Mill · `T` Temple · `G` Gate · `O` Tower | Rotate the brush | `R` while a zone is armed |
+| Move the hero | `W A S D`, or tap the ground | Hero abilities | `Q` `E` `R` `F` |
+| Pan the camera | Arrow keys, or drag | Turn the view | `[` `]`, or ↺ ↻ |
+| Zoom | Wheel, pinch, or ＋ − | Pause | `Space` |
+| Speed | `,` `.`, or the 1× 2× 3× buttons | Demolish | `X`, then click a building |
+| Pick research | Click a card at dawn | Enter Age 2 | Button when eligible |
 
 ---
 

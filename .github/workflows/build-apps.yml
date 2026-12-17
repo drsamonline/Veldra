@@ -32,8 +32,10 @@ jobs:
     uses: drsamonline/app-builder/.github/workflows/build.yml@main
     with:
       app_name: Veldra
-      app_src: docs/play
-      deploy_path: docs
+      app_src: play
+      # Pages already serves the repository root, so the kit must not deploy a
+      # second copy over it. Empty deploy_path = build and release only.
+      deploy_path: ""
     permissions:
       contents: write
       pages: write
