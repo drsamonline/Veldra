@@ -31,9 +31,13 @@ const MODEL_NAMES = [
   'Temple_SecondAge_Level1', 'Temple_SecondAge_Level2', 'Temple_SecondAge_Level3',
   'Archery_SecondAge_Level1', 'Archery_SecondAge_Level2', 'Archery_SecondAge_Level3', 'Barracks_SecondAge_Level1', 'Barracks_SecondAge_Level2', 'Barracks_SecondAge_Level3', 'Farm_SecondAge_Level1', 'Farm_SecondAge_Level2', 'Farm_SecondAge_Level3', 'Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2', 'Houses_SecondAge_1_Level3', 'Market_SecondAge_Level1', 'Market_SecondAge_Level2', 'Market_SecondAge_Level3', 'Storage_SecondAge_Level1', 'Storage_SecondAge_Level2', 'Storage_SecondAge_Level3', 'TownCenter_SecondAge_Level1', 'TownCenter_SecondAge_Level2', 'TownCenter_SecondAge_Level3', 'Wall_SecondAge', 'WatchTower_SecondAge_Level1', 'WatchTower_SecondAge_Level2', 'WatchTower_SecondAge_Level3', 'Windmill_SecondAge',
   'Wall_FirstAge', 'WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2',
-  'Resource_Tree1', 'Resource_Rock_1', 'Resource_Gold_1', 'Logs',
+  'Resource_Tree1', 'Resource_Tree2', 'Resource_Tree_Group', 'Resource_Rock_1', 'Resource_Rock_2', 'Resource_Gold_1', 'Logs',
   'Wolf', 'Fox', 'Bull', 'Stag', 'Husky', 'Deer',
   'Crate', 'Crate_Stack1', 'Barrel', 'Mountain_Single',
+  'Crate_Stack2', 'Crate_Big_Stack2', 'Rock', 'Rock_Group', 'MountainLarge_Single', 'Mountain_Group_1',
+  'Archery_FirstAge_Level2', 'Archery_FirstAge_Level3', 'Market_FirstAge_Level2', 'Market_FirstAge_Level3',
+  'Storage_FirstAge_Leve3', 'WatchTower_FirstAge_Level3',
+  'Farm_FirstAge_Level1_Wheat', 'Farm_FirstAge_Level2_Wheat', 'Farm_FirstAge_Level3_Wheat',
   'Superhero_Male_FullBody', 'Superhero_Female_FullBody', 'Mine', 'Enemy_Small', 'Wolf',
   'Male_Peasant', 'Female_Peasant', 'Male_Ranger', 'Female_Ranger',
 ];
@@ -414,8 +418,14 @@ export function scatterResources(seed, biome) {
     for (const im of meshes) im.instanceMatrix.needsUpdate = true;
   };
 
-  push('tree', 'Resource_Tree1', b.trees, 22, GRID.half - 6, 4.6 * b.treeScale);
-  push('rock', 'Resource_Rock_1', b.rocks, 24, GRID.half - 6, 1.7);
+  // More than one shape per resource, or a forest is one tree copied 40 times.
+  push('tree', 'Resource_Tree1', Math.round(b.trees * 0.6), 22, GRID.half - 6, 4.6 * b.treeScale);
+  push('tree', 'Resource_Tree2', Math.round(b.trees * 0.25), 22, GRID.half - 6, 4.2 * b.treeScale);
+  push('tree', 'Resource_Tree_Group', Math.round(b.trees * 0.15), 24, GRID.half - 6, 5.0 * b.treeScale);
+  push('rock', 'Resource_Rock_1', Math.round(b.rocks * 0.6), 24, GRID.half - 6, 1.7);
+  push('rock', 'Resource_Rock_2', Math.round(b.rocks * 0.2), 24, GRID.half - 6, 1.5);
+  push('rock', 'Rock_Group', Math.round(b.rocks * 0.2), 26, GRID.half - 6, 2.2);
+  push('peak', 'MountainLarge_Single', 3, 60, GRID.half - 6, 9);
   push('gold', 'Resource_Gold_1', b.gold, 44, GRID.half - 6, 1.6);
   state.nodes = nodes;
   state.nodeHideMatrix = zero;

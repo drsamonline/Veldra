@@ -264,15 +264,24 @@ Last updated: 3 December 2026.
 | 193 | Recruits walk to a barracks or archery range when the garrison is under strength, so soldiers are raised by people going to train | Done | `play/src/people.js`, `play/src/sim.js` | pushed |
 | 194 | Six checks: children exist and are smaller, adults take jobs, nothing built means wandering, a workplace is taken, children never take a job | Done | `tools/test.mjs` | pushed |
 
+| 195 | Asset audit across both repos: 783 models available, 86 in the game. Found 55 unused in the game's own kit, including tier models the config was silently missing | Done | — | pushed |
+| 196 | Fixed: market and archery range used their level-1 model for all three tiers. The kit ships Level2 and Level3; the config never referenced them | Done | `play/src/config.js` | pushed |
+| 197 | Fixed: storage tier 3 fell back to level 2 because the kit spells the file `Storage_FirstAge_Leve3`. The misspelling is now used deliberately | Done | `play/src/config.js` | pushed |
+| 198 | Fixed: watchtower tier 3 fell back to level 2 | Done | `play/src/config.js` | pushed |
+| 199 | Farms use the wheat models, so a working farm shows crops | Done | `play/src/config.js` | pushed |
+| 200 | Scenery varies: two tree shapes plus a tree group, two rock shapes plus a rock group, and distant mountains. A forest was one tree copied forty times | Done | `play/src/world.js` | pushed |
+| 201 | A check fails if a zone whose kit has a model per tier reuses one | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
 |---|---|---|
 | Cloud saves, server functions, telemetry | **Blocked by decision.** Browser storage plus file export only | Nothing |
-| Smelter | Absent. No model in the asset set | Refined goods |
-| Iron mine | Absent. The game has no iron resource to produce | Same |
 | Act transitions | Missions have briefings and epilogues; no narrative spine between them | Campaign feel |
 | Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
+| Smelter, iron mine | Confirmed absent from both repos: no smithy, forge, furnace or ore model anywhere in 783 files | Refined goods |
+| Wonder | Seven models exist unused (`Wonder_FirstAge_Level1-3`, `Wonder_SecondAge_Level1-3`) | A campaign end-goal |
+| Port, TowerHouse, WallTowers | Fourteen models exist unused. Port needs water the maps do not have | Variety |
 | Interface art licence | The Aethelgard art is PolyForm Noncommercial | Any paid release |
 
 ## Engine milestones

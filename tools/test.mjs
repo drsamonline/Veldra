@@ -111,7 +111,7 @@ async function main() {
     check('animation clips load', loaded.clips === 43, `${loaded.clips} clips`);
     check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
     check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
-    check('all declared models load', loaded.models === 86, `${loaded.models} of 86`);
+    check('all declared models load', loaded.models === 104, `${loaded.models} of 104`);
 
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
@@ -186,6 +186,23 @@ async function main() {
     check('draw calls stay under budget', budget.calls < 260, `${budget.calls} calls`);
     check('scenery is instanced', budget.instanced >= 4, `${budget.instanced} instanced meshes`);
     check('geometry count stays small', budget.geometries < 100, `${budget.geometries} geometries`);
+
+    const tiers = await page.evaluate(async () => {
+      const cfg = await import('./src/config.js');
+      // zones whose kit ships a model per tier must not reuse one
+      const tiered = ['housing', 'farm', 'storage', 'market', 'barracks', 'archery', 'tower', 'temple'];
+      const bad = [];
+      for (const z of tiered) {
+        const list = cfg.ZONES[z] && cfg.ZONES[z].models;
+        if (!list) continue;
+        if (new Set(list).size !== list.length) bad.push(`${z}: ${list.join(' ')}`);
+      }
+      const centre = cfg.TOWN_CENTRE.models;
+      if (new Set(centre).size !== centre.length) bad.push('centre');
+      return { bad, tiered: tiered.length };
+    });
+    check('tiered zones use a different model per tier', tiers.bad.length === 0,
+      tiers.bad.join(' | ') || `${tiers.tiered} zones`);
 
     const bindings = await page.evaluate(async () => {
       const cfg = await import('./src/config.js');
