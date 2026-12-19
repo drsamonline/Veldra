@@ -305,6 +305,11 @@ Last updated: 3 December 2026.
 
 | 228 | The four remaining converted buildings are in use as tier-1 shapes: the Inn is the market, the Bell Tower is the temple, the village Mill is the mill, and the Stable joins the house variants | Done | `play/src/config.js` | pushed |
 
+| 229 | Fixed: villagers and enemies rendered as black silhouettes. Every kit ships `metalness 1`, and a metal with no environment map to reflect is black. Materials are now metalness 0, roughness 0.9 at load | Done | `play/src/world.js` | pushed |
+| 230 | Fixed: the hero lay on the ground. The KayKit rig keeps its Z-up to Y-up correction on a bone called `root`, and the animation mixer wrote a Z-up value back onto it. That bone is held upright after every update | Done | `play/src/anim.js` | pushed |
+| 231 | Fixed: the hero was twice the height of a villager. `fitCharacter` measured the skeleton, and the KayKit skeleton stops at the neck, so the model came out at 4.1 m against a villager's 2.1 m. The taller of skeleton and bounding box is used now | Done | `play/src/world.js` | pushed |
+| 232 | Three checks: a playing clip leaves the character upright, no model is left fully metallic, and the hero is the same size as a villager | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

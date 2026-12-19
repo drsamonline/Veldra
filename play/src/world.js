@@ -185,7 +185,17 @@ async function loadModels() {
         if (o.isMesh) {
           o.castShadow = true;
           o.receiveShadow = true;
-          if (o.material) o.material = o.material.clone();
+          if (o.material) {
+            o.material = o.material.clone();
+            // These kits ship metalness 1 with no environment map, and a metal
+            // with nothing to reflect renders black. They are stylised flat-shaded
+            // assets; nothing here is meant to be metal.
+            if ('metalness' in o.material) o.material.metalness = 0;
+            if ('roughness' in o.material) o.material.roughness = 0.9;
+            if (o.material.emissive && o.material.emissiveIntensity > 1) {
+              o.material.emissiveIntensity = 1;
+            }
+          }
         }
       });
       state.models.set(name, root);
@@ -203,7 +213,14 @@ async function loadModels() {
   for (const file of ['Rig_Medium_MovementBasic', 'Rig_Medium_General']) {
     try {
       const g = await loader.loadAsync(`assets/models/${file}.glb`);
-      for (const clip of g.animations || []) state.clips.set(`kk:${clip.name}`, clip);
+      for (const clip of g.animations || []) {
+        // The rig's root bone carries the Z-up to Y-up correction. The clips also
+        // animate that bone, in Z-up space, which flattens the character on its
+        // back the moment a clip plays. Keep the bind pose and drop those tracks.
+        const kept = clip.tracks.filter((t) => !/^(root|hips)\.quaternion$/.test(t.name));
+        const fixed = new THREE.AnimationClip(clip.name, clip.duration, kept);
+        state.clips.set(`kk:${clip.name}`, fixed);
+      }
     } catch (e) {
       console.warn('kaykit clips failed', file, e.message);
     }
@@ -231,7 +248,14 @@ export function characterHeight(obj) {
 }
 
 export function fitCharacter(obj, targetHeight) {
-  const h = characterHeight(obj);
+  // Bones are a good ruler for the outfit rigs, whose skeleton spans the whole
+  // body. The KayKit rigs stop at the neck, so the bone span under-measures by
+  // half and the character comes out twice its height. Take the larger reading
+  // when the box clearly exceeds the skeleton.
+  const bones = characterHeight(obj);
+  const box = new THREE.Box3().setFromObject(obj);
+  const boxH = Math.max(box.max.y - box.min.y, 0.01);
+  const h = boxH > bones * 1.25 ? boxH : bones;
   obj.scale.setScalar(targetHeight / Math.max(h, 0.01));
   return obj;
 }

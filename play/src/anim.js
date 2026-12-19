@@ -6,6 +6,7 @@ import { state } from './world.js';
 export function makeAnimator(obj) {
   if (!obj || !state.clips || state.clips.size === 0) return null;
   const mixer = new THREE.AnimationMixer(obj);
+  let rootBone = null;
   let current = null;
   let currentName = '';
 
@@ -43,6 +44,13 @@ export function makeAnimator(obj) {
       current = action;
       currentName = name;
     },
-    update(dt) { mixer.update(dt); },
+    update(dt) {
+      mixer.update(dt);
+      // The KayKit rig keeps its Z-up to Y-up correction on a bone called root,
+      // and the mixer writes a Z-up value back onto it, laying the character flat.
+      // Hold that bone upright; every other bone is the clip's business.
+      if (!rootBone) obj.traverse((o) => { if (o.isBone && o.name === 'root') rootBone = o; });
+      if (rootBone) { rootBone.rotation.set(0, 0, 0); rootBone.quaternion.identity(); }
+    },
   };
 }

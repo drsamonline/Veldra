@@ -519,6 +519,38 @@ async function main() {
     check('every resource has a storage cap', resourceSanity.noStorage.length === 0,
       resourceSanity.noStorage.join(', '));
 
+    const actors2 = await page.evaluate(async () => {
+      const THREE = await import('three');
+      const w = await import('./src/world.js');
+      const a = await import('./src/anim.js');
+      const ppl = await import('./src/people.js');
+      const V = window.__veldra;
+      const sizeOf = (m) => { m.updateWorldMatrix(true, true); const bb = new THREE.Box3().setFromObject(m);
+        const s = new THREE.Vector3(); bb.getSize(s); return +s.y.toFixed(2); };
+      // a character with a clip playing must not lie down
+      const k = w.model('Knight');
+      const anim = a.makeAnimator(k);
+      anim.play('Jog_Fwd_Loop', 0.05, 1);
+      for (let i = 0; i < 12; i++) anim.update(1 / 20);
+      let rootTilt = 0;
+      k.traverse((o) => { if (o.isBone && o.name === 'root') rootTilt = Math.abs(o.rotation.x); });
+      // metalness must be cleared, or every model renders black
+      let metal = 0;
+      k.traverse((o) => { if (o.isMesh && o.material && o.material.metalness > 0) metal += 1; });
+      const v = ppl.people.villagers.find((x) => x.mesh && x.mesh.visible);
+      return {
+        rootTilt: +rootTilt.toFixed(2), metal,
+        heroH: sizeOf(V.hero.mesh),
+        villagerH: v ? sizeOf(v.mesh) : 0,
+      };
+    });
+    check('a playing clip leaves the character upright', actors2.rootTilt < 0.3,
+      `root tilt ${actors2.rootTilt} rad`);
+    check('no model is left fully metallic', actors2.metal === 0, `${actors2.metal} metallic meshes`);
+    check('the hero is the same size as a villager',
+      Math.abs(actors2.heroH - actors2.villagerH) < 0.9,
+      `hero ${actors2.heroH} m, villager ${actors2.villagerH} m`);
+
     const roles = await page.evaluate(async () => {
       const V = window.__veldra; const s = V.sim;
       const ppl = await import('./src/people.js');
