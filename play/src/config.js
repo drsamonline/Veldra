@@ -133,6 +133,7 @@ export const ZONES = {
     models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
     modelsAge2: ['Wall_SecondAge', 'Wall_SecondAge', 'Wall_SecondAge'],
     modelsAge3: ['wall', 'wall', 'wall'],
+    tint: 0xa8a29a,
     hp: [400, 400, 400], buildSeconds: 30,
   },
   gate: {
@@ -141,6 +142,7 @@ export const ZONES = {
     models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
     modelsAge2: ['Wall_SecondAge', 'Wall_SecondAge', 'Wall_SecondAge'],
     modelsAge3: ['gate', 'gate', 'gate'],
+    tint: 0xa8a29a,
     hp: [600, 600, 600], buildSeconds: 40,
   },
   tower: {
@@ -149,6 +151,7 @@ export const ZONES = {
     models: ['WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2', 'WatchTower_FirstAge_Level3'],
     modelsAge2: ['WatchTower_SecondAge_Level1', 'WatchTower_SecondAge_Level2', 'WatchTower_SecondAge_Level3'],
     modelsAge3: ['tower-square', 'tower-square-mid-door', 'tower-square-top-roof-high'],
+    tint: 0xa8a29a,
     damage: [15, 22, 30], range: 18,
   },
 };
@@ -158,6 +161,7 @@ export const TOWN_CENTRE = {
   models: ['TownCenter_FirstAge_Level1', 'TownCenter_FirstAge_Level2', 'TownCenter_FirstAge_Level3'],
   modelsAge2: ['TownCenter_SecondAge_Level1', 'TownCenter_SecondAge_Level2', 'TownCenter_SecondAge_Level3'],
   modelsAge3: ['tower-square-top-roof-high', 'tower-square-top-roof-high', 'tower-square-top-roof-high'],
+  tint: 0xa8a29a,
   footprint: [7, 7], heightCap: 11,
   hp: 3000,
 };

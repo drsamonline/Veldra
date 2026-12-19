@@ -245,6 +245,16 @@ function placeBuildingMesh(b, modelName) {
   const pos = cellCentre(b.cx + b.w / 2 - 0.5, b.cz + b.h / 2 - 0.5);
   if (b.mesh) state.scene.remove(b.mesh);
   let m = model(modelName);
+  // The castle kit ships in a bright faction blue; stone is what the town needs.
+  const zt = ZONES[b.type];
+  if (m && zt && zt.tint && sim.age >= 3) {
+    m.traverse((o) => {
+      if (o.isMesh && o.material && o.material.color) {
+        o.material = o.material.clone();
+        o.material.color.setHex(zt.tint);
+      }
+    });
+  }
   if (m && b.type === 'gate') {
     m.traverse((o) => {
       if (o.isMesh && o.material) {

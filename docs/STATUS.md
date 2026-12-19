@@ -299,6 +299,10 @@ Last updated: 3 December 2026.
 | 223 | Fixed: two model names were duplicated in the load list, so the map held 136 entries for 138 names. A check now fails on any duplicate | Done | `play/src/world.js`, `tools/test.mjs` | pushed |
 | 224 | Two checks: a third age with castle models exists, and advancing reaches it | Done | `tools/test.mjs` | pushed |
 
+| 225 | Demo checked end to end: free play boots, 3 sites render, 136 models and 68 clips load, no console errors — only WebGL performance warnings from the software renderer | Verified | — | pushed |
+| 226 | Fixed: the on-screen hint still said right-drag pans and never mentioned the arrow keys, `[` `]` or `R`. It now matches the binding table | Done | `play/index.html` | pushed |
+| 227 | The castle kit ships in a bright faction blue that clashed with the town. The palette's blue family is remapped to warm grey, and age-3 pieces carry a stone tint | Done | `play/assets/models/Textures/colormap.png`, `play/src/sim.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
