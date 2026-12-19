@@ -303,6 +303,8 @@ Last updated: 3 December 2026.
 | 226 | Fixed: the on-screen hint still said right-drag pans and never mentioned the arrow keys, `[` `]` or `R`. It now matches the binding table | Done | `play/index.html` | pushed |
 | 227 | The castle kit ships in a bright faction blue that clashed with the town. The palette's blue family is remapped to warm grey, and age-3 pieces carry a stone tint | Done | `play/assets/models/Textures/colormap.png`, `play/src/sim.js` | pushed |
 
+| 228 | The four remaining converted buildings are in use as tier-1 shapes: the Inn is the market, the Bell Tower is the temple, the village Mill is the mill, and the Stable joins the house variants | Done | `play/src/config.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

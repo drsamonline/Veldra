@@ -32,7 +32,7 @@ export const ZONES = {
   mill: {
     label: 'Mill', key: 'm', footprint: [5, 5], colour: 0xc9b48a, heightCap: 8,
     cost: { wood: 60, stone: 20 }, output: {}, cat: 'econ',
-    models: ['Windmill_FirstAge', 'Windmill_SecondAge', 'Windmill_SecondAge'],
+    models: ['village_Mill', 'Windmill_FirstAge', 'Windmill_SecondAge'],
   },
   ironmine: {
     label: 'Iron mine', key: 'i', footprint: [4, 4], colour: 0x7a7a86, heightCap: 5,
@@ -62,7 +62,7 @@ export const ZONES = {
   temple: {
     label: 'Temple', key: 't', footprint: [4, 4], colour: 0xd8cfa8, heightCap: 8,
     cost: { wood: 80, stone: 40, gold: 30 }, output: {}, cat: 'econ', happiness: 8,
-    models: ['Temple_FirstAge_Level1', 'Temple_FirstAge_Level2', 'Temple_FirstAge_Level3'],
+    models: ['village_Bell_Tower', 'Temple_FirstAge_Level2', 'Temple_FirstAge_Level3'],
     modelsAge2: ['Temple_SecondAge_Level1', 'Temple_SecondAge_Level2', 'Temple_SecondAge_Level3'],
   },
   goldmine: {
@@ -91,6 +91,7 @@ export const ZONES = {
       ['village_House_2', 'village_House_2', 'village_House_2'],
       ['village_House_3', 'village_House_3', 'village_House_3'],
       ['village_House_4', 'village_House_4', 'village_House_4'],
+      ['village_Stable', 'village_Stable', 'village_Stable'],
     ],
     variantsAge2: [
       ['Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2', 'Houses_SecondAge_1_Level3'],
@@ -109,7 +110,7 @@ export const ZONES = {
   market: {
     label: 'Market', key: '6', footprint: [4, 4], colour: 0xb0723c, heightCap: 5,
     cost: { wood: 40, gold: 20 }, output: { gold: 0.10 }, cat: 'econ',
-    models: ['Market_FirstAge_Level1', 'Market_FirstAge_Level2', 'Market_FirstAge_Level3'],
+    models: ['village_Inn', 'Market_FirstAge_Level2', 'Market_FirstAge_Level3'],
     modelsAge2: ['Market_SecondAge_Level1', 'Market_SecondAge_Level2', 'Market_SecondAge_Level3'],
     happiness: 8,
   },
