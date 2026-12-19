@@ -275,6 +275,7 @@ export function zoneUnlocked(type) {
   if (!rule) return true;
   if (rule.need === 'pop') return sim.population >= rule.count;
   if (rule.need === 'day') return sim.dayNumber >= rule.count;
+  if (rule.need === 'age') return sim.age >= rule.count;
   return sim.buildings.filter((b) => b.built && b.type === rule.need).length >= rule.count;
 }
 
@@ -454,15 +455,21 @@ function stepBuildQueue(dt) {
   }
 }
 
+function prestige() {
+  const wonders = sim.buildings.filter((b) => b.built && b.type === 'wonder').length;
+  return 1 + (ZONES.wonder.prestige || 0.1) * Math.min(2, wonders);
+}
+
 function outputMultiplier(type, m) {
+  const p = prestige();
   // a mill grinds grain for every farm in the town
   if (type === 'farm') {
     const mills = sim.buildings.filter((b) => b.built && b.type === 'mill').length;
-    return (1 + m.farmOutput) * (1 + 0.15 * Math.min(4, mills));
+    return (1 + m.farmOutput) * (1 + 0.15 * Math.min(4, mills)) * p;
   }
-  if (type === 'lumber') return 1 + m.lumberOutput;
-  if (type === 'quarry' || type === 'mine') return 1 + m.mineOutput;
-  return 1;
+  if (type === 'lumber') return (1 + m.lumberOutput) * p;
+  if (type === 'quarry' || type === 'mine') return (1 + m.mineOutput) * p;
+  return p;
 }
 
 function stepProduction(dt) {
@@ -530,6 +537,7 @@ function stepPopulation(dt) {
     if (b.type === 'market') target += ZONES.market.happiness;
     // a temple lifts the mood of the whole town, up to a point
     if (b.type === 'temple') target += (ZONES.temple.happiness || 8) * (1 + 0.5 * (b.tier || 0));
+    if (b.type === 'wonder') target += ZONES.wonder.happiness || 12;
     if (b.type === 'centre') target += 5;
   }
   if (starving) target -= 30;

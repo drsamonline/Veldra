@@ -34,6 +34,14 @@ export const ZONES = {
     cost: { wood: 60, stone: 20 }, output: {}, cat: 'econ',
     models: ['Windmill_FirstAge', 'Windmill_SecondAge', 'Windmill_SecondAge'],
   },
+  wonder: {
+    label: 'Wonder', key: 'k', footprint: [7, 7], colour: 0xe0c060, heightCap: 18,
+    cost: { wood: 400, stone: 400, gold: 250 }, output: {}, cat: 'econ',
+    // one wonder lifts the whole town; a second is prestige, not production
+    happiness: 12, prestige: 0.1,
+    models: ['Wonder_FirstAge_Level1', 'Wonder_FirstAge_Level2', 'Wonder_FirstAge_Level3'],
+    modelsAge2: ['Wonder_SecondAge_Level1', 'Wonder_SecondAge_Level2', 'Wonder_SecondAge_Level3'],
+  },
   temple: {
     label: 'Temple', key: 't', footprint: [4, 4], colour: 0xd8cfa8, heightCap: 8,
     cost: { wood: 80, stone: 40, gold: 30 }, output: {}, cat: 'econ', happiness: 8,
@@ -134,6 +142,7 @@ export const UNLOCKS = {
   farm: null,
   housing: null,
   quarry: { need: 'lumber', count: 1, text: 'after 1 lumber camp' },
+  wonder: { need: 'age', count: 2, text: 'in Age 2' },
   temple: { need: 'pop', count: 25, text: 'at 25 people' },
   mill: { need: 'farm', count: 2, text: 'after 2 farms' },
   goldmine: { need: 'pop', count: 20, text: 'at 20 people' },

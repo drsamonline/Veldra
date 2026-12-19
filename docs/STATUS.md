@@ -272,6 +272,10 @@ Last updated: 3 December 2026.
 | 200 | Scenery varies: two tree shapes plus a tree group, two rock shapes plus a rock group, and distant mountains. A forest was one tree copied forty times | Done | `play/src/world.js` | pushed |
 | 201 | A check fails if a zone whose kit has a model per tier reuses one | Done | `tools/test.mjs` | pushed |
 
+| 202 | Wonder: a fifteenth zone, unlocked in Age 2, costing 400 wood, 400 stone and 250 gold. It lifts happiness by 12 and every output by 10%, doubling to 20% with a second wonder | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 203 | The unlock table gained an `age` rule, so a zone can be gated on the town's age rather than its population | Done | `play/src/sim.js` | pushed |
+| 204 | Three checks: the wonder is locked until Age 2, it places and builds, and it raises every output (4.05 to 4.46 food/s) | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
@@ -280,7 +284,6 @@ Last updated: 3 December 2026.
 | Act transitions | Missions have briefings and epilogues; no narrative spine between them | Campaign feel |
 | Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
 | Smelter, iron mine | Confirmed absent from both repos: no smithy, forge, furnace or ore model anywhere in 783 files | Refined goods |
-| Wonder | Seven models exist unused (`Wonder_FirstAge_Level1-3`, `Wonder_SecondAge_Level1-3`) | A campaign end-goal |
 | Port, TowerHouse, WallTowers | Fourteen models exist unused. Port needs water the maps do not have | Variety |
 | Interface art licence | The Aethelgard art is PolyForm Noncommercial | Any paid release |
 

@@ -41,7 +41,7 @@ You are not the town. You are the one person in it who can fight.
 | --- | --- |
 | **Zones** | **Eleven zone types, unlocked as the town grows** — lumber camp, farm and housing first; quarry after a lumber camp, warehouse at twelve people, barracks after the first night, walls at ten people, gate after four walls, archery range and tower on day three, market after a warehouse — lumber camp, quarry, farm, housing, warehouse, market, barracks, archery range, wall, watchtower · you draw a footprint, the town decides what goes inside it · live ghost preview with footprint collision · **`R` rotates the brush**, so wall runs and any non-square plot can face either way · **`X` demolishes** for half the cost back · **gates** sit in a wall run and open by day, close at dusk |
 | **Growth** | **Automatic tiers** — a building steps up when the stockpile clears the cost, the age allows it, it is not the last of its type, and the town is not miserable · output ×1.0 / ×1.6 / ×2.5 by tier · **construction frame swapped for the finished model** on completion |
-| **Economy** | **Fourteen zones** including a gold mine from twenty people · Wood, stone, food, gold · storage caps raised by warehouses · population grows toward housing capacity, eats continuously, and declines when it starves · **happiness** from market, town centre, starvation and last night's losses, feeding both growth and the upgrade gate |
+| **Economy** | **Fifteen zones** including a gold mine from twenty people · Wood, stone, food, gold · storage caps raised by warehouses · population grows toward housing capacity, eats continuously, and declines when it starves · **happiness** from market, town centre, starvation and last night's losses, feeding both growth and the upgrade gate |
 | **Clock** | Dawn 20 s · day 180 s · dusk 15 s · night 90 s · 1× / 2× / 3× with **night capped at 2×** so combat stays readable · lighting, fog and sun angle follow the phase |
 | **Research** | **24 unlocks, eight per branch** — Economy, Military, Mysteries · **three cards at every dawn**, one from each branch, the game paused until you pick · effects wired into production, storage, growth, happiness, upgrade cost, garrison stats, tower range and damage, wall hit points, wall retaliation, night length, draft size and centre hit points |
 | **Ages** | Reaching Age 2 rebuilds the town in stone — nine building types swap to their SecondAge models · Charter plus a Tier 2 town centre opens **Age 2** — a 60-second build that steps the whole town up · **Tier 3 gated by age**, or by Terraced Fields for farms |
@@ -121,7 +121,7 @@ Every key is claimed once. A check fails if two actions ask for the same one.
 | Action | Input | Action | Input |
 | --- | --- | --- | --- |
 | Select zone | Click the palette, or its hotkey | Place zone | Click the ground |
-| Zone hotkeys | `1` Lumber · `2` Quarry · `3` Farm · `4` Housing · `5` Warehouse · `6` Market · `7` Barracks · `8` Archery · `9` Wall · `0` Gold mine · `M` Mill · `T` Temple · `G` Gate · `O` Tower | Rotate the brush | `R` while a zone is armed |
+| Zone hotkeys | `1` Lumber · `2` Quarry · `3` Farm · `4` Housing · `5` Warehouse · `6` Market · `7` Barracks · `8` Archery · `9` Wall · `0` Gold mine · `M` Mill · `T` Temple · `G` Gate · `O` Tower · `K` Wonder | Rotate the brush | `R` while a zone is armed |
 | Move the hero | `W A S D`, or tap the ground | Hero abilities | `Q` `E` `R` `F` |
 | Pan the camera | Arrow keys, or drag | Turn the view | `[` `]`, or ↺ ↻ |
 | Zoom | Wheel, pinch, or ＋ − | Pause | `Space` |

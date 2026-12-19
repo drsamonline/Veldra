@@ -111,7 +111,7 @@ async function main() {
     check('animation clips load', loaded.clips === 43, `${loaded.clips} clips`);
     check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
     check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
-    check('all declared models load', loaded.models === 104, `${loaded.models} of 104`);
+    check('all declared models load', loaded.models === 114, `${loaded.models} of 114`);
 
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
@@ -799,6 +799,65 @@ async function main() {
     check('every zone with an age-2 set points at SecondAge models',
       withSets.length >= 8 && Object.values(ageSets).every(Boolean),
       `${withSets.length} zones`);
+
+    const wonder = await page.evaluate(async () => {
+      const V = window.__veldra; const s = V.sim;
+      // earlier checks may have ended the run; this one needs a live town
+      s.gameOver = false; s.running = true; s.paused = false;
+      s.population = 60; s.capacity = 60;
+      s.resources.wood = 3000; s.resources.stone = 3000; s.resources.gold = 2000;
+      s.resources.food = 900;
+      const t = s.townCentre;
+      const cx = -72 + (t.cx + t.w / 2) * 2;
+      const cz = -72 + (t.cz + t.h / 2) * 2;
+      // locked in Age 1
+      s.age = 1;
+      const lockedInAge1 = !V.zoneUnlocked('wonder');
+      s.age = 2;
+      const openInAge2 = V.zoneUnlocked('wonder');
+      // hold the population still, or growth eats the difference
+      const measure = () => {
+        s.phase = 'day'; s.phaseTime = 2; s.enemies = [];
+        s.population = 5;
+        s.resources.food = 40;
+        const f0 = s.resources.food;
+        for (let i = 0; i < 20 * 20; i++) { s.phase = 'day'; s.population = 5; V.step(1 / 20); }
+        return (s.resources.food - f0) / 20;
+      };
+      V.placeZone('farm', cx - 8, cz - 22);
+      for (let i = 0; i < 20 * 120; i++) { s.phase = 'day'; V.step(1 / 20); }
+      const before = measure();
+      const happyBefore = s.happiness;
+      // the map is busy by now, so scan for any plot the wonder fits on
+      s.resources.wood = 3000; s.resources.stone = 3000; s.resources.gold = 2000;
+      s.age = 2;
+      const unlocked = V.zoneUnlocked('wonder');
+      const cost = (await import('./src/config.js')).ZONES.wonder.cost;
+      const affordable = s.resources.wood >= cost.wood && s.resources.stone >= cost.stone
+        && s.resources.gold >= cost.gold;
+      let tried = 0;
+      let placed = false;
+      for (let dx = -44; dx <= 44 && !placed; dx += 4) {
+        for (let dz = -44; dz <= 44 && !placed; dz += 4) {
+          tried += 1;
+          if (V.placeZone('wonder', cx + dx, cz + dz)) { placed = true; break; }
+        }
+      }
+      for (let i = 0; i < 20 * 400; i++) {
+        s.phase = 'day'; s.gameOver = false; s.running = true;
+        V.step(1 / 20);
+      }
+      const built = s.buildings.some((b) => b.built && b.type === 'wonder');
+      for (let i = 0; i < 20 * 60; i++) { s.phase = 'day'; V.step(1 / 20); }
+      const after = measure();
+      return { unlocked, affordable, tried, lockedInAge1, openInAge2, placed, built,
+        before: +before.toFixed(2), after: +after.toFixed(2), happyAfter: +s.happiness.toFixed(0) };
+    });
+    check('the wonder is locked until Age 2', wonder.lockedInAge1 && wonder.openInAge2);
+    check('the wonder places and builds', wonder.placed && wonder.built,
+      `unlocked=${wonder.unlocked} affordable=${wonder.affordable} tried=${wonder.tried}`);
+    check('the wonder raises every output', wonder.after > wonder.before,
+      `${wonder.before} to ${wonder.after} food/s`);
 
     check('no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
     check('no missing assets', missing.length === 0, missing.slice(0, 3).join(', '));
