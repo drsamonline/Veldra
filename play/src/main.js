@@ -26,7 +26,7 @@ import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL, HERO, MAP,
 import { initWorld, state, pickGround, panCamera, audio, updateCamera, zoomBy, scatterResources, terrainHeight, followTarget, makeRng, showCandidates, rotateBy } from './world.js';
 import {
   sim, initSim, placeZone, canPlace, updateSim, phaseLength,
-  message, cellCentre, worldToCell, builders, setPhase, zoneDims, zoneUnlocked, unlockText,
+  message, cellCentre, worldToCell, builders, setPhase, zoneDims, zoneUnlocked, unlockText, nextAgeCost,
   takeCard, canAdvanceAge, advanceAge, mods,
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld, moveHeroTo } from './hero.js';
@@ -740,19 +740,20 @@ function updateHud(dt) {
   const ageBtn = el('age-btn');
   const charter = mods().charter;
   const eligible = canAdvanceAge();
-  if (charter && sim.age < 2 && !sim.advancing) {
+  const nextAge = sim.age >= 2 ? 3 : 2;
+  const cost = nextAgeCost();
+  if (charter && cost && !sim.advancing) {
     ageBtn.classList.add('shown');
     ageBtn.classList.toggle('ready', eligible);
     if (eligible) {
-      ageBtn.textContent = 'Enter Age 2';
+      ageBtn.textContent = `Enter Age ${nextAge}`;
     } else {
       const need = [];
-      const short = { wood: 300, stone: 180, gold: 80 };
-      for (const [res, amt] of Object.entries(short)) {
+      for (const [res, amt] of Object.entries(cost)) {
         const have = Math.floor(sim.resources[res] || 0);
         if (have < amt) need.push(`${amt - have} ${res}`);
       }
-      ageBtn.textContent = need.length ? `Age 2 · need ${need.join(', ')}` : 'Enter Age 2';
+      ageBtn.textContent = need.length ? `Age ${nextAge} · need ${need.join(', ')}` : `Enter Age ${nextAge}`;
     }
   } else {
     ageBtn.classList.remove('shown');
@@ -761,7 +762,7 @@ function updateHud(dt) {
     ageBtn.classList.add('shown');
     ageBtn.disabled = true;
     ageBtn.classList.remove('ready');
-    ageBtn.textContent = `Age 2 in ${Math.ceil(sim.ageSeconds - sim.ageProgress)}s`;
+    ageBtn.textContent = `Age ${sim.age >= 2 ? 3 : 2} in ${Math.ceil(sim.ageSeconds - sim.ageProgress)}s`;
   } else {
     ageBtn.disabled = false;
   }

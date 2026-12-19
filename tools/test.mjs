@@ -111,7 +111,7 @@ async function main() {
     check('animation clips load', loaded.clips >= 60, `${loaded.clips} clips (43 UAL1 + KayKit rig)`);
     check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
     check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
-    check('all declared models load', loaded.models === 127, `${loaded.models} of 127`);
+    check('all declared models load', loaded.models === 136, `${loaded.models} of 136`);
 
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
@@ -809,6 +809,26 @@ async function main() {
       return out;
     });
     const withSets = Object.entries(ageSets).filter(([, ok]) => ok).map(([k]) => k);
+    const age3 = await page.evaluate(async () => {
+      const V = window.__veldra; const s = V.sim;
+      const cfg = await import('./src/config.js');
+      s.gameOver = false; s.running = true; s.paused = false;
+      s.age = 2; s.advancing = false;
+      s.resources.wood = 3000; s.resources.stone = 3000; s.resources.gold = 2000;
+      s.townCentre.tier = 2;
+      const before = cfg.ZONES.wall.modelsAge3 ? 'has set' : 'none';
+      const can = V.canAdvanceAge();
+      s.advancing = true; s.ageSeconds = 90; s.ageProgress = 90;
+      V.step(1 / 20); V.step(1 / 20);
+      const wall = s.buildings.find((b) => b.type === 'wall' && b.built);
+      let name = '';
+      if (wall && wall.mesh) wall.mesh.traverse((o) => { if (!name && o.name && /wall|gate|tower/i.test(o.name)) name = o.name; });
+      return { before, can, age: s.age, wallModel: name,
+        hasCastleSets: !!(cfg.ZONES.wall.modelsAge3 && cfg.TOWN_CENTRE.modelsAge3) };
+    });
+    check('a third age exists with castle models', age3.hasCastleSets, age3.before);
+    check('advancing reaches age 3', age3.age === 3, `age ${age3.age}`);
+
     check('every zone with an age-2 set points at SecondAge models',
       withSets.length >= 8 && Object.values(ageSets).every(Boolean),
       `${withSets.length} zones`);
@@ -941,6 +961,15 @@ async function main() {
       `${wonder.before} to ${wonder.after} food/s`);
 
     check('no console errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+    const dupes = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const seen = new Set(); const dup = [];
+      for (const n of w.MODEL_NAMES) { if (seen.has(n)) dup.push(n); seen.add(n); }
+      return { dup, total: w.MODEL_NAMES.length, unique: seen.size };
+    });
+    check('the model list has no duplicates', dupes.dup.length === 0,
+      dupes.dup.join(', ') || `${dupes.unique} names`);
+
     check('no missing assets', missing.length === 0, missing.slice(0, 3).join(', '));
 
     await page.close();

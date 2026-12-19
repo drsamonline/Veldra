@@ -19,30 +19,35 @@ export const state = {
   groundPlane: null,
 };
 
-const MODEL_NAMES = [
-  'TownCenter_FirstAge_Level1', 'TownCenter_FirstAge_Level2', 'TownCenter_FirstAge_Level3',
-  'Houses_FirstAge_1_Level1', 'Houses_FirstAge_1_Level2', 'Houses_FirstAge_1_Level3',
-  'Houses_FirstAge_2_Level1', 'Houses_FirstAge_2_Level2', 'Houses_FirstAge_2_Level3', 'Houses_FirstAge_3_Level1', 'Houses_FirstAge_3_Level2', 'Houses_FirstAge_3_Level3', 'Houses_SecondAge_2_Level1', 'Houses_SecondAge_2_Level2', 'Houses_SecondAge_2_Level3', 'Houses_SecondAge_3_Level1', 'Houses_SecondAge_3_Level2', 'Houses_SecondAge_3_Level3',
-  'Storage_FirstAge_Level1', 'Storage_FirstAge_Level2',
-  'Barracks_FirstAge_Level1', 'Barracks_FirstAge_Level2', 'Barracks_FirstAge_Level3',
-  'Archery_FirstAge_Level1', 'Market_FirstAge_Level1', 'Windmill_FirstAge', 'Windmill_SecondAge',
-  'Temple_FirstAge_Level1', 'Temple_FirstAge_Level2', 'Temple_FirstAge_Level3',
-  'Temple_SecondAge_Level1', 'Temple_SecondAge_Level2', 'Temple_SecondAge_Level3',
-  'Archery_SecondAge_Level1', 'Archery_SecondAge_Level2', 'Archery_SecondAge_Level3', 'Barracks_SecondAge_Level1', 'Barracks_SecondAge_Level2', 'Barracks_SecondAge_Level3', 'Farm_SecondAge_Level1', 'Farm_SecondAge_Level2', 'Farm_SecondAge_Level3', 'Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2', 'Houses_SecondAge_1_Level3', 'Market_SecondAge_Level1', 'Market_SecondAge_Level2', 'Market_SecondAge_Level3', 'Storage_SecondAge_Level1', 'Storage_SecondAge_Level2', 'Storage_SecondAge_Level3', 'TownCenter_SecondAge_Level1', 'TownCenter_SecondAge_Level2', 'TownCenter_SecondAge_Level3', 'Wall_SecondAge', 'WatchTower_SecondAge_Level1', 'WatchTower_SecondAge_Level2', 'WatchTower_SecondAge_Level3', 'Windmill_SecondAge',
-  'Wall_FirstAge', 'WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2',
-  'Resource_Tree1', 'Resource_Tree2', 'Resource_Tree_Group', 'Resource_Rock_1', 'Resource_Rock_2', 'Resource_Gold_1',
-  'Wolf', 'Fox', 'Bull', 'Husky',
-  'Crate', 'Crate_Stack1', 'Barrel', 'Mountain_Single',
-  'village_Blacksmith', 'village_Sawmill', 'village_Inn', 'village_Bell_Tower', 'village_Stable', 'village_Mill', 'village_House_1', 'village_House_2', 'village_House_3', 'village_House_4', 'ore_Iron_Ore_Chunk', 'ore_Rockfall_Debris_Pile', 'mon_Imp', 'mon_Puglin', 'Knight', 'Mage', 'Ranger', 'Rogue',
-  'Skeleton_Mage', 'Skeleton_Warrior', 'building_well_green', 'building_mine_green',
-  'Wonder_FirstAge_Level1', 'Wonder_FirstAge_Level2', 'Wonder_FirstAge_Level3',
-  'Wonder_SecondAge_Level1', 'Wonder_SecondAge_Level2', 'Wonder_SecondAge_Level3',
-  'WallTowers_FirstAge', 'WallTowers_SecondAge', 'TowerHouse_FirstAge', 'TowerHouse_SecondAge', 'Rock', 'Rock_Group', 'MountainLarge_Single',
-  'Archery_FirstAge_Level2', 'Archery_FirstAge_Level3', 'Market_FirstAge_Level2', 'Market_FirstAge_Level3',
-  'Storage_FirstAge_Leve3', 'WatchTower_FirstAge_Level3',
-  'Farm_FirstAge_Level1_Wheat', 'Farm_FirstAge_Level2_Wheat', 'Farm_FirstAge_Level3_Wheat',
-  'Superhero_Male_FullBody', 'Superhero_Female_FullBody', 'Mine', 'Enemy_Small', 'Wolf',
-  'Male_Peasant', 'Female_Peasant', 'Male_Ranger', 'Female_Ranger',
+export const MODEL_NAMES = [
+  'TownCenter_FirstAge_Level1', 'TownCenter_FirstAge_Level2', 'TownCenter_FirstAge_Level3', 'Houses_FirstAge_1_Level1', 'Houses_FirstAge_1_Level2',
+  'Houses_FirstAge_1_Level3', 'Houses_FirstAge_2_Level1', 'Houses_FirstAge_2_Level2', 'Houses_FirstAge_2_Level3', 'Houses_FirstAge_3_Level1',
+  'Houses_FirstAge_3_Level2', 'Houses_FirstAge_3_Level3', 'Houses_SecondAge_2_Level1', 'Houses_SecondAge_2_Level2', 'Houses_SecondAge_2_Level3',
+  'Houses_SecondAge_3_Level1', 'Houses_SecondAge_3_Level2', 'Houses_SecondAge_3_Level3', 'Storage_FirstAge_Level1', 'Storage_FirstAge_Level2',
+  'Barracks_FirstAge_Level1', 'Barracks_FirstAge_Level2', 'Barracks_FirstAge_Level3', 'Archery_FirstAge_Level1', 'Market_FirstAge_Level1',
+  'Windmill_FirstAge', 'Windmill_SecondAge', 'Temple_FirstAge_Level1', 'Temple_FirstAge_Level2', 'Temple_FirstAge_Level3',
+  'Temple_SecondAge_Level1', 'Temple_SecondAge_Level2', 'Temple_SecondAge_Level3', 'Archery_SecondAge_Level1', 'Archery_SecondAge_Level2',
+  'Archery_SecondAge_Level3', 'Barracks_SecondAge_Level1', 'Barracks_SecondAge_Level2', 'Barracks_SecondAge_Level3', 'Farm_SecondAge_Level1',
+  'Farm_SecondAge_Level2', 'Farm_SecondAge_Level3', 'Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2', 'Houses_SecondAge_1_Level3',
+  'Market_SecondAge_Level1', 'Market_SecondAge_Level2', 'Market_SecondAge_Level3', 'Storage_SecondAge_Level1', 'Storage_SecondAge_Level2',
+  'Storage_SecondAge_Level3', 'TownCenter_SecondAge_Level1', 'TownCenter_SecondAge_Level2', 'TownCenter_SecondAge_Level3', 'Wall_SecondAge',
+  'WatchTower_SecondAge_Level1', 'WatchTower_SecondAge_Level2', 'WatchTower_SecondAge_Level3', 'Wall_FirstAge', 'WatchTower_FirstAge_Level1',
+  'WatchTower_FirstAge_Level2', 'Resource_Tree1', 'Resource_Tree2', 'Resource_Tree_Group', 'Resource_Rock_1',
+  'Resource_Rock_2', 'Resource_Gold_1', 'Wolf', 'Fox', 'Bull',
+  'Husky', 'Crate', 'Crate_Stack1', 'Barrel', 'Mountain_Single',
+  'village_Blacksmith', 'village_Sawmill', 'village_Inn', 'village_Bell_Tower', 'village_Stable',
+  'village_Mill', 'village_House_1', 'village_House_2', 'village_House_3', 'village_House_4',
+  'ore_Iron_Ore_Chunk', 'ore_Rockfall_Debris_Pile', 'mon_Imp', 'mon_Puglin', 'Knight',
+  'Mage', 'Ranger', 'Rogue', 'Skeleton_Mage', 'Skeleton_Warrior',
+  'building_well_green', 'building_mine_green', 'Wonder_FirstAge_Level1', 'Wonder_FirstAge_Level2', 'Wonder_FirstAge_Level3',
+  'Wonder_SecondAge_Level1', 'Wonder_SecondAge_Level2', 'Wonder_SecondAge_Level3', 'WallTowers_FirstAge', 'WallTowers_SecondAge',
+  'TowerHouse_FirstAge', 'TowerHouse_SecondAge', 'Rock', 'Rock_Group', 'MountainLarge_Single',
+  'Archery_FirstAge_Level2', 'Archery_FirstAge_Level3', 'Market_FirstAge_Level2', 'Market_FirstAge_Level3', 'Storage_FirstAge_Leve3',
+  'WatchTower_FirstAge_Level3', 'Farm_FirstAge_Level1_Wheat', 'Farm_FirstAge_Level2_Wheat', 'Farm_FirstAge_Level3_Wheat', 'Superhero_Male_FullBody',
+  'Superhero_Female_FullBody', 'Mine', 'Enemy_Small', 'Male_Peasant', 'Female_Peasant',
+  'Male_Ranger', 'Female_Ranger', 'tower-square-top-roof-high', 'tower-square', 'tower-square-mid-door',
+  'tower-base', 'wall', 'wall-half', 'wall-corner', 'gate',
+  'metal-gate',
 ];
 
 export const cellCentre = (cx, cz) => ({
@@ -169,8 +174,10 @@ function buildGrid(scene) {
 
 async function loadModels() {
   const loader = new GLTFLoader();
-  const GLB = new Set(['Barbarian', 'Knight', 'Mage', 'Ranger', 'Rogue', 'Rogue_Hooded',
-    'Skeleton_Mage', 'Skeleton_Minion', 'Skeleton_Rogue', 'Skeleton_Warrior']);
+  const GLB = new Set(['Knight', 'Mage', 'Ranger', 'Rogue',
+  'tower-square-top-roof-high', 'tower-square', 'tower-square-mid-door', 'tower-base',
+  'wall', 'wall-half', 'wall-corner', 'gate', 'metal-gate',
+    'Skeleton_Mage', 'Skeleton_Warrior']);
   const jobs = MODEL_NAMES.map((name) =>
     loader.loadAsync(`assets/models/${name}.${GLB.has(name) ? 'glb' : 'gltf'}`).then((g) => {
       const root = g.scene;

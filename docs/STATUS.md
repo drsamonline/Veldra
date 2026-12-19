@@ -294,6 +294,11 @@ Last updated: 3 December 2026.
 | 219 | Fixed: iron showed as NaN. `initSim` carried its own copy of the starting stock, which predated iron. One definition now feeds both, and storage caps derive from the resource list | Done | `play/src/sim.js` | pushed |
 | 220 | Two checks: every resource is a finite number, and every resource has a storage cap. The second found iron had no cap at all | Done | `tools/test.mjs` | pushed |
 
+| 221 | Third age: no third-age set exists in any pack, so Age 3 is the age of stone. The Kenney Castle Kit (CC0, 76 models, glTF) supplies a keep, castle walls, gates and towers; the centre, walls, gates and watchtowers swap when the age completes | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 222 | The age advance generalises: `agePlan()` picks the next age's cost and duration, and the button reads "Enter Age 3" once the second age is done | Done | `play/src/sim.js`, `play/src/main.js` | pushed |
+| 223 | Fixed: two model names were duplicated in the load list, so the map held 136 entries for 138 names. A check now fails on any duplicate | Done | `play/src/world.js`, `tools/test.mjs` | pushed |
+| 224 | Two checks: a third age with castle models exists, and advancing reaches it | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

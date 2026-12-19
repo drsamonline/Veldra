@@ -132,12 +132,15 @@ export const ZONES = {
     cost: { stone: 8, wood: 3 }, output: {}, cat: 'mil',
     models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
     modelsAge2: ['Wall_SecondAge', 'Wall_SecondAge', 'Wall_SecondAge'],
+    modelsAge3: ['wall', 'wall', 'wall'],
     hp: [400, 400, 400], buildSeconds: 30,
   },
   gate: {
     label: 'Gate', key: 'g', footprint: [2, 2], colour: 0xc9a227, heightCap: 4, gate: true,
     cost: { stone: 25, wood: 10 }, output: {}, cat: 'mil',
     models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
+    modelsAge2: ['Wall_SecondAge', 'Wall_SecondAge', 'Wall_SecondAge'],
+    modelsAge3: ['gate', 'gate', 'gate'],
     hp: [600, 600, 600], buildSeconds: 40,
   },
   tower: {
@@ -145,6 +148,7 @@ export const ZONES = {
     cost: { stone: 40, wood: 20 }, output: {}, cat: 'mil',
     models: ['WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2', 'WatchTower_FirstAge_Level3'],
     modelsAge2: ['WatchTower_SecondAge_Level1', 'WatchTower_SecondAge_Level2', 'WatchTower_SecondAge_Level3'],
+    modelsAge3: ['tower-square', 'tower-square-mid-door', 'tower-square-top-roof-high'],
     damage: [15, 22, 30], range: 18,
   },
 };
@@ -153,6 +157,7 @@ export const TOWN_CENTRE = {
   model: 'TownCenter_FirstAge_Level1',
   models: ['TownCenter_FirstAge_Level1', 'TownCenter_FirstAge_Level2', 'TownCenter_FirstAge_Level3'],
   modelsAge2: ['TownCenter_SecondAge_Level1', 'TownCenter_SecondAge_Level2', 'TownCenter_SecondAge_Level3'],
+  modelsAge3: ['tower-square-top-roof-high', 'tower-square-top-roof-high', 'tower-square-top-roof-high'],
   footprint: [7, 7], heightCap: 11,
   hp: 3000,
 };
@@ -269,6 +274,15 @@ export const AGE2 = {
   centreTier: 1,          // town centre must be at Tier 2 (index 1)
   research: 'charter',
   seconds: 60,
+};
+
+// Age 3 is the age of stone: the centre, walls, gates and towers become castle
+// work. Houses and farms are already as good as the kit makes them.
+export const AGE3 = {
+  wood: 600, stone: 500, gold: 350,
+  centreTier: 2,
+  research: 'charter',
+  seconds: 90,
 };
 
 // ---------------------------------------------------------------- hero

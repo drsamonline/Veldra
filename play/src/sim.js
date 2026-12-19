@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
-  RESEARCH, AGE2, MAP, UNLOCKS, RESOURCES,
+  RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES,
 } from './config.js';
 import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
@@ -136,26 +136,38 @@ export function repairWalls() {
   }
 }
 
+function agePlan() {
+  if (sim.age >= 3) return null;
+  return sim.age >= 2 ? AGE3 : AGE2;
+}
+
 export function canAdvanceAge() {
-  if (sim.age >= 2) return false;
+  const plan = agePlan();
+  if (!plan) return false;
   const m = mods();
   const t = sim.townCentre;
   if (!m.charter || !t) return false;
-  if (t.tier < AGE2.centreTier) return false;
-  for (const [res, amt] of Object.entries({ wood: AGE2.wood, stone: AGE2.stone, gold: AGE2.gold })) {
+  if (t.tier < plan.centreTier) return false;
+  for (const [res, amt] of Object.entries({ wood: plan.wood, stone: plan.stone, gold: plan.gold })) {
     if ((sim.resources[res] || 0) < amt) return false;
   }
   return true;
 }
 
+export function nextAgeCost() {
+  const plan = agePlan();
+  return plan ? { wood: plan.wood, stone: plan.stone, gold: plan.gold } : null;
+}
+
 export function advanceAge() {
   if (!canAdvanceAge()) return false;
-  sim.resources.wood -= AGE2.wood;
-  sim.resources.stone -= AGE2.stone;
-  sim.resources.gold -= AGE2.gold;
+  const plan = agePlan();
+  sim.resources.wood -= plan.wood;
+  sim.resources.stone -= plan.stone;
+  sim.resources.gold -= plan.gold;
   sim.advancing = true;
   sim.ageProgress = 0;
-  sim.ageSeconds = AGE2.seconds;
+  sim.ageSeconds = plan.seconds;
   audio.play('ui/age_advance', 0.8);
   message('The charter is signed. The town enters a new age.', 'good');
   return true;
@@ -166,13 +178,13 @@ function stepAge(dt) {
   sim.ageProgress += dt;
   if (sim.ageProgress >= sim.ageSeconds) {
     sim.advancing = false;
-    sim.age = 2;
+    sim.age = Math.min(3, sim.age + 1);
     refreshAllBuildingMeshes();
-    message('The town is rebuilt in stone.', 'good');
+    message(sim.age >= 3 ? 'The age of stone. The walls are castle work now.' : 'The town is rebuilt in stone.', 'good');
     sim.townCentre.tier = Math.max(sim.townCentre.tier, 1);
     placeBuildingMesh(sim.townCentre, builtModel(modelSetFor('centre'), sim.townCentre.tier));
     audio.play('ui/age_advance', 1);
-    message('Age 2. Every building steps up.', 'good');
+    message(sim.age >= 3 ? 'Age 3.' : 'Age 2. Every building steps up.', 'good');
   }
 }
 
@@ -312,13 +324,14 @@ export function canPlace(type, cx, cz, rot = 0) {
 
 // Age 2 rebuilds the town in stone: every zone carries a second model set.
 function modelSetFor(type) {
-  if (type === 'centre') {
-    return sim.age >= 2 && TOWN_CENTRE.modelsAge2 ? TOWN_CENTRE.modelsAge2 : TOWN_CENTRE.models;
-  }
-  const z = type === 'house' ? ZONES.housing : ZONES[type];
-  if (!z) return null;
-  if (sim.age >= 2 && z.modelsAge2) return z.modelsAge2;
-  return z.models;
+  const pick = (z) => {
+    if (!z) return null;
+    if (sim.age >= 3 && z.modelsAge3) return z.modelsAge3;
+    if (sim.age >= 2 && z.modelsAge2) return z.modelsAge2;
+    return z.models;
+  };
+  if (type === 'centre') return pick(TOWN_CENTRE);
+  return pick(type === 'house' ? ZONES.housing : ZONES[type]);
 }
 
 // Houses pick one of three shapes from their cell, so the choice is stable
