@@ -32,7 +32,7 @@ import {
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld, moveHeroTo } from './hero.js';
 import { iconFor } from './icons.js';
 import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
-import { MISSIONS, loadCampaign, saveCampaign, objectiveText } from './missions.js';
+import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 
 const BUILD = 'v0.7.0 · 2026-12-03';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
@@ -93,6 +93,11 @@ async function boot() {
     if (mission) {
       message(`Mission ${mission.id}: ${mission.name}`, 'good');
       if (mission.story) message(mission.story, 'info');
+      if (isActOpening(mission.id)) {
+        const act = actFor(mission.id);
+        message(`Act ${act.id} · ${act.name}`, 'good');
+        message(act.line, 'info');
+      }
     }
     window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
       takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText, castAbility,
@@ -148,9 +153,12 @@ function askMission(campaign) {
   return new Promise((resolve) => {
     const wrap = el('mission-cards');
     const cards = MISSIONS.map((mi) => {
+      const opensAct = isActOpening(mi.id);
       const locked = mi.id > campaign.unlocked;
       const done = campaign.completed.includes(mi.id);
-      return `<button class="rcard${locked ? ' locked' : ''}${done ? ' done' : ''}" data-id="${mi.id}" ${locked ? 'disabled' : ''}>
+      const act = actFor(mi.id);
+      const header = opensAct ? `<div style="width:100%;margin:10px 0 2px;color:#d89a4e;font-size:11px;letter-spacing:.14em;text-transform:uppercase">Act ${act.id} · ${act.name}</div>` : '';
+      return header + `<button class="rcard${locked ? ' locked' : ''}${done ? ' done' : ''}" data-id="${mi.id}" ${locked ? 'disabled' : ''}>
         <span class="branch" style="color:#d89a4e">mission ${mi.id}</span>
         <span class="rname">${mi.name}</span>
         <span class="rdesc">${objectiveText(mi)}</span>

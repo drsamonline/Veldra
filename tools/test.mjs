@@ -519,6 +519,28 @@ async function main() {
     check('every resource has a storage cap', resourceSanity.noStorage.length === 0,
       resourceSanity.noStorage.join(', '));
 
+    const acts = await page.evaluate(async () => {
+      const mi = await import('./src/missions.js');
+      const covered = new Set();
+      for (const a of mi.ACTS) for (let i = a.first; i <= a.last; i++) covered.add(i);
+      const openings = mi.ACTS.map((a) => a.first);
+      const missing = [];
+      for (let i = 1; i <= mi.MISSIONS.length; i++) if (!covered.has(i)) missing.push(i);
+      const overlaps = [];
+      const seen = new Set();
+      for (const a of mi.ACTS) for (let i = a.first; i <= a.last; i++) {
+        if (seen.has(i)) overlaps.push(i);
+        seen.add(i);
+      }
+      return { acts: mi.ACTS.length, missing, overlaps, openings,
+        everyMissionHasAct: missing.length === 0,
+        names: mi.ACTS.every((a) => a.name && a.line) };
+    });
+    check('every mission belongs to exactly one act',
+      acts.everyMissionHasAct && acts.overlaps.length === 0,
+      `${acts.acts} acts, missing ${acts.missing.join(',') || 'none'}, overlaps ${acts.overlaps.join(',') || 'none'}`);
+    check('every act has a name and a line', acts.names);
+
     const actors2 = await page.evaluate(async () => {
       const THREE = await import('three');
       const w = await import('./src/world.js');

@@ -310,12 +310,14 @@ Last updated: 3 December 2026.
 | 231 | Fixed: the hero was twice the height of a villager. `fitCharacter` measured the skeleton, and the KayKit skeleton stops at the neck, so the model came out at 4.1 m against a villager's 2.1 m. The taller of skeleton and bounding box is used now | Done | `play/src/world.js` | pushed |
 | 232 | Three checks: a playing clip leaves the character upright, no model is left fully metallic, and the hero is the same size as a villager | Done | `tools/test.mjs` | pushed |
 
+| 233 | Act transitions: the fifteen missions are grouped into four acts, each with a name and a line. A mission that opens an act shows its title card, and the campaign picker lists missions under their act | Done | `play/src/missions.js`, `play/src/main.js` | pushed |
+| 234 | Two checks: every mission belongs to exactly one act, and every act has a name and a line | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
 |---|---|---|
 | Cloud saves, server functions, telemetry | **Blocked by decision.** Browser storage plus file export only | Nothing |
-| Act transitions | Missions have briefings and epilogues; no narrative spine between them | Campaign feel |
 | Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
 | Port, TowerHouse, WallTowers | Fourteen models exist unused. Port needs water the maps do not have | Variety |
 | Interface art licence | The Aethelgard art is PolyForm Noncommercial | Any paid release |

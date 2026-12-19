@@ -120,3 +120,24 @@ export function checkObjective(sim) {
   if (o.type === 'hero') return sim.heroLevel >= o.value;
   return false;
 }
+
+// The spine the fifteen missions hang on: four acts, each a shift in what the
+// town is for. Shown as a title card when an act opens.
+export const ACTS = [
+  { id: 1, name: 'The First Winter', first: 1, last: 3,
+    line: 'Nothing is built. Everything is decided.' },
+  { id: 2, name: 'Walls and Words', first: 4, last: 7,
+    line: 'A camp that survives becomes a town that argues.' },
+  { id: 3, name: 'The Second Age', first: 8, last: 11,
+    line: 'Stone, charter, and the cost of both.' },
+  { id: 4, name: 'What Holds', first: 12, last: 15,
+    line: 'The last nights ask what the town is worth.' },
+];
+
+export function actFor(missionId) {
+  return ACTS.find((a) => missionId >= a.first && missionId <= a.last) || ACTS[0];
+}
+
+export function isActOpening(missionId) {
+  return ACTS.some((a) => a.first === missionId);
+}
