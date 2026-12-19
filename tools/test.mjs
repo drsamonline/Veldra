@@ -569,6 +569,27 @@ async function main() {
     check('a playing clip leaves the character upright', actors2.rootTilt < 0.3,
       `root tilt ${actors2.rootTilt} rad`);
     check('no model is left fully metallic', actors2.metal === 0, `${actors2.metal} metallic meshes`);
+
+    const tex = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      // a material whose base colour points at a normal, roughness or ORM map
+      // renders dark, which is how every character went black
+      const bad = [];
+      for (const [name, root] of w.state.models) {
+        root.traverse((o) => {
+          if (!o.isMesh || !o.material) return;
+          const m = o.material;
+          // the failure mode was a base colour that fell back to a normal or
+          // roughness image, so compare the images rather than the slots
+          if (m.normalMap && m.map && m.normalMap.image === m.map.image) bad.push(`${name}:map=normal`);
+          if (m.metalnessMap && m.map && m.metalnessMap.image === m.map.image) bad.push(`${name}:map=orm`);
+          if (m.metalness > 0) bad.push(`${name}:metal`);
+        });
+      }
+      return { bad: [...new Set(bad)] };
+    });
+    check('no base colour falls back to a normal or roughness image', tex.bad.length === 0,
+      tex.bad.slice(0, 4).join(', ') || 'all clean');
     check('the hero is the same size as a villager',
       Math.abs(actors2.heroH - actors2.villagerH) < 0.9,
       `hero ${actors2.heroH} m, villager ${actors2.villagerH} m`);

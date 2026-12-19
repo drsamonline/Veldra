@@ -313,6 +313,11 @@ Last updated: 3 December 2026.
 | 233 | Act transitions: the fifteen missions are grouped into four acts, each with a name and a line. A mission that opens an act shows its title card, and the campaign picker lists missions under their act | Done | `play/src/missions.js`, `play/src/main.js` | pushed |
 | 234 | Two checks: every mission belongs to exactly one act, and every act has a name and a line | Done | `tools/test.mjs` | pushed |
 
+| 235 | Fixed: every character was dark because of my own normal-map strip. Removing images without reindexing left each base colour pointing at image 0, a roughness map. The four outfits and both head sources were restored from the kit and re-stripped properly: material slots dropped first, then textures and images rebuilt with a correct remap | Done | `play/assets/models` | pushed |
+| 236 | Fixed: the grafted head sampled the hair texture. Its material now points at the skin base colour | Done | `play/assets/models/Superhero_*` | pushed |
+| 237 | The Bestiary monsters carried 1×1 placeholder textures from the FBX conversion. They use the kit's real base colour now | Done | `play/assets/models/mon_*` | pushed |
+| 238 | A check fails if any base colour falls back to a normal or roughness image — the exact signature of the bug | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
