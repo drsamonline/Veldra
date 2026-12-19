@@ -24,8 +24,8 @@ export const sim = {
   running: true,
   gameOver: false,
   missionFailed: false,
-  resources: { wood: 220, stone: 120, food: 160, gold: 120 },
-  storage: { wood: 300, stone: 300, food: 300, gold: 300 },
+  resources: { wood: 220, stone: 120, food: 160, gold: 120, iron: 0 },
+  storage: { wood: 300, stone: 300, food: 300, gold: 300, iron: 200 },
   population: 6,
   happiness: ECON.happinessStart,
   buildings: [],
@@ -495,6 +495,22 @@ function stepProduction(dt) {
       sim.resources[res] = Math.min(sim.storage[res] ?? ECON.baseStorage,
         (sim.resources[res] ?? 0) + r * dt);
     }
+    // A forge only earns while it has iron to work.
+    if (z.consumes) {
+      let fed = 1;
+      for (const [res, rate] of Object.entries(z.consumes)) {
+        const need = rate * dt;
+        const have = sim.resources[res] ?? 0;
+        if (have < need) { fed = 0; break; }
+        sim.resources[res] = have - need;
+      }
+      if (fed) {
+        for (const [res, rate] of Object.entries(z.produces || {})) {
+          sim.resources[res] = Math.min(sim.storage[res] ?? ECON.baseStorage,
+            (sim.resources[res] ?? 0) + rate * mult * dt);
+        }
+      }
+    }
   }
 }
 
@@ -538,6 +554,7 @@ function stepPopulation(dt) {
     // a temple lifts the mood of the whole town, up to a point
     if (b.type === 'temple') target += (ZONES.temple.happiness || 8) * (1 + 0.5 * (b.tier || 0));
     if (b.type === 'wonder') target += ZONES.wonder.happiness || 12;
+    if (b.type === 'well') target += ZONES.well.happiness || 4;
     if (b.type === 'centre') target += 5;
   }
   if (starving) target -= 30;
@@ -877,8 +894,10 @@ function stepCombat(dt) {
         s.x += (dx / len) * s.speed * dt;
         s.z += (dz / len) * s.speed * dt;
       } else {
-        const rally = (hero.buffs && hero.buffs.rally > 0 && Math.hypot(s.x - hero.x, s.z - hero.z) < 10) ? 1.3 : 1;
-        best.hp -= s.damage * rally * dt;
+        const forgeBonus = 1 + sim.buildings.filter((x) => x.built && x.type === 'forge').length
+        * (ZONES.forge.soldierDamage || 0);
+      const rally = (hero.buffs && hero.buffs.rally > 0 && Math.hypot(s.x - hero.x, s.z - hero.z) < 10) ? 1.3 : 1;
+        best.hp -= s.damage * rally * forgeBonus * dt;
         if (s.kind === 'soldier') audio.play('combat/sword_hit', 0.5, 0.9 + Math.random() * 0.3, { x: s.x, z: s.z });
       }
     }

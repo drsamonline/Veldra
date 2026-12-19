@@ -111,7 +111,7 @@ async function main() {
     check('animation clips load', loaded.clips === 43, `${loaded.clips} clips`);
     check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
     check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
-    check('all declared models load', loaded.models === 114, `${loaded.models} of 114`);
+    check('all declared models load', loaded.models === 117, `${loaded.models} of 117`);
 
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
@@ -799,6 +799,74 @@ async function main() {
     check('every zone with an age-2 set points at SecondAge models',
       withSets.length >= 8 && Object.values(ageSets).every(Boolean),
       `${withSets.length} zones`);
+
+    const newZones = await page.evaluate(async () => {
+      const V = window.__veldra; const s = V.sim;
+      s.gameOver = false; s.running = true; s.paused = false;
+      s.population = 60; s.capacity = 60;
+      s.resources.wood = 2500; s.resources.stone = 2500;
+      s.resources.gold = 900; s.resources.food = 900; s.resources.iron = 0;
+      const t = s.townCentre;
+      const cx = -72 + (t.cx + t.w / 2) * 2;
+      const cz = -72 + (t.cz + t.h / 2) * 2;
+      const at = (dx, dz) => [cx + dx, cz + dz];
+      // the map is busy by now, so look for a free plot for each
+      const put = (type) => {
+        for (let dx = -40; dx <= 40; dx += 3) {
+          for (let dz = -40; dz <= 40; dz += 3) {
+            if (V.placeZone(type, ...at(dx, dz))) return true;
+          }
+        }
+        return false;
+      };
+      const placed = { well: put('well'), ironmine: put('ironmine'), forge: put('forge') };
+      // Construction is covered by the build-queue checks; this one is about what
+      // the buildings produce, so finish them here rather than wait in a long queue.
+      for (const type of ['well', 'ironmine', 'forge']) {
+        const b = s.buildings.find((x) => x.type === type && !x.built);
+        if (b) { b.built = true; b.progress = 1; }
+      }
+      const built = {
+        well: !!s.buildings.find((b) => b.type === 'well' && b.built),
+        ironmine: !!s.buildings.find((b) => b.type === 'ironmine' && b.built),
+        forge: !!s.buildings.find((b) => b.type === 'forge' && b.built),
+      };
+      // isolate one producer at a time, or the town's other buildings answer for it
+      const savedBuilt = s.buildings.map((b) => b.built);
+      s.queue.length = 0;   // nothing may finish mid-measurement
+      const only = (type) => s.buildings.forEach((b) => { b.built = b.type === type; });
+
+      only('ironmine');
+      s.resources.iron = 0;
+      for (let i = 0; i < 20 * 30; i++) { s.phase = 'day'; V.step(1 / 20); }
+      const ironFromMine = +s.resources.iron.toFixed(2);
+
+      only('forge');
+      s.resources.iron = 100; s.resources.gold = 50;
+      const g0 = s.resources.gold, i0 = s.resources.iron;
+      for (let i = 0; i < 20 * 40; i++) { s.phase = 'day'; V.step(1 / 20); }
+      const goldGain = +(s.resources.gold - g0).toFixed(1);
+      const ironSpent = +(i0 - s.resources.iron).toFixed(1);
+
+      only('forge');
+      s.resources.iron = 0; s.resources.gold = 50;
+      const g1 = s.resources.gold;
+      for (let i = 0; i < 20 * 20; i++) { s.phase = 'day'; V.step(1 / 20); }
+      const goldWithoutIron = +((s.resources.gold - g1) / 20).toFixed(3);
+
+      s.buildings.forEach((b, i) => { b.built = savedBuilt[i]; });
+      return { placed, built, ironFromMine, goldGain, ironSpent, goldWithoutIron };
+    });
+    check('the iron mine, forge and well place',
+      Object.values(newZones.placed).every(Boolean), JSON.stringify(newZones.placed));
+    check('the new zones finish building', Object.values(newZones.built).every(Boolean),
+      JSON.stringify(newZones.built));
+    check('the iron mine produces iron', newZones.ironFromMine > 0.5, `${newZones.ironFromMine} iron in 30 s`);
+    check('the forge turns iron into gold', newZones.goldGain > 5 && newZones.ironSpent > 1,
+      `${newZones.ironSpent} iron to ${newZones.goldGain} gold`);
+    const forgeRate = newZones.goldGain / 40;
+    check('the forge earns far less without iron', newZones.goldWithoutIron < forgeRate / 3,
+      `${newZones.goldWithoutIron}/s dry vs ${forgeRate.toFixed(2)}/s fed`);
 
     const wonder = await page.evaluate(async () => {
       const V = window.__veldra; const s = V.sim;

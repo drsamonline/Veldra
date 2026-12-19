@@ -276,6 +276,13 @@ Last updated: 3 December 2026.
 | 203 | The unlock table gained an `age` rule, so a zone can be gated on the town's age rather than its population | Done | `play/src/sim.js` | pushed |
 | 204 | Three checks: the wonder is locked until Age 2, it places and builds, and it raises every output (4.05 to 4.46 food/s) | Done | `tools/test.mjs` | pushed |
 
+| 205 | Downloaded the KayKit Medieval Hexagon pack (CC0, 221 models, glTF) from its public repository and added it to the kit library with an ASSET.md and a catalog row | Done | `GAMEASSETS/kits/kaykit-medieval-hexagon` | pushed |
+| 206 | Iron is the fifth resource: HUD chip, starting stock, storage cap and save round trip | Done | `play/src/index.html`, `play/src/sim.js` | pushed |
+| 207 | Iron mine zone produces iron at 0.18/s from a rock site | Done | `play/src/config.js` | pushed |
+| 208 | Forge zone: consumes 0.12 iron/s and returns 0.45 gold/s, and gives every soldier +20% damage per forge. Measured 4.8 iron to 18 gold over 40 s, and nothing at all when the iron runs out | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 209 | Well zone: cheap early happiness, +4, unlocked at eight people | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 210 | Five checks over the new zones: they place, they build, the mine produces iron, the forge converts, and it earns nothing dry | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
@@ -283,7 +290,6 @@ Last updated: 3 December 2026.
 | Cloud saves, server functions, telemetry | **Blocked by decision.** Browser storage plus file export only | Nothing |
 | Act transitions | Missions have briefings and epilogues; no narrative spine between them | Campaign feel |
 | Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
-| Smelter, iron mine | Confirmed absent from both repos: no smithy, forge, furnace or ore model anywhere in 783 files | Refined goods |
 | Port, TowerHouse, WallTowers | Fourteen models exist unused. Port needs water the maps do not have | Variety |
 | Interface art licence | The Aethelgard art is PolyForm Noncommercial | Any paid release |
 

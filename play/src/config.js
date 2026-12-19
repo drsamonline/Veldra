@@ -34,6 +34,23 @@ export const ZONES = {
     cost: { wood: 60, stone: 20 }, output: {}, cat: 'econ',
     models: ['Windmill_FirstAge', 'Windmill_SecondAge', 'Windmill_SecondAge'],
   },
+  ironmine: {
+    label: 'Iron mine', key: 'i', footprint: [4, 4], colour: 0x7a7a86, heightCap: 5,
+    cost: { wood: 50, stone: 40 }, output: { iron: 0.18 }, needs: 'rock', cat: 'econ',
+    models: ['building_mine_green', 'building_mine_green', 'building_mine_green'],
+  },
+  forge: {
+    label: 'Forge', key: 'v', footprint: [4, 4], colour: 0x8a5a3a, heightCap: 6,
+    cost: { wood: 70, stone: 60, gold: 40 }, output: {}, cat: 'mil',
+    // iron in, gold out, and every soldier hits harder
+    consumes: { iron: 0.12 }, produces: { gold: 0.45 }, soldierDamage: 0.2,
+    models: ['building_blacksmith_green', 'building_blacksmith_green', 'building_blacksmith_green'],
+  },
+  well: {
+    label: 'Well', key: 'u', footprint: [2, 2], colour: 0x9aa8b0, heightCap: 3,
+    cost: { wood: 25, stone: 25 }, output: {}, cat: 'econ', happiness: 4,
+    models: ['building_well_green', 'building_well_green', 'building_well_green'],
+  },
   wonder: {
     label: 'Wonder', key: 'k', footprint: [7, 7], colour: 0xe0c060, heightCap: 18,
     cost: { wood: 400, stone: 400, gold: 250 }, output: {}, cat: 'econ',
@@ -142,6 +159,9 @@ export const UNLOCKS = {
   farm: null,
   housing: null,
   quarry: { need: 'lumber', count: 1, text: 'after 1 lumber camp' },
+  ironmine: { need: 'pop', count: 18, text: 'at 18 people' },
+  forge: { need: 'pop', count: 24, text: 'at 24 people' },
+  well: { need: 'pop', count: 8, text: 'at 8 people' },
   wonder: { need: 'age', count: 2, text: 'in Age 2' },
   temple: { need: 'pop', count: 25, text: 'at 25 people' },
   mill: { need: 'farm', count: 2, text: 'after 2 farms' },
@@ -155,7 +175,7 @@ export const UNLOCKS = {
   tower: { need: 'day', count: 3, text: 'on day 3' },
 };
 
-export const RESOURCES = ['wood', 'stone', 'food', 'gold'];
+export const RESOURCES = ['wood', 'stone', 'food', 'gold', 'iron'];
 export const RESOURCE_LABEL = { wood: 'Wood', stone: 'Stone', food: 'Food', gold: 'Gold' };
 
 export const ECON = {

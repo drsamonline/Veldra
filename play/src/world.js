@@ -34,6 +34,7 @@ const MODEL_NAMES = [
   'Resource_Tree1', 'Resource_Tree2', 'Resource_Tree_Group', 'Resource_Rock_1', 'Resource_Rock_2', 'Resource_Gold_1', 'Logs',
   'Wolf', 'Fox', 'Bull', 'Stag', 'Husky', 'Deer',
   'Crate', 'Crate_Stack1', 'Barrel', 'Mountain_Single',
+  'building_blacksmith_green', 'building_well_green', 'building_mine_green',
   'Wonder_FirstAge_Level1', 'Wonder_FirstAge_Level2', 'Wonder_FirstAge_Level3',
   'Wonder_SecondAge_Level1', 'Wonder_SecondAge_Level2', 'Wonder_SecondAge_Level3',
   'WallTowers_FirstAge', 'WallTowers_SecondAge', 'TowerHouse_FirstAge', 'TowerHouse_SecondAge',
