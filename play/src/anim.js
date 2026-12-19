@@ -13,7 +13,11 @@ export function makeAnimator(obj) {
     get name() { return currentName; },
     // rate scales the clip to the unit's speed, so feet stop sliding.
     play(name, fade = 0.18, rate = 1) {
-      const clip = state.clips.get(name);
+      // KayKit characters bring a different clip vocabulary; fall back to it.
+      const KK = { Jog_Fwd_Loop: 'Walking_A', Sprint_Loop: 'Running_A',
+        Idle_Loop: 'Idle_A', Interact: 'Interact', Death01: 'Death_A', Hit01: 'Hit_A' };
+      const clip = state.clips.get(name)
+        || (KK[name] ? state.clips.get(`kk:${KK[name]}`) : null);
       if (!clip) return;
       if (currentName === name) {
         if (current) current.setEffectiveTimeScale(rate);

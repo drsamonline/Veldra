@@ -283,6 +283,17 @@ Last updated: 3 December 2026.
 | 209 | Well zone: cheap early happiness, +4, unlocked at eight people | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
 | 210 | Five checks over the new zones: they place, they build, the mine produces iron, the forge converts, and it earns nothing dry | Done | `tools/test.mjs` | pushed |
 
+| 211 | Twenty-three kits staged (1.4 GB unpacked). No FBX converter was installed, so FBX2glTF 0.9.7 was fetched from npm and used to convert what mattered | Done | — | pushed |
+| 212 | The lumber camp was a pile of logs because no lumber building existed. The Quaternius Medieval Village pack has a Sawmill; it is converted and in use | Done | `play/assets/models/village_Sawmill.gltf` | pushed |
+| 213 | The forge now uses the same pack's Blacksmith instead of the KayKit one, so it matches the town's art | Done | `play/src/config.js` | pushed |
+| 214 | Four more house shapes from the same pack, so a street has seven possible buildings | Done | `play/src/config.js` | pushed |
+| 215 | Ore props converted: iron, copper and gold ore, a debris pile, a shovel, a cave boulder | Done | `play/assets/models/ore_*` | pushed |
+| 216 | Two monsters from the Bestiary, Imp and Puglin, and two skeletons from KayKit, join the horde | Done | `play/src/config.js` | pushed |
+| 217 | The KayKit rig is a second skeleton with its own clip vocabulary. Its animations load under a `kk:` prefix and the animator falls back to them | Done | `play/src/world.js`, `play/src/anim.js` | pushed |
+| 218 | Each hero class now has its own body: Warden a Ranger, Bastion a Knight, Ember a Mage | Done | `play/src/config.js`, `play/src/hero.js` | pushed |
+| 219 | Fixed: iron showed as NaN. `initSim` carried its own copy of the starting stock, which predated iron. One definition now feeds both, and storage caps derive from the resource list | Done | `play/src/sim.js` | pushed |
+| 220 | Two checks: every resource is a finite number, and every resource has a storage cap. The second found iron had no cap at all | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

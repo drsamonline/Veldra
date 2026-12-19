@@ -22,7 +22,7 @@ export const ZONES = {
   lumber: {
     label: 'Lumber Camp', key: '1', footprint: [5, 5], colour: 0x6b8e4e, heightCap: 7,
     cost: { wood: 30 }, output: { wood: 0.5 }, needs: 'forest', cat: 'econ',
-    models: ['Logs', 'Logs', 'Logs'],
+    models: ['village_Sawmill', 'village_Sawmill', 'village_Sawmill'],
   },
   quarry: {
     label: 'Quarry', key: '2', footprint: [4, 4], colour: 0x8a8a8a, heightCap: 5,
@@ -44,7 +44,7 @@ export const ZONES = {
     cost: { wood: 70, stone: 60, gold: 40 }, output: {}, cat: 'mil',
     // iron in, gold out, and every soldier hits harder
     consumes: { iron: 0.12 }, produces: { gold: 0.45 }, soldierDamage: 0.2,
-    models: ['building_blacksmith_green', 'building_blacksmith_green', 'building_blacksmith_green'],
+    models: ['village_Blacksmith', 'village_Blacksmith', 'village_Blacksmith'],
   },
   well: {
     label: 'Well', key: 'u', footprint: [2, 2], colour: 0x9aa8b0, heightCap: 3,
@@ -87,6 +87,10 @@ export const ZONES = {
       ['Houses_FirstAge_1_Level1', 'Houses_FirstAge_1_Level2', 'Houses_FirstAge_1_Level3'],
       ['Houses_FirstAge_2_Level1', 'Houses_FirstAge_2_Level2', 'Houses_FirstAge_2_Level3'],
       ['Houses_FirstAge_3_Level1', 'Houses_FirstAge_3_Level2', 'Houses_FirstAge_3_Level3'],
+      ['village_House_1', 'village_House_1', 'village_House_1'],
+      ['village_House_2', 'village_House_2', 'village_House_2'],
+      ['village_House_3', 'village_House_3', 'village_House_3'],
+      ['village_House_4', 'village_House_4', 'village_House_4'],
     ],
     variantsAge2: [
       ['Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2', 'Houses_SecondAge_1_Level3'],
@@ -205,6 +209,10 @@ export const HORDE = {
     beast:  { name: 'Beast',  cost: 8, hp: 40, damage: 8, speed: 6.0, model: 'Husky', height: 1.5, unlock: 2, colour: 0x5a4a3a },
     flier:  { name: 'Flier',  cost: 10, hp: 50, damage: 5, speed: 4.5, model: 'Enemy_Small', height: 2.0, unlock: 3, colour: 0x4a6a8a, flying: true },
     brute:  { name: 'Brute',  cost: 25, hp: 150, damage: 14, speed: 2.4, model: 'Bull', height: 3.4, unlock: 4, colour: 0x6a3a2a },
+    imp:    { name: 'Imp',    cost: 5, hp: 22, damage: 4, speed: 4.8, model: 'mon_Imp', height: 1.3, unlock: 2, colour: 0x8a5aa8 },
+    puglin: { name: 'Puglin', cost: 12, hp: 60, damage: 9, speed: 3.2, model: 'mon_Puglin', height: 2.0, unlock: 3, colour: 0x6a8a4a },
+    bones:  { name: 'Bones',  cost: 9, hp: 45, damage: 7, speed: 3.4, model: 'Skeleton_Warrior', height: 2.0, unlock: 3, colour: 0xd8d0b8 },
+    wraith: { name: 'Wraith', cost: 14, hp: 55, damage: 11, speed: 3.8, model: 'Skeleton_Mage', height: 2.1, unlock: 4, colour: 0x9ac0d8 },
   },
 };
 
@@ -273,7 +281,7 @@ export const HERO = {
   classes: {
     warden: {
       name: 'Warden', blurb: 'Ranged control. Best at the wall, weakest alone outside it.',
-      hp: 130, damage: 9, range: 11, speed: 5.4, colour: 0x2f7f6e, ranged: true,
+      hp: 130, damage: 9, range: 11, speed: 5.4, colour: 0x2f7f6e, ranged: true, model: 'Ranger',
       abilities: [
         { id: 'volley', name: 'Volley', key: 'Q', cooldown: 9, damage: 22, radius: 7, targets: 3, desc: 'Hits three enemies within 7 m' },
         { id: 'snare', name: 'Snare', key: 'E', cooldown: 12, root: 3, radius: 6, desc: 'Roots enemies for 3 s' },
@@ -282,7 +290,7 @@ export const HERO = {
       ],
     },
     bastion: {
-      name: 'Bastion', blurb: 'Holds a breach. The class that makes walls matter more.',
+      name: 'Bastion', blurb: 'Holds a breach. The class that makes walls matter more.', model: 'Knight',
       hp: 210, damage: 12, range: 2.6, speed: 4.6, colour: 0x8a5a3a, ranged: false,
       abilities: [
         { id: 'shield', name: 'Shield Wall', key: 'Q', cooldown: 13, block: 0.6, seconds: 4, desc: 'Blocks 60% of damage for 4 s' },
@@ -292,7 +300,7 @@ export const HERO = {
       ],
     },
     ember: {
-      name: 'Ember', blurb: 'Area denial. Best against Swarm and Flier nights.',
+      name: 'Ember', blurb: 'Area denial. Best against Swarm and Flier nights.', model: 'Mage',
       hp: 150, damage: 9, range: 4.5, speed: 5.0, colour: 0xb04a2a, ranged: false,
       abilities: [
         { id: 'blast', name: 'Emberblast', key: 'Q', cooldown: 8, damage: 30, radius: 5, desc: 'Burst for 30 within 5 m' },

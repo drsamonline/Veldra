@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
-  RESEARCH, AGE2, MAP, UNLOCKS,
+  RESEARCH, AGE2, MAP, UNLOCKS, RESOURCES,
 } from './config.js';
 import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
@@ -16,6 +16,10 @@ import { addTrauma, addHitStop } from './world.js';
 const N = GRID.cells;
 let garrisonTimer = 0;
 
+// One definition of the opening stock. A reset used to carry its own copy, which
+// silently dropped whatever resource had been added since.
+const START_RESOURCES = { wood: 220, stone: 120, food: 160, gold: 120, iron: 0 };
+
 export const sim = {
   phase: 'dawn',
   phaseTime: 0,
@@ -24,7 +28,7 @@ export const sim = {
   running: true,
   gameOver: false,
   missionFailed: false,
-  resources: { wood: 220, stone: 120, food: 160, gold: 120, iron: 0 },
+  resources: { ...START_RESOURCES },
   storage: { wood: 300, stone: 300, food: 300, gold: 300, iron: 200 },
   population: 6,
   happiness: ECON.happinessStart,
@@ -182,7 +186,7 @@ export function initSim(opts = {}) {
   sim.soldiers.length = 0;
   sim.blocked.fill(0);
   sim.flowDirty = true;
-  sim.resources = { wood: 220, stone: 120, food: 160, gold: 120 };
+  sim.resources = { ...START_RESOURCES };
   sim.population = 6;
   sim.happiness = ECON.happinessStart;
   sim.dayNumber = 1;
@@ -516,7 +520,10 @@ function stepProduction(dt) {
 
 function recomputeStorage() {
   const m = mods();
-  const cap = { wood: ECON.baseStorage, stone: ECON.baseStorage, food: ECON.baseStorage, gold: ECON.baseStorage };
+  // built from RESOURCES, so a new resource cannot be forgotten here
+  const cap = {};
+  for (const r of RESOURCES) cap[r] = ECON.baseStorage;
+  cap.iron = ECON.baseIron || ECON.baseStorage * 0.66;
   for (const b of sim.buildings) {
     if (!b.built || b.type !== 'storage') continue;
     const add = (ZONES.storage.storage[b.tier] || 400);

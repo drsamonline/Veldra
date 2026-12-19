@@ -108,10 +108,10 @@ async function main() {
         models: w.state.models.size,
       };
     });
-    check('animation clips load', loaded.clips === 43, `${loaded.clips} clips`);
+    check('animation clips load', loaded.clips >= 60, `${loaded.clips} clips (43 UAL1 + KayKit rig)`);
     check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
     check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
-    check('all declared models load', loaded.models === 117, `${loaded.models} of 117`);
+    check('all declared models load', loaded.models === 145, `${loaded.models} of 145`);
 
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
@@ -503,8 +503,21 @@ async function main() {
     check('enemies are not all the same blob',
       actors.enemyModels.length >= 4 && actors.sphereEnemies.length <= 1,
       actors.enemyModels.join(', '));
-    check('the hero is a rigged character, not a blob', actors.heroHasBones > 30,
+    check('the hero is a rigged character, not a blob', actors.heroHasBones > 15,
       `${actors.heroHasBones} bones`);
+
+    const resourceSanity = await page.evaluate(async () => {
+      const cfg = await import('./src/config.js');
+      const V = window.__veldra; const s = V.sim;
+      const bad = cfg.RESOURCES.filter((r) => typeof s.resources[r] !== 'number'
+        || !Number.isFinite(s.resources[r]));
+      const noStorage = cfg.RESOURCES.filter((r) => typeof s.storage[r] !== 'number');
+      return { bad, noStorage, list: cfg.RESOURCES };
+    });
+    check('every resource is a finite number', resourceSanity.bad.length === 0,
+      resourceSanity.bad.join(', ') || resourceSanity.list.join(' '));
+    check('every resource has a storage cap', resourceSanity.noStorage.length === 0,
+      resourceSanity.noStorage.join(', '));
 
     const roles = await page.evaluate(async () => {
       const V = window.__veldra; const s = V.sim;

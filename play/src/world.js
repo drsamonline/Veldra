@@ -34,6 +34,9 @@ const MODEL_NAMES = [
   'Resource_Tree1', 'Resource_Tree2', 'Resource_Tree_Group', 'Resource_Rock_1', 'Resource_Rock_2', 'Resource_Gold_1', 'Logs',
   'Wolf', 'Fox', 'Bull', 'Stag', 'Husky', 'Deer',
   'Crate', 'Crate_Stack1', 'Barrel', 'Mountain_Single',
+  'village_Blacksmith', 'village_Sawmill', 'village_Inn', 'village_Bell_Tower', 'village_Stable', 'village_Mill', 'village_House_1', 'village_House_2', 'village_House_3', 'village_House_4', 'ore_Iron_Ore_Chunk', 'ore_Copper_Ore_Rock', 'ore_Gold_Ore_Rock', 'ore_Rockfall_Debris_Pile', 'ore_Mining_Shovel', 'ore_Large_Cave_Boulder', 'mon_Imp', 'mon_Puglin',
+  'Barbarian', 'Knight', 'Mage', 'Ranger', 'Rogue', 'Rogue_Hooded',
+  'Skeleton_Mage', 'Skeleton_Minion', 'Skeleton_Rogue', 'Skeleton_Warrior',
   'building_blacksmith_green', 'building_well_green', 'building_mine_green',
   'Wonder_FirstAge_Level1', 'Wonder_FirstAge_Level2', 'Wonder_FirstAge_Level3',
   'Wonder_SecondAge_Level1', 'Wonder_SecondAge_Level2', 'Wonder_SecondAge_Level3',
@@ -170,8 +173,10 @@ function buildGrid(scene) {
 
 async function loadModels() {
   const loader = new GLTFLoader();
+  const GLB = new Set(['Barbarian', 'Knight', 'Mage', 'Ranger', 'Rogue', 'Rogue_Hooded',
+    'Skeleton_Mage', 'Skeleton_Minion', 'Skeleton_Rogue', 'Skeleton_Warrior']);
   const jobs = MODEL_NAMES.map((name) =>
-    loader.loadAsync(`assets/models/${name}.gltf`).then((g) => {
+    loader.loadAsync(`assets/models/${name}.${GLB.has(name) ? 'glb' : 'gltf'}`).then((g) => {
       const root = g.scene;
       root.traverse((o) => {
         if (o.isMesh) {
@@ -189,6 +194,16 @@ async function loadModels() {
     for (const clip of anim.animations || []) state.clips.set(clip.name, clip);
   } catch (e) {
     console.warn('animation library failed', e.message);
+  }
+  // The KayKit rig is a second skeleton, so its clips are kept apart by prefix and
+  // only offered to models that were built on it.
+  for (const file of ['Rig_Medium_MovementBasic', 'Rig_Medium_General']) {
+    try {
+      const g = await loader.loadAsync(`assets/models/${file}.glb`);
+      for (const clip of g.animations || []) state.clips.set(`kk:${clip.name}`, clip);
+    } catch (e) {
+      console.warn('kaykit clips failed', file, e.message);
+    }
   }
 
   await Promise.all(jobs);

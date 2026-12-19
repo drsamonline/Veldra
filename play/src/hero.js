@@ -53,7 +53,9 @@ export function initHero(classId, spawn) {
   hero.home = { x: hero.x, z: hero.z };
 
   // a person, not a blob: the hero is a rigged ranger in the class colour
-  const m = model(hero.cls === 'wanderer' ? 'Female_Ranger' : 'Male_Ranger');
+  // each class gets its own body from the adventurer pack
+  const def0 = HERO.classes[hero.cls] || {};
+  const m = model(def0.model || 'Male_Ranger');
   if (m) {
     fitCharacter(m, 2.0);
     m.traverse((o) => {
