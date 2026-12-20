@@ -32,7 +32,14 @@ function makeVillager(i) {
     o.receiveShadow = true;
     if (o.name !== 'GraftedHead' && o.material) {
       o.material = o.material.clone();
+      // The peasant atlas is mostly empty padding and samples dark; flat cloth
+      // reads better at this camera and cannot go wrong.
+      o.material.map = null;
       o.material.color.setHex(cloth);
+      o.material.metalness = 0;
+      o.material.roughness = 0.9;
+      if (o.material.emissive) o.material.emissive.setHex(0x000000);
+      o.material.needsUpdate = true;
     }
   });
   m.visible = false;

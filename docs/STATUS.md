@@ -333,6 +333,10 @@ Last updated: 3 December 2026.
 | 248 | Four tracks wired into the game: market day for the day, the old tower inn for night and dusk, battle for a night with the horde on the field, and a victory jingle when a mission ends. 3.6 MB total | Done | `play/assets/audio/music`, `play/src/world.js` | pushed |
 | 249 | The mood-to-track mapping is a pure function, so it is checked without a live audio device. Headless Chrome throws AudioContext renderer errors when sources switch rapidly, which made the live test flaky rather than wrong | Done | `play/src/world.js`, `tools/test.mjs` | pushed |
 
+| 250 | Fixed: villagers lay horizontal. My earlier root-bone fix forced it to identity for every rig, and the villager rig needs its own quarter-turn bind pose. The animator now restores each rig's own bind rotation | Done | `play/src/anim.js` | pushed |
+| 251 | Villagers use flat cloth colours instead of the peasant atlas, which is mostly empty padding and sampled dark. Heads use a flat skin tone; the eye meshes keep their texture | Done | `play/src/people.js`, `play/src/world.js` | pushed |
+| 252 | A check that every rig — peasant, ranger, knight, skeleton — has a vertical bone span above 0.9 with a clip playing, which is what "standing" means numerically | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

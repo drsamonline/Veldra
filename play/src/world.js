@@ -350,7 +350,16 @@ function graftHead(character, sourceName) {
     // the base character's material is near-white; warm it to a skin tone so the
     // face does not read as a mask
     const mat = o.material ? o.material.clone() : null;
-    if (mat && mat.color) mat.color.setHex(/eye|brow/i.test(o.name) ? 0x4a3b30 : 0xd9a97e);
+    if (mat && mat.color) {
+      const isEye = /eye|brow/i.test(o.name);
+      mat.color.setHex(isEye ? 0x3a2c22 : 0xd9a97e);
+      // the skin comes from a flat tone; the atlas under it was sampling hair
+      if (!isEye) { mat.map = null; mat.vertexColors = false; }
+      if (mat.emissive) mat.emissive.setHex(0x000000);
+      if ('metalness' in mat) mat.metalness = 0;
+      if ('roughness' in mat) mat.roughness = 0.85;
+      mat.needsUpdate = true;
+    }
     const head = bindPart(geometry, mat, o, target.skeleton, target.bindMatrix);
     head.name = 'GraftedHead';
     character.add(head);

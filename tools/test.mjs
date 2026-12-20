@@ -594,6 +594,28 @@ async function main() {
         villagerH: v ? sizeOf(v.mesh) : 0,
       };
     });
+    const rigs = await page.evaluate(async () => {
+      const THREE = await import('three');
+      const w = await import('./src/world.js');
+      const a = await import('./src/anim.js');
+      // every rig must stand: a prone figure has almost no vertical bone span
+      const out = {};
+      for (const name of ['Male_Peasant', 'Male_Ranger', 'Knight', 'Skeleton_Warrior']) {
+        const m = w.model(name);
+        const an = a.makeAnimator(m);
+        if (an) { an.play('Jog_Fwd_Loop', 0.05, 1); for (let i = 0; i < 10; i++) an.update(1 / 20); }
+        m.updateWorldMatrix(true, true);
+        let lo = Infinity, hi = -Infinity;
+        m.traverse((o) => { if (o.isBone) { const v = new THREE.Vector3(); o.getWorldPosition(v);
+          lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } });
+        out[name] = +(hi - lo).toFixed(2);
+      }
+      return out;
+    });
+    check('every rig stands upright with a clip playing',
+      Object.values(rigs).every((v) => v > 0.9),
+      Object.entries(rigs).map(([k, v]) => `${k} ${v}`).join(', '));
+
     check('a playing clip leaves the character upright', actors2.rootTilt < 0.3,
       `root tilt ${actors2.rootTilt} rad`);
     check('no model is left fully metallic', actors2.metal === 0, `${actors2.metal} metallic meshes`);
