@@ -318,12 +318,14 @@ Last updated: 3 December 2026.
 | 237 | The Bestiary monsters carried 1×1 placeholder textures from the FBX conversion. They use the kit's real base colour now | Done | `play/assets/models/mon_*` | pushed |
 | 238 | A check fails if any base colour falls back to a normal or roughness image — the exact signature of the bug | Done | `tools/test.mjs` | pushed |
 
+| 239 | Music: a recorded town theme (18.9 s, OGG, CC0) from the zuujis-cc0 OpenGameArt mirror plays under the procedural bed, through the same gain and filter, so mood and ducking apply to both | Done | `play/assets/audio/music/town.ogg`, `play/src/world.js` | pushed |
+| 240 | Two checks: the town theme decodes, and it is actually playing under the bed | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
 |---|---|---|
 | Cloud saves, server functions, telemetry | **Blocked by decision.** Browser storage plus file export only | Nothing |
-| Music | A procedural drone bed plays; the Flow soundtrack is not in the repo | Final mix |
 | Port, TowerHouse, WallTowers | Fourteen models exist unused. Port needs water the maps do not have | Variety |
 | Interface art licence | The Aethelgard art is PolyForm Noncommercial | Any paid release |
 

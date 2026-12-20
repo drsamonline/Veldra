@@ -111,6 +111,16 @@ async function main() {
     check('animation clips load', loaded.clips >= 60, `${loaded.clips} clips (43 UAL1 + KayKit rig)`);
     check('audio buffers decode', loaded.audio >= 30, `${loaded.audio} buffers`);
     check('music bed starts', loaded.music, loaded.music ? 'running' : 'missing');
+
+    const theme = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const a = w.audio;
+      const has = a.buffers.has('music/town');
+      const playing = !!(a.music && a.music.track);
+      return { has, playing, seconds: has ? +a.buffers.get('music/town').duration.toFixed(1) : 0 };
+    });
+    check('the town theme is loaded', theme.has, `${theme.seconds} s`);
+    check('the town theme is playing under the bed', theme.playing);
     check('all declared models load', loaded.models === 136, `${loaded.models} of 136`);
 
     await page.evaluate(() => {

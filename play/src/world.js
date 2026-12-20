@@ -822,6 +822,7 @@ export const audio = {
       ...SFX.map((n) => load('sfx/', n)),
       ...AMBIENCE.map((n) => load('', n)),
       ...VOICE.map((n) => load('', n)),
+      load('', 'music/town'),
     ]);
   },
 
@@ -895,6 +896,19 @@ export const audio = {
     filter.connect(g).connect(this.master);
     g.gain.setTargetAtTime(0.10, this.ctx.currentTime, 3);
     this.music = { g, filter, oscs };
+
+    // A recorded town theme sits under the drone: the drone carries the night,
+    // the track carries the day. Same gain and filter, so mood and ducking apply
+    // to both without special cases.
+    const track = this.buffers.get('music/town');
+    if (track) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = track;
+      src.loop = true;
+      src.connect(filter);
+      src.start();
+      this.music.track = src;
+    }
   },
 
   duckMusic(on) {
