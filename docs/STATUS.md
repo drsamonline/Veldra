@@ -321,6 +321,11 @@ Last updated: 3 December 2026.
 | 239 | Music: a recorded town theme (18.9 s, OGG, CC0) from the zuujis-cc0 OpenGameArt mirror plays under the procedural bed, through the same gain and filter, so mood and ducking apply to both | Done | `play/assets/audio/music/town.ogg`, `play/src/world.js` | pushed |
 | 240 | Two checks: the town theme decodes, and it is actually playing under the bed | Done | `tools/test.mjs` | pushed |
 
+| 241 | ffmpeg-static 7.0.2 (libvorbis) installed with npm, no system package needed, so audio can be encoded here | Done | `tools/tovorbis.py` | pushed |
+| 242 | Every sound in the game re-encoded to OGG VBR at a quality per kind — sfx 2, voice 3, ambience 2, music 4. 76 files, 4.1 MB to 3.3 MB, all 35 buffers still decode | Done | `play/assets/audio` | pushed |
+| 243 | The five uploaded sound packs converted to OGG VBR in the kit library: 491 files, 258.3 MB to 17.7 MB, with an OGG.md manifest in each kit | Done | `GAMEASSETS/kits/*/ogg` | pushed |
+| 244 | The conversion is reproducible: `tools/tovorbis.py` for the game, `tools/packconv.py` for the packs, and `docs/AUDIO-CONVERSION.md` for the settings and the numbers | Done | `tools/`, `docs/AUDIO-CONVERSION.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
