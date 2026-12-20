@@ -329,6 +329,10 @@ Last updated: 3 December 2026.
 | 245 | Nine more packs converted: 891 files, 355 MB to 41.8 MB. Library now holds 1382 files across fourteen kits at 59.5 MB | Done | `GAMEASSETS/kits/*/ogg` | pushed |
 | 246 | The converter learned two rules: skip `__MACOSX` resource forks, which were counting as failures, and leave an already-OGG source alone below 400 KB rather than re-encode a lossy file for almost no gain | Done | `tools/tovorbis.py` | pushed |
 
+| 247 | Two medieval music packs installed and converted: 32 tracks, the RandomMind set plus the tavern and castle set. 2 MP3s encoded, the rest already OGG and left untouched | Done | `GAMEASSETS/kits/medieval-*` | pushed |
+| 248 | Four tracks wired into the game: market day for the day, the old tower inn for night and dusk, battle for a night with the horde on the field, and a victory jingle when a mission ends. 3.6 MB total | Done | `play/assets/audio/music`, `play/src/world.js` | pushed |
+| 249 | The mood-to-track mapping is a pure function, so it is checked without a live audio device. Headless Chrome throws AudioContext renderer errors when sources switch rapidly, which made the live test flaky rather than wrong | Done | `play/src/world.js`, `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

@@ -191,6 +191,7 @@ function onMissionComplete(mission, campaign) {
   el('victory-title').textContent = `${mission.name} complete`;
   const storyEl = el('victory-story');
   if (storyEl) storyEl.textContent = mission.epilogue || '';
+  audio.playJingle('music/victory');
   el('victory-sub').textContent = next ? `Mission ${next.id} unlocked: ${next.name}` : 'That is the campaign.';
   el('victory-next').style.display = next ? '' : 'none';
   el('victory-next-desc').textContent = next ? objectiveText(next) : '';
@@ -737,7 +738,8 @@ function updateHud(dt) {
     renderAbilityBar();
   }
 
-  audio.setMusicMood(sim.phase);
+  const inBattle = sim.phase === 'night' && sim.enemies.length > 0;
+  audio.setMusicMood(inBattle ? 'battle' : sim.phase);
   audio.duckMusic(sim.enemies.length > 0);
   buildPalette();
   renderDraft();

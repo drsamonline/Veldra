@@ -121,6 +121,24 @@ async function main() {
     });
     check('the town theme is loaded', theme.has, `${theme.seconds} s`);
     check('the town theme is playing under the bed', theme.playing);
+
+    const tracks = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const a = w.audio;
+      const names = ['music/town', 'music/night', 'music/battle', 'music/victory'];
+      return {
+        have: names.filter((n) => a.buffers.has(n)),
+        day: w.trackForMood('day'),
+        dusk: w.trackForMood('dusk'),
+        night: w.trackForMood('night'),
+        battle: w.trackForMood('battle'),
+      };
+    });
+    check('all four music tracks decode', tracks.have.length === 4, tracks.have.join(', '));
+    check('each mood maps to its own track',
+      tracks.day === 'music/town' && tracks.dusk === 'music/night'
+      && tracks.night === 'music/night' && tracks.battle === 'music/battle',
+      `day=${tracks.day} dusk=${tracks.dusk} night=${tracks.night} battle=${tracks.battle}`);
     check('all declared models load', loaded.models === 136, `${loaded.models} of 136`);
 
     await page.evaluate(() => {

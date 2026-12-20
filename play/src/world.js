@@ -721,6 +721,13 @@ export function pickGround(clientX, clientY) {
 // ---------------------------------------------------------------- lighting
 
 // t: 0 = full day, 1 = full night.
+// Which recording belongs to a mood. Kept pure so it can be checked without a
+// live audio device, which headless browsers do not reliably provide.
+export function trackForMood(mood) {
+  if (mood === 'battle') return 'music/battle';
+  return (mood === 'night' || mood === 'dusk') ? 'music/night' : 'music/town';
+}
+
 export function setDaylight(t) {
   const dayCol = new THREE.Color(0x8fb3d9);
   const duskCol = new THREE.Color(0x2a1f2e);
@@ -822,7 +829,7 @@ export const audio = {
       ...SFX.map((n) => load('sfx/', n)),
       ...AMBIENCE.map((n) => load('', n)),
       ...VOICE.map((n) => load('', n)),
-      load('', 'music/town'),
+      load('', 'music/town'), load('', 'music/night'), load('', 'music/battle'), load('', 'music/victory'),
     ]);
   },
 
@@ -900,15 +907,35 @@ export const audio = {
     // A recorded town theme sits under the drone: the drone carries the night,
     // the track carries the day. Same gain and filter, so mood and ducking apply
     // to both without special cases.
-    const track = this.buffers.get('music/town');
-    if (track) {
-      const src = this.ctx.createBufferSource();
-      src.buffer = track;
-      src.loop = true;
-      src.connect(filter);
-      src.start();
-      this.music.track = src;
-    }
+    this.musicTrackName = null;
+    this.setMusicTrack('music/town');
+  },
+
+  // One source at a time, crossfaded by the shared gain: the bed keeps playing,
+  // only the recording behind it changes.
+  setMusicTrack(name) {
+    if (!this.ctx || !this.music || this.musicTrackName === name) return;
+    if (this.ctx.state === 'closed') return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const buf = this.buffers.get(name);
+    if (!buf) return;
+    if (this.music.track) { try { this.music.track.stop(); } catch { /* already stopped */ } }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.connect(this.music.filter);
+    src.start();
+    this.music.track = src;
+    this.musicTrackName = name;
+  },
+
+  // A one-shot over the bed, for the moment a mission ends.
+  playJingle(name) {
+    if (!this.ctx || !this.music || !this.buffers.has(name)) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.buffers.get(name);
+    src.connect(this.music.filter);
+    src.start();
   },
 
   duckMusic(on) {
@@ -922,6 +949,7 @@ export const audio = {
     this.musicNight = night;
     this.music.filter.frequency.setTargetAtTime(night ? 320 : 820, this.ctx.currentTime, 2.5);
     this.music.g.gain.setTargetAtTime(night ? 0.075 : 0.10, this.ctx.currentTime, 2);
+    this.setMusicTrack(trackForMood(mood));
   },
 
   startAmbience(name) {
