@@ -326,6 +326,9 @@ Last updated: 3 December 2026.
 | 243 | The five uploaded sound packs converted to OGG VBR in the kit library: 491 files, 258.3 MB to 17.7 MB, with an OGG.md manifest in each kit | Done | `GAMEASSETS/kits/*/ogg` | pushed |
 | 244 | The conversion is reproducible: `tools/tovorbis.py` for the game, `tools/packconv.py` for the packs, and `docs/AUDIO-CONVERSION.md` for the settings and the numbers | Done | `tools/`, `docs/AUDIO-CONVERSION.md` | pushed |
 
+| 245 | Nine more packs converted: 891 files, 355 MB to 41.8 MB. Library now holds 1382 files across fourteen kits at 59.5 MB | Done | `GAMEASSETS/kits/*/ogg` | pushed |
+| 246 | The converter learned two rules: skip `__MACOSX` resource forks, which were counting as failures, and leave an already-OGG source alone below 400 KB rather than re-encode a lossy file for almost no gain | Done | `tools/tovorbis.py` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

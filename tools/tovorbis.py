@@ -18,11 +18,15 @@ def walk_convert(root, out_root=None, kinds=None):
     for dp,_,fs in os.walk(root):
         for f in fs:
             if not f.lower().endswith(('.wav','.mp3','.ogg','.flac','.aiff','.aif')): continue
+            if f.startswith('._') or '__MACOSX' in dp: continue   # macOS resource forks
             src=os.path.join(dp,f)
             rel=os.path.relpath(src, root)
             kind=rel.split(os.sep)[0].lower()
             q=Q.get(kind,'3')
             dst=os.path.splitext(src)[0]+'.ogg'
+            # re-encoding a lossy source costs quality for little size; leave it be
+            if src.lower().endswith('.ogg') and not out_root and os.path.getsize(src) < 400_000:
+                continue
             if out_root:
                 dst=os.path.join(out_root, os.path.splitext(rel)[0]+'.ogg')
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
