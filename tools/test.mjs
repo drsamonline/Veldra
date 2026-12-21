@@ -841,7 +841,7 @@ async function main() {
       s.dayNumber = 6;
       // the envoy asks for whatever the town holds most of, so the stock is set
       // here rather than inherited from the blocks above
-      Object.assign(s.resources, { wood: 600, stone: 100, gold: 100, food: 900, iron: 0 });
+      Object.assign(s.resources, { wood: 600, stone: 100, food: 200, gold: 100, iron: 0 });
       const ev = E.EVENTS.find((e) => e.id === 'tribute');
       E.openEvent(ev);
       const paused = s.running === false && s.awaitingEvent === true;
