@@ -342,19 +342,35 @@ function graftHead(character, sourceName) {
 
   let added = 0;
   src.traverse((o) => {
+    // the eye and brow meshes are plain meshes, not skinned, and they carry the
+    // only facial detail the base character has
+    if (!o.isSkinnedMesh && o.isMesh) {
+      if (!/face|eye|brow|hair/i.test(o.name)) return;
+      const mat = o.material ? o.material.clone() : null;
+      if (mat && mat.color) { mat.color.setHex(0xffffff); if (mat.emissive) mat.emissive.setHex(0x000000); }
+      const detail = new THREE.Mesh(o.geometry, mat);
+      detail.name = 'GraftedHead';
+      detail.castShadow = true;
+      detail.frustumCulled = false;
+      character.add(detail);
+      added += 1;
+      return;
+    }
     if (!o.isSkinnedMesh) return;
     // eyes, brows and hair are already small separate meshes; take them whole
-    const isDetail = /eye|brow|hair/i.test(o.name);
+    // the base character calls its eye and brow meshes Face and Face.001
+    const isDetail = /face|eye|brow|hair/i.test(o.name);
     const geometry = isDetail ? o.geometry : extractHeadByBones(o);
     if (!geometry) return;
     // the base character's material is near-white; warm it to a skin tone so the
     // face does not read as a mask
     const mat = o.material ? o.material.clone() : null;
     if (mat && mat.color) {
-      const isEye = /eye|brow/i.test(o.name);
-      mat.color.setHex(isEye ? 0x3a2c22 : 0xd9a97e);
-      // the skin comes from a flat tone; the atlas under it was sampling hair
-      if (!isEye) { mat.map = null; mat.vertexColors = false; }
+      const isHair = /hair/i.test(o.name);
+      const isDetail = /face|eye|brow|hair/i.test(o.name);
+      // hair, eyes and brows keep their own look; only the skin is a flat tone
+      mat.color.setHex(isHair ? 0x4a3524 : isDetail ? 0xffffff : 0xd9a97e);
+      if (!isDetail) { mat.map = null; mat.vertexColors = false; }
       if (mat.emissive) mat.emissive.setHex(0x000000);
       if ('metalness' in mat) mat.metalness = 0;
       if ('roughness' in mat) mat.roughness = 0.85;

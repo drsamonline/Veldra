@@ -337,6 +337,11 @@ Last updated: 3 December 2026.
 | 251 | Villagers use flat cloth colours instead of the peasant atlas, which is mostly empty padding and sampled dark. Heads use a flat skin tone; the eye meshes keep their texture | Done | `play/src/people.js`, `play/src/world.js` | pushed |
 | 252 | A check that every rig — peasant, ranger, knight, skeleton — has a vertical bone span above 0.9 with a clip playing, which is what "standing" means numerically | Done | `tools/test.mjs` | pushed |
 
+| 253 | Facing verified rather than assumed: with no rotation, the peasant, knight and skeleton all look toward +Z, which is what `atan2(dx, dz)` already turns them by. No facing bug | Verified | — | pushed |
+| 254 | Villagers keep their outfit textures. A standalone render showed the texture is correct; the flat-colour change was a fix for a problem the lighting had caused | Done | `play/src/people.js` | pushed |
+| 255 | Fixed: every grafted head was a bald dome. The base character's hair mesh is named `Hair`, my detail filter missed it, so the hair was painted skin and covered the head. Hair keeps its own texture, eyes keep theirs, only skin is flat | Done | `play/src/world.js` | pushed |
+| 256 | The base character's eye and brow meshes are skinned, not plain meshes, so the earlier static-mesh branch never fires. Three parts graft per head: hair, eyes, and the head skin | Done | `play/src/world.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
