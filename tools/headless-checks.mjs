@@ -250,7 +250,67 @@ check('a save restores its zones',
 check('a save restores its difficulty', back.difficulty === 'hard', back.difficulty);
 check('a save restores its counters', back.kills === 17 && back.research.includes('charter'));
 
-// 10. the campaign escalates by act, and the endless curve is untouched
+// 10. events: seeded, they hold the clock, and their choices change the run
+const eventsMod = await import('../play/src/events.js');
+
+function eventSequence(seed) {
+  freshWorld();
+  simMod.initSim({ seed, biome: MAP.biomes.temperate });
+  const sim = simMod.sim;
+  const ids = [];
+  for (let day = 3; day <= 12; day++) {
+    sim.dayNumber = day;
+    const e = eventsMod.rollEvent();
+    if (e) ids.push(e.id);
+  }
+  return ids.join(',');
+}
+const seqA = eventSequence(77);
+const seqB = eventSequence(77);
+const seqC = eventSequence(78);
+check('events come from the seed', seqA === seqB, `${seqA.split(',').filter(Boolean).length} events`);
+check('a different seed brings different events', seqA !== seqC);
+
+freshWorld();
+simMod.initSim({ seed: 81, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  sim.dayNumber = 4;
+  sim.resources.food = 400;
+  const before = sim.population;
+  const caravan = eventsMod.EVENTS.find((e) => e.id === 'caravan');
+  eventsMod.openEvent(caravan);
+  const paused = sim.running === false && sim.awaitingEvent === true;
+  eventsMod.resolveEvent('take');
+  check('an event holds the clock until it is answered', paused);
+  check('answering an event resumes the run', sim.running === true && sim.awaitingEvent === false);
+  check('taking refugees costs food and adds people',
+    sim.population === before + 8 && Math.round(sim.resources.food) === 280,
+    `pop ${before} to ${Math.round(sim.population)}, food ${Math.round(sim.resources.food)}`);
+}
+
+function tributeWave(choice) {
+  freshWorld();
+  simMod.initSim({ seed: 82, biome: MAP.biomes.temperate, difficulty: 'normal' });
+  const sim = simMod.sim;
+  sim.dayNumber = 5;
+  Object.assign(sim.resources, { wood: 600, stone: 600, gold: 600 });
+  const ev = eventsMod.EVENTS.find((e) => e.id === 'tribute');
+  eventsMod.openEvent(ev);
+  eventsMod.resolveEvent(choice);
+  sim.waveNumber = 3;
+  sim.phase = 'night';
+  sim.waveSpawnedThisNight = false;
+  simMod.setPhase('night');
+  return sim.enemies.reduce((n, e) => n + e.maxHp, 0);
+}
+const paidHp = tributeWave('pay');
+const refusedHp = tributeWave('refuse');
+check('paying the tribute makes the night smaller', paidHp < refusedHp,
+  `${Math.round(paidHp)} against ${Math.round(refusedHp)} hit points`);
+check('a bargain covers one night only', simMod.sim.tribute === 0);
+
+// 11. the campaign escalates by act, and the endless curve is untouched
 function campaignWave(missionId, night) {
   freshWorld();
   simMod.initSim({
@@ -274,7 +334,7 @@ check('the endless curve is unchanged',
   Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, 2)) === 50,
   `${Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, 2))} at night 3`);
 
-// 11. the dawn repair is smaller than the damage a night can do, and a hold is
+// 12. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

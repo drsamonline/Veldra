@@ -25,6 +25,7 @@ const world = await import('../play/src/world.js');
 const simMod = await import('../play/src/sim.js');
 const heroMod = await import('../play/src/hero.js');
 const { MISSIONS } = await import('../play/src/missions.js');
+const { eventDef, resolveEvent } = await import('../play/src/events.js');
 const { MAP, ZONES, DIFFICULTY, AGE2, AGE3 } = await import('../play/src/config.js');
 
 const args = new Map();
@@ -238,8 +239,29 @@ function build(sim, type, reserve) {
   return ok;
 }
 
+// A dawn can ask a question instead of offering a card. The bot answers it the
+// way a careful player would: pay when the town can afford it, take people when
+// there is food for them.
+function answerEvent(sim) {
+  const event = eventDef();
+  if (!event) { sim.awaitingEvent = false; sim.running = true; return; }
+  const rich = ['wood', 'stone', 'gold'].reduce((a, r) => Math.max(a, sim.resources[r] || 0), 0);
+  const choice = (() => {
+    if (event.id === 'caravan') return (sim.resources.food || 0) >= 120 ? 'take' : 'turn';
+    if (event.id === 'tribute') return builtOf(sim, 'tower') >= 3 || rich < 300 ? 'refuse' : 'pay';
+    if (event.id === 'trader') {
+      if ((sim.resources.wood || 0) >= 400 && (sim.resources.stone || 0) < 200) return 'buy';
+      if ((sim.resources.iron || 0) >= 120) return 'sell';
+      return 'pass';
+    }
+    return event.options[0].id;
+  })();
+  resolveEvent(choice);
+}
+
 // The scripted player's whole turn: one draft pick, one age advance, one build.
 function decide(sim, mission) {
+  if (sim.awaitingEvent) { answerEvent(sim); return; }
   if (sim.awaitingDraft) { takeBestCard(sim); return; }
   if (simMod.canAdvanceAge()) { simMod.advanceAge(); return; }
   const reserve = ageReserve(sim, mission);
@@ -286,6 +308,7 @@ function play(mission, opts) {
   let t = 0;
   let steps = 0;
   let lastDay = sim.dayNumber;
+  let events = 0;
   while (!sim.gameOver && !sim.missionComplete && t < MAX_SECONDS) {
     if (sim.dayNumber !== lastDay) {
       lastDay = sim.dayNumber;
@@ -298,6 +321,7 @@ function play(mission, opts) {
         research: sim.research.join(','),
       });
     }
+    if (sim.awaitingEvent) events += 1;
     decide(sim, mission);
     driveHero(sim);
     simMod.updateSim(DT);
@@ -325,6 +349,7 @@ function play(mission, opts) {
     kills: sim.kills || 0,
     age: sim.age,
     heroLevel: sim.heroLevel || 1,
+    events,
     research: sim.research.length,
     zones: sim.zones.length,
     centreHp: sim.townCentre ? Math.round(sim.townCentre.hp) : 0,
@@ -383,10 +408,11 @@ if (asJson) {
     num(r.age, 4),
     num(r.heroLevel, 4),
     num(`${r.centreHp}/${r.centreMax}`, 10),
+    num(r.events, 3),
     r.outcome,
   ].join(' ');
   console.log(`\nVeldra campaign playthrough · ${DIFFICULTY[diff].name} · hero ${hero} · ${charge ? 'builds paid for' : 'builds free'}\n`);
-  console.log(`  ${pad('mission', 27)} ${pad('objective', 15)} ${num('night', 6)} ${num('day', 5)} ${num('pop', 5)} ${num('kills', 6)} ${num('age', 4)} ${num('lv', 4)} ${num('centre', 10)}  outcome`);
+  console.log(`  ${pad('mission', 27)} ${pad('objective', 15)} ${num('night', 6)} ${num('day', 5)} ${num('pop', 5)} ${num('kills', 6)} ${num('age', 4)} ${num('lv', 4)} ${num('centre', 10)} ${num('ev', 3)}  outcome`);
   for (const r of runs) console.log(`  ${row(r)}`);
   const wins = runs.filter((r) => r.outcome === 'win').length;
   console.log(`\n  ${wins} of ${runs.length} won\n`);

@@ -33,6 +33,7 @@ import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld, move
 import { iconFor } from './icons.js';
 import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
+import { eventDef, resolveEvent } from './events.js';
 
 const BUILD = 'v0.8.1 · 2026-12-21';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
@@ -104,6 +105,7 @@ async function boot() {
     }
     window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
       takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText, castAbility,
+      resolveEvent, eventDef,
       setRendering: (v) => { rendering = v; },
       setSimLoop: (v) => { simLoop = v; },
       getBrushRot: () => brushRot };
@@ -239,6 +241,7 @@ async function startFromSave(canvas, data) {
 
   window.__veldra = { sim, placeZone, ZONES, state, setPhase, step: (dt) => updateSim(dt),
     takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText, castAbility,
+    resolveEvent, eventDef,
     setRendering: (v) => { rendering = v; },
     setSimLoop: (v) => { simLoop = v; } };
 
@@ -681,11 +684,33 @@ let lastDraft = null;
 
 function renderDraft() {
   const panel = el('draft');
+  // An event and a draft share one panel: a dawn offers one of them, never both.
+  if (sim.awaitingEvent) {
+    const event = eventDef();
+    if (!event) { panel.classList.remove('shown'); return; }
+    if (lastDraft === `event:${event.id}`) return;
+    lastDraft = `event:${event.id}`;
+    el('draft-title').textContent = event.title;
+    el('draft-sub').textContent = event.body;
+    el('cards').innerHTML = event.options.map((o) => `
+      <button class="rcard" data-choice="${o.id}">
+        <span class="branch" style="color:#d89a4e">choice</span>
+        <span class="rname">${o.label}</span>
+        <span class="rdesc">${o.desc}</span>
+      </button>`).join('');
+    el('cards').querySelectorAll('.rcard').forEach((btn) => {
+      btn.addEventListener('click', () => { resolveEvent(btn.dataset.choice); renderDraft(); });
+    });
+    panel.classList.add('shown');
+    return;
+  }
   if (!sim.awaitingDraft || !sim.cards.length) {
     panel.classList.remove('shown');
     lastDraft = null;
     return;
   }
+  el('draft-title').textContent = 'Dawn';
+  el('draft-sub').textContent = 'One choice. Choose what the town becomes next.';
   const key = sim.cards.map((c) => c.id).join(',');
   if (key === lastDraft) return;
   lastDraft = key;

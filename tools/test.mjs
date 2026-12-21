@@ -831,6 +831,42 @@ async function main() {
     });
     check('a mission fails when the nights run out', overrun.failed && overrun.over, `day ${overrun.day}`);
 
+    const event = await page.evaluate(async () => {
+      const V = window.__veldra; const s = V.sim;
+      const E = await import('./src/events.js');
+      const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      s.awaitingDraft = false; s.cards = [];
+      s.dayNumber = 6;
+      // the envoy asks for whatever the town holds most of, so the stock is set
+      // here rather than inherited from the blocks above
+      Object.assign(s.resources, { wood: 600, stone: 100, gold: 100, food: 900, iron: 0 });
+      const ev = E.EVENTS.find((e) => e.id === 'tribute');
+      E.openEvent(ev);
+      const paused = s.running === false && s.awaitingEvent === true;
+      await frames();
+      const panel = document.getElementById('draft');
+      const title = document.getElementById('draft-title').textContent;
+      const buttons = [...document.querySelectorAll('#cards .rcard')];
+      const labels = buttons.map((b) => b.querySelector('.rname').textContent);
+      const shown = panel.classList.contains('shown');
+      const wood = Math.round(s.resources.wood);
+      if (buttons[0]) buttons[0].click();
+      await frames();
+      return {
+        paused, shown, title, labels, wood,
+        answered: s.awaitingEvent === false && s.running === true,
+        spent: wood - Math.round(s.resources.wood),
+        hidden: !panel.classList.contains('shown'),
+      };
+    });
+    check('an event holds the dawn until it is answered', event.paused);
+    check('an event takes over the dawn panel',
+      event.shown && event.title === 'An envoy from the dark', event.title);
+    check('an event offers its choices', event.labels.length === 2, event.labels.join(' / '));
+    check('answering an event resumes the run and hides the panel',
+      event.answered && event.hidden);
+    check('a choice costs what it says', event.spent === 150, `${event.spent} wood`);
+
     const mill = await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
       s.population = 40; s.capacity = 40;

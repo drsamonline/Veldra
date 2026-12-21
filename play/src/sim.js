@@ -8,6 +8,7 @@ import {
 import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 import { checkObjective, actFor } from './missions.js';
+import { rollEvent, openEvent } from './events.js';
 import { initPeople, stepPeople, seedPeople } from './people.js';
 import { makeAnimator } from './anim.js';
 import { spawnRing, spawnBurst, spawnBolt, stepFx } from './fx.js';
@@ -56,6 +57,10 @@ export const sim = {
   mission: null,
   kills: 0,
   difficulty: 'normal',
+  event: null,
+  awaitingEvent: false,
+  lastEvent: null,
+  tribute: 0,
 };
 
 const cellIndex = (cx, cz) => cz * N + cx;
@@ -244,6 +249,10 @@ export function initSim(opts = {}) {
   sim.corpses.length = 0;
   sim.lastNightLosses = 0;
   sim.heroLevel = 1;
+  sim.event = null;
+  sim.awaitingEvent = false;
+  sim.lastEvent = null;
+  sim.tribute = 0;
   sim.incoming = 0;
   sim.soldierCap = 0;
   sim.capacity = 6;
@@ -773,7 +782,9 @@ function spawnWave() {
   sim.waveNumber += 1;
   const n = sim.waveNumber;
   const growth = sim.mission ? HORDE.campaignGrowth : HORDE.growth;
-  let budget = Math.round(HORDE.baseBudget * Math.pow(growth, n - 1) * difficulty().budget * pressure());
+  let budget = Math.round(HORDE.baseBudget * Math.pow(growth, n - 1)
+    * difficulty().budget * pressure() * (1 + (sim.tribute || 0)));
+  sim.tribute = 0;   // a bargain covers one night
   const roster = Object.entries(HORDE.units).filter(([, u]) => u.unlock <= n);
   const edge = Math.floor(sim.rng() * 4);
   audio.play('horde/horde_roar', 0.7);
@@ -1162,6 +1173,13 @@ export function setPhase(p) {
       message(`Out of nights: ${sim.mission.name}`, 'warn');
       return;
     }
+    // Some dawns ask a question instead of offering a research card.
+    const event = rollEvent();
+    if (event) {
+      openEvent(event);
+      if (sim.onDawn) sim.onDawn();
+      return;
+    }
     drawCards();
     sim.awaitingDraft = true;
     sim.running = false;
@@ -1171,7 +1189,8 @@ export function setPhase(p) {
     audio.play('time/dusk_horn', 0.7);
     const next = sim.waveNumber + 1;
     const growth = sim.mission ? HORDE.campaignGrowth : HORDE.growth;
-    const budget = Math.round(HORDE.baseBudget * Math.pow(growth, next - 1) * difficulty().budget * pressure());
+    const budget = Math.round(HORDE.baseBudget * Math.pow(growth, next - 1)
+      * difficulty().budget * pressure() * (1 + (sim.tribute || 0)));
     sim.incoming = budget;
     message(`Dusk. Around ${Math.ceil(budget / 6)} of them are coming.`, 'warn');
   }
