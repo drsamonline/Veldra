@@ -22,19 +22,19 @@ export const CONTROL_BY_KEY = (() => {
 // Veldra — bootstrap, frame loop, interface.
 
 import * as THREE from 'three';
-import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL, HERO, MAP, RESEARCH } from './config.js';
+import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL, HERO, MAP, RESEARCH, DIFFICULTY, DIFFICULTY_ORDER } from './config.js';
 import { initWorld, state, pickGround, panCamera, audio, updateCamera, zoomBy, scatterResources, terrainHeight, followTarget, makeRng, showCandidates, rotateBy } from './world.js';
 import {
   sim, initSim, placeZone, canPlace, updateSim, phaseLength,
   message, cellCentre, worldToCell, builders, setPhase, zoneDims, zoneUnlocked, unlockText, nextAgeCost,
-  takeCard, canAdvanceAge, advanceAge, mods,
+  takeCard, canAdvanceAge, advanceAge, mods, setDifficulty, difficulty,
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld, moveHeroTo } from './hero.js';
 import { iconFor } from './icons.js';
 import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 
-const BUILD = 'v0.7.0 · 2026-12-03';
+const BUILD = 'v0.8.0 · 2026-12-21';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -67,6 +67,8 @@ async function boot() {
   const mission = params.get('free') ? null
     : (forced ? MISSIONS.find((x) => x.id === forced) || null : await askMission(campaign));
 
+  const tier = DIFFICULTY[params.get('diff')] ? params.get('diff')
+    : (DIFFICULTY[loadSettings().difficulty] ? loadSettings().difficulty : 'normal');
   const seed = mission
     ? 7000 + mission.id * 31
     : (Number(params.get('seed')) || Math.floor(Math.random() * 1e9));
@@ -87,9 +89,10 @@ async function boot() {
   const markers = showCandidates(candidates, cellCentre);
   renderSitePicker(candidates, biome, (chosen) => {
     state.scene.remove(markers);
-    initSim({ site: chosen, biome, seed, mission });
+    initSim({ site: chosen, biome, seed, mission, difficulty: tier });
     sim.biomeKey = biomeKey;
     sim.onMissionComplete = (mm) => onMissionComplete(mm, campaign);
+    if (tier !== 'normal') message(`${DIFFICULTY[tier].name} difficulty`, 'info');
     if (mission) {
       message(`Mission ${mission.id}: ${mission.name}`, 'good');
       if (mission.story) message(mission.story, 'info');
@@ -117,7 +120,7 @@ async function boot() {
   });
 
   bindInput(canvas);
-  el('build-stamp').textContent = `${BUILD} · seed ${seed}`;
+  el('build-stamp').textContent = `${BUILD} · seed ${seed} · ${DIFFICULTY[tier].name.toLowerCase()}`;
   el('biome').textContent = biome.name;
   el('loading').classList.add('hidden');
   requestAnimationFrame(frame);
@@ -229,7 +232,7 @@ async function startFromSave(canvas, data) {
   window.__save = { writeSave, clearSave, readSave };
 
   const mission = data.missionId ? (MISSIONS.find((x) => x.id === data.missionId) || null) : null;
-  initSim({ site: data.site, biome, seed: data.seed, mission });
+  initSim({ site: data.site, biome, seed: data.seed, mission, difficulty: data.difficulty });
   sim.biomeKey = biomeKey;
   sim.onMissionComplete = (mm) => onMissionComplete(mm, loadCampaign());
   restore(data);
@@ -255,7 +258,7 @@ async function startFromSave(canvas, data) {
   }
 
   bindInput(canvas);
-  el('build-stamp').textContent = `${BUILD} · seed ${data.seed}`;
+  el('build-stamp').textContent = `${BUILD} · seed ${data.seed} · ${DIFFICULTY[sim.difficulty].name.toLowerCase()}`;
   el('biome').textContent = biome.name;
   el('loading').classList.add('hidden');
   requestAnimationFrame(frame);
@@ -328,7 +331,7 @@ function loadSettings() {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (raw) return JSON.parse(raw);
   } catch { /* storage blocked */ }
-  return { motion: 'full', volume: 1 };
+  return { motion: 'full', volume: 1, difficulty: 'normal' };
 }
 
 function saveSettings(s) {
@@ -346,6 +349,29 @@ function bindSettings() {
   const panel = el('settings-panel');
   const motion = el('set-motion');
   const volume = el('set-volume');
+  const tier = el('set-diff');
+  if (tier) {
+    if (!DIFFICULTY[settings.difficulty]) settings.difficulty = 'normal';
+    tier.innerHTML = DIFFICULTY_ORDER
+      .map((id) => `<option value="${id}">${DIFFICULTY[id].name}</option>`).join('');
+    // the run in progress wins over the stored setting: the panel shows the
+    // terms the town is actually living under
+    if (DIFFICULTY[sim.difficulty]) settings.difficulty = sim.difficulty;
+    tier.value = settings.difficulty;
+    saveSettings(settings);
+    tier.addEventListener('change', () => {
+      settings.difficulty = DIFFICULTY[tier.value] ? tier.value : 'normal';
+      saveSettings(settings);
+      // a run in progress takes the new tier from the next night, so a player
+      // who has misjudged the night can step it down without losing the town
+      setDifficulty(settings.difficulty);
+      const note = el('set-diff-note');
+      if (note) note.textContent = `${DIFFICULTY[difficulty().id].note} Applies from the next night.`;
+      message(`Difficulty: ${DIFFICULTY[difficulty().id].name}`, 'info');
+    });
+    const note = el('set-diff-note');
+    if (note) note.textContent = DIFFICULTY[settings.difficulty].note;
+  }
   motion.value = settings.motion;
   volume.value = String(Math.round(settings.volume * 100));
   applySettings(settings);

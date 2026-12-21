@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
-  RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES,
+  RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES, DIFFICULTY,
 } from './config.js';
 import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 import { checkObjective } from './missions.js';
-import { initPeople, stepPeople } from './people.js';
+import { initPeople, stepPeople, seedPeople } from './people.js';
 import { makeAnimator } from './anim.js';
-import { spawnRing, spawnBurst, stepFx } from './fx.js';
+import { spawnRing, spawnBurst, spawnBolt, stepFx } from './fx.js';
 import { addTrauma, addHitStop } from './world.js';
 
 const N = GRID.cells;
@@ -55,9 +55,20 @@ export const sim = {
   corpses: [],
   mission: null,
   kills: 0,
+  difficulty: 'normal',
 };
 
 const cellIndex = (cx, cz) => cz * N + cx;
+
+// The chosen tier, always a real entry: an unknown id falls back to normal.
+export function difficulty() {
+  return DIFFICULTY[sim.difficulty] || DIFFICULTY.normal;
+}
+
+export function setDifficulty(id) {
+  sim.difficulty = DIFFICULTY[id] ? id : 'normal';
+  return sim.difficulty;
+}
 
 export function message(text, kind = 'info') {
   sim.messages.push({ text, kind, t: 0 });
@@ -209,6 +220,27 @@ export function initSim(opts = {}) {
   sim.missionFailed = false;
   sim.running = true;
   sim.waveSpawnedThisNight = false;
+  // A run that starts in the same page as the last one inherits whatever the
+  // module still holds, so every field a run owns is reset here rather than
+  // trusted to be at its opening value.
+  sim.kills = 0;
+  sim.age = 1;
+  sim.ageProgress = 0;
+  sim.advancing = false;
+  sim.research.length = 0;
+  sim.cards = [];
+  sim.awaitingDraft = false;
+  sim.pins.length = 0;
+  sim.messages.length = 0;
+  sim.spawnEdges = [];
+  sim.corpses.length = 0;
+  sim.lastNightLosses = 0;
+  sim.heroLevel = 1;
+  sim.incoming = 0;
+  sim.soldierCap = 0;
+  sim.capacity = 6;
+  sim.storage = { wood: 300, stone: 300, food: 300, gold: 300, iron: 200 };
+  sim.flow = null;
 
   const site = opts.site || { cx: Math.floor(N / 2) - 3, cz: Math.floor(N / 2) - 3 };
   sim.biome = opts.biome || MAP.biomes.temperate;
@@ -216,6 +248,7 @@ export function initSim(opts = {}) {
   sim.rng = makeRng((opts.seed || 1) ^ 0x9e3779b9);
   sim.mission = opts.mission || null;
   sim.missionComplete = false;
+  sim.difficulty = DIFFICULTY[opts.difficulty] ? opts.difficulty : 'normal';
 
   const centre = {
     type: 'centre', tier: 0, cx: site.cx, cz: site.cz,
@@ -231,6 +264,7 @@ export function initSim(opts = {}) {
   const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   placeSites(rng, onSiteTaken);
   initPeople();
+  seedPeople(sim.seed);
 }
 
 function occupy(b, v) {
@@ -311,6 +345,32 @@ export function unlockText(type) {
 }
 
 // ---------------------------------------------------------------- placement
+
+// What a zone costs right now: the catalogue price less any masonry discount.
+// Placement is the only moment the cost is charged, so this is the one place
+// that decides it.
+// A restore replays a town that was already paid for. Charging it again would
+// refuse buildings the save legitimately holds, so the charge is switched off
+// for the length of that replay.
+let chargeBuilds = true;
+export function setChargeBuilds(v) { chargeBuilds = !!v; }
+
+export function buildPrice(type) {
+  const z = ZONES[type];
+  const cost = {};
+  let affordable = true;
+  let missing = '';
+  const mult = 1 - mods().buildCost;
+  for (const [res, amt] of Object.entries(z.cost || {})) {
+    const price = Math.round(amt * mult * 100) / 100;
+    cost[res] = price;
+    if ((sim.resources[res] || 0) < price) {
+      affordable = false;
+      if (!missing) missing = res;
+    }
+  }
+  return { cost, affordable, missing };
+}
 
 export function zoneDims(type, rot = 0) {
   const z = ZONES[type];
@@ -413,6 +473,17 @@ export function placeAtCell(type, cx, cz, rot = 0) {
   if (!zoneUnlocked(type)) { message(`Locked: ${unlockText(type)}`, 'warn'); return null; }
   const [w, h] = zoneDims(type, rot);
   if (!canPlace(type, cx, cz, rot)) { message('Not enough clear ground there', 'warn'); return null; }
+
+  if (chargeBuilds) {
+    const price = buildPrice(type);
+    if (!price.affordable) {
+      message(`Not enough ${price.missing} for a ${z.label}`, 'warn');
+      return null;
+    }
+    for (const [res, amt] of Object.entries(price.cost)) {
+      sim.resources[res] = Math.max(0, (sim.resources[res] || 0) - amt);
+    }
+  }
 
   clearScenery(cx, cz, w, h);
   const zone = { id: sim.zones.length, type, cx, cz, w, h, rot, slots: [] };
@@ -641,7 +712,7 @@ function stepUpgrades() {
 
 function onSiteTaken(kind, x, z) {
   if (kind === 'cache') {
-    const r = ['wood', 'stone', 'food'][Math.floor(Math.random() * 3)];
+    const r = ['wood', 'stone', 'food'][Math.floor(sim.rng() * 3)];
     sim.resources[r] = Math.min(sim.storage[r] || 300, (sim.resources[r] || 0) + 250);
     message(`Cache found: 250 ${r}`, 'good');
   } else if (kind === 'ruin') {
@@ -691,7 +762,7 @@ function spawnWave() {
   sim.waveNumber += 1;
   const n = sim.waveNumber;
   const growth = sim.mission ? HORDE.campaignGrowth : HORDE.growth;
-  let budget = Math.round(HORDE.baseBudget * Math.pow(growth, n - 1));
+  let budget = Math.round(HORDE.baseBudget * Math.pow(growth, n - 1) * difficulty().budget);
   const roster = Object.entries(HORDE.units).filter(([, u]) => u.unlock <= n);
   const edge = Math.floor(sim.rng() * 4);
   audio.play('horde/horde_roar', 0.7);
@@ -710,7 +781,7 @@ function spawnWave() {
 
 function edgePoint(edge) {
   const h = GRID.half - 2;
-  const r = (Math.random() * 2 - 1) * h;
+  const r = (sim.rng() * 2 - 1) * h;
   if (edge === 0) return { x: r, z: -h };
   if (edge === 1) return { x: h, z: r };
   if (edge === 2) return { x: r, z: h };
@@ -727,7 +798,7 @@ function makeEnemy(key, u, x, z) {
     m.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(u.colour); } });
     state.scene.add(m);
   }
-  const power = 1 + HORDE.powerPerNight * Math.max(0, sim.waveNumber - 1);
+  const power = (1 + HORDE.powerPerNight * Math.max(0, sim.waveNumber - 1)) * difficulty().power;
   return {
     kind: 'enemy', key, hp: u.hp * power, maxHp: u.hp * power,
     animator, phase: Math.random() * 6.28,
@@ -778,9 +849,9 @@ function maintainGarrison() {
   const muster = (type) => {
     const list = sim.buildings.filter((b) => b.built && b.type === type);
     if (!list.length) return { x: cx, z: cz };
-    const b = list[Math.floor(Math.random() * list.length)];
+    const b = list[Math.floor(sim.rng() * list.length)];
     const p = cellCentre(b.cx + b.w / 2 - 0.5, b.cz + b.h / 2 - 0.5);
-    const a = Math.random() * Math.PI * 2;
+    const a = sim.rng() * Math.PI * 2;
     const r = Math.max(b.w, b.h) * GRID.cellSize * 0.5 + 2;
     return { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r };
   };
@@ -929,6 +1000,15 @@ function stepCombat(dt) {
       const rally = (hero.buffs && hero.buffs.rally > 0 && Math.hypot(s.x - hero.x, s.z - hero.z) < 10) ? 1.3 : 1;
         best.hp -= s.damage * rally * forgeBonus * dt;
         if (s.kind === 'soldier') audio.play('combat/sword_hit', 0.5, 0.9 + Math.random() * 0.3, { x: s.x, z: s.z });
+        else {
+          // an archer's shot is visible: a tracer leaves on a fixed cadence, so
+          // the range reads as a range and not as damage from nowhere
+          s.boltCd = (s.boltCd || 0) - dt;
+          if (s.boltCd <= 0) {
+            s.boltCd = 0.55;
+            spawnBolt(s.x, s.z, best.x, best.z, 0xe8d9a8);
+          }
+        }
       }
     }
     if (s.mesh) {
@@ -956,6 +1036,11 @@ function stepCombat(dt) {
       let dmg = ZONES.tower.damage[t.tier] || 15;
       if (m.siegeBolts && ['brute', 'cyclop', 'scolitex', 'boss'].includes(target.key)) dmg *= 3;
       target.hp -= dmg * dt;
+      t.boltCd = (t.boltCd || 0) - dt;
+      if (t.boltCd <= 0) {
+        t.boltCd = 0.9;
+        spawnBolt(tp.x, tp.z, target.x, target.z, 0xa8c8e0, 0.3);
+      }
     }
   }
 
@@ -1071,7 +1156,7 @@ export function setPhase(p) {
     audio.play('time/dusk_horn', 0.7);
     const next = sim.waveNumber + 1;
     const growth = sim.mission ? HORDE.campaignGrowth : HORDE.growth;
-    const budget = Math.round(HORDE.baseBudget * Math.pow(growth, next - 1));
+    const budget = Math.round(HORDE.baseBudget * Math.pow(growth, next - 1) * difficulty().budget);
     sim.incoming = budget;
     message(`Dusk. Around ${Math.ceil(budget / 6)} of them are coming.`, 'warn');
   }

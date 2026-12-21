@@ -355,6 +355,18 @@ Last updated: 3 December 2026.
 
 | 264 | Backlog re-audited against the code. Six items listed as open were already done — story layer, mill, iron and gold mines, temple, well, third age, tests, CI, interface icons. It now ranks fourteen open items by severity and effort, with an order of work | Done | `docs/BACKLOG.md` | pushed |
 
+| 265 | Seeded villager wander: every choice a villager makes draws from a stream reseeded from `sim.seed`, so `?seed=` now reproduces the crowd as well as the map. Idle positions, walk speed, bob and job choice are all on that stream | Done | `play/src/people.js`, `play/src/sim.js` | pushed |
+| 266 | The remaining gameplay randoms moved to the seeded stream: a cache's resource, wave edge offsets, and where a garrison musters. Audio pitch, animation phase and camera trauma stay unseeded, because none of them changes the outcome of a run | Done | `play/src/sim.js` | pushed |
+| 267 | Ranged attacks are visible: archers and towers put a tracer in the air on a fixed cadence. One cylinder geometry is shared by every shot, so the effect adds no texture and no measurable weight | Done | `play/src/fx.js`, `play/src/sim.js` | pushed |
+| 268 | Difficulty tiers: Easy, Normal and Hard as a budget and power multiplier over the horde, chosen at start from `?diff=`, kept in settings, carried in a save, and shown on the build stamp. A run in progress takes a change from the next night | Done | `play/src/config.js`, `play/src/sim.js`, `play/src/main.js`, `play/src/save.js`, `play/index.html` | pushed |
+| 269 | Fixed: placement charged nothing. Every zone's catalogue price was displayed and refunded in half on demolish, but no code path deducted it, so the whole economy was optional. Placement now charges the price less the Masonry discount and refuses when the stock is short | Done | `play/src/sim.js` | pushed |
+| 270 | Fixed: a second run in the same page inherited the first one's kills, age, research, cards, messages and pins. Missions 10 and 13, both kill objectives, completed on carried-over kills. `initSim` now resets every field a run owns | Done | `play/src/sim.js` | pushed |
+| 271 | A restore replays a paid-for town without charging for it again, so a save cannot be refused its own buildings | Done | `play/src/sim.js`, `play/src/save.js` | pushed |
+| 272 | `tools/headless-checks.mjs`: sixteen checks that need no browser — seed reproduction, horde scaling per tier, placement cost, refused placement, restore without a second charge, a clean second run, arrows in the air, and a save round trip that carries its difficulty. One second, one dependency, `npm run check` | Done | `tools/headless-checks.mjs`, `package.json` | pushed |
+| 273 | `tools/missions.mjs`: a scripted player that plays every campaign mission against the real simulation in Node, with a trace, a refusal report, difficulty and free-build switches, and a non-zero exit when a mission is unwinnable | Done | `tools/missions.mjs`, `tools/three-loader.mjs`, `package.json` | pushed |
+| 274 | All fifteen missions played on all three tiers: fifteen wins at each. Results and six findings in `docs/PLAYTEST.md`; the three balance findings are ranked in the backlog | Done | `docs/PLAYTEST.md` | pushed |
+| 275 | A headless job in the test workflow runs the sixteen simulation checks and the campaign playthrough before the browser suite, so a mission that stops being winnable fails CI in ten seconds rather than after a browser boot | Done | `.github/workflows/test.yml` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

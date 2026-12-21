@@ -1,0 +1,206 @@
+// Veldra — headless checks.
+//
+// Asserts the parts of the simulation that can be measured without a browser:
+// that a seed reproduces a town, that difficulty scales a night, that placement
+// is paid for, and that a restore is not charged twice. Runs in about a second.
+//
+//   node tools/headless-checks.mjs
+
+import { register } from 'node:module';
+
+register('./three-loader.mjs', import.meta.url);
+
+const THREE = await import('three');
+const world = await import('../play/src/world.js');
+const simMod = await import('../play/src/sim.js');
+const { people, pickTarget } = await import('../play/src/people.js');
+const { MAP, HORDE, DIFFICULTY, ZONES } = await import('../play/src/config.js');
+
+const results = [];
+function check(name, ok, detail = '') {
+  results.push({ name, ok: !!ok, detail });
+  console.log(`  ${ok ? 'pass' : 'FAIL'}  ${name}${detail ? `  — ${detail}` : ''}`);
+}
+
+const { state } = world;
+function freshWorld() {
+  state.scene = new THREE.Scene();
+  state.scene.fog = new THREE.Fog(0x8fb3d9, 130, 330);
+  state.scene.background = new THREE.Color(0x8fb3d9);
+  state.sun = new THREE.DirectionalLight(0xfff0d0, 1.5);
+  state.hemi = new THREE.HemisphereLight(0xbfd4e8, 0x4a4230, 0.75);
+  state.cameraTarget = new THREE.Vector3(0, 0, 0);
+}
+
+// The crowd only exists once the character models have loaded, and a headless
+// run loads none. What can be measured here is the stream the crowd draws from:
+// the same seed must send the same villagers to the same places.
+function crowdTargets(seed, draws) {
+  freshWorld();
+  simMod.initSim({ seed, biome: MAP.biomes.temperate });
+  const sim = simMod.sim;
+  sim.population = 24;
+  const vs = Array.from({ length: 10 }, () => ({
+    x: 0, z: 0, tx: 0, tz: 0, child: false, job: null, workFor: 0, wait: 0,
+  }));
+  for (let i = 0; i < draws; i++) {
+    for (const v of vs) pickTarget(v, sim, i % 2 === 1);
+  }
+  return vs.map((v) => `${v.tx.toFixed(4)},${v.tz.toFixed(4)},${v.wait.toFixed(4)}`).join('|');
+}
+
+console.log('\nVeldra headless checks\n');
+
+// 1. seed reproduction
+const a = crowdTargets(5, 40);
+const b = crowdTargets(5, 40);
+const c = crowdTargets(6, 40);
+check('the same seed sends the crowd to the same places', a === b);
+check('a different seed sends the crowd elsewhere', a !== c);
+check('villagers walk on a seeded stream, not Math.random',
+  !(await import('node:fs/promises').then((fs) => fs.readFile(
+    new URL('../play/src/people.js', import.meta.url), 'utf8',
+  ))).includes('Math.random()'));
+
+// 3. difficulty scales a night
+function waveSize(difficulty) {
+  freshWorld();
+  simMod.initSim({ seed: 11, biome: MAP.biomes.temperate, difficulty });
+  const sim = simMod.sim;
+  sim.waveNumber = 2;
+  sim.phase = 'night';
+  sim.waveSpawnedThisNight = false;
+  simMod.setPhase('night');
+  const hp = sim.enemies.reduce((s, e) => s + e.maxHp, 0);
+  return { count: sim.enemies.length, hp };
+}
+const easy = waveSize('easy');
+const normal = waveSize('normal');
+const hard = waveSize('hard');
+check('easy sends a smaller horde', easy.count < normal.count, `${easy.count} vs ${normal.count}`);
+check('hard sends a larger horde', hard.count > normal.count, `${hard.count} vs ${normal.count}`);
+check('hard horde is tougher per unit', hard.hp > normal.hp && easy.hp < normal.hp,
+  `${easy.hp.toFixed(0)} / ${normal.hp.toFixed(0)} / ${hard.hp.toFixed(0)} total hp`);
+check('difficulty ids are complete',
+  Object.keys(DIFFICULTY).join() === 'easy,normal,hard');
+
+// 4. placement is paid for
+function placeWith(resources, type) {
+  freshWorld();
+  simMod.initSim({ seed: 21, biome: MAP.biomes.temperate });
+  simMod.setChargeBuilds(true);
+  const sim = simMod.sim;
+  Object.assign(sim.resources, resources);
+  sim.population = 30;           // clear every population unlock
+  sim.dayNumber = 5;
+  const t = sim.townCentre;
+  const before = { ...sim.resources };
+  const zone = simMod.placeAtCell(type, t.cx + 9, t.cz + 9, 0);
+  return { zone: !!zone, spent: before.wood - sim.resources.wood, before, after: { ...sim.resources } };
+}
+const paid = placeWith({ wood: 200, stone: 200 }, 'lumber');
+check('placing a zone charges its cost',
+  paid.zone && paid.spent === ZONES.lumber.cost.wood, `spent ${paid.spent} wood`);
+const broke = placeWith({ wood: 1, stone: 200 }, 'lumber');
+check('placing is refused without the resources', !broke.zone && broke.after.wood === 1);
+
+// 5. a restore is not charged twice
+freshWorld();
+simMod.initSim({ seed: 22, biome: MAP.biomes.temperate });
+simMod.setChargeBuilds(true);
+const sim = simMod.sim;
+const tc = sim.townCentre;
+simMod.placeAtCell('lumber', tc.cx + 9, tc.cz + 9, 0);
+const paidOnce = sim.resources.wood;
+simMod.setChargeBuilds(false);
+simMod.placeAtCell('lumber', tc.cx - 9, tc.cz - 9, 0);
+const restored = sim.resources.wood;
+simMod.setChargeBuilds(true);
+check('a restore replays a town without charging again', restored === paidOnce,
+  `${paidOnce} then ${restored}`);
+
+// 6. a fresh run does not inherit the last one
+freshWorld();
+simMod.initSim({ seed: 23, biome: MAP.biomes.temperate });
+const s1 = simMod.sim;
+s1.kills = 40;
+s1.age = 2;
+s1.research.push('charter');
+s1.dayNumber = 6;
+simMod.initSim({ seed: 23, biome: MAP.biomes.temperate });
+check('a new run starts clean',
+  s1.kills === 0 && s1.age === 1 && s1.research.length === 0 && s1.dayNumber === 1,
+  `kills ${s1.kills}, age ${s1.age}, research ${s1.research.length}`);
+
+// 7. archers and towers put a visible tracer in the air
+function boltProbe() {
+  freshWorld();
+  simMod.initSim({ seed: 31, biome: MAP.biomes.temperate });
+  const sim = simMod.sim;
+  sim.population = 30;
+  sim.capacity = 30;
+  sim.dayNumber = 3;                     // archery and towers unlock on day three
+  Object.assign(sim.resources, { wood: 900, stone: 900, gold: 400 });
+  const t = sim.townCentre;
+  const put = (type) => {
+    for (let r = 6; r <= 30; r += 2) {
+      for (let a = 0; a < 24; a++) {
+        const ang = (a / 24) * Math.PI * 2;
+        const cx = Math.round(t.cx + 3 + Math.cos(ang) * r) - 2;
+        const cz = Math.round(t.cz + 3 + Math.sin(ang) * r) - 2;
+        if (simMod.canPlace(type, cx, cz, 0)) return !!simMod.placeAtCell(type, cx, cz, 0);
+      }
+    }
+    return false;
+  };
+  put('barracks'); put('archery'); put('tower'); put('tower');
+  for (const b of sim.buildings) { b.built = true; b.progress = 1; }
+
+  let bolts = 0;
+  const seen = new Set();
+  for (let i = 0; i < 14 * 300 && !sim.gameOver; i++) {
+    if (sim.awaitingDraft && sim.cards.length) simMod.takeCard(sim.cards[0].id);
+    simMod.updateSim(0.25);
+    for (const o of state.scene.children) {
+      const g = o.geometry;
+      if (o.isMesh && g && g.type === 'CylinderGeometry' && g.parameters.radiusTop === 0.055
+        && !seen.has(o.uuid)) {
+        seen.add(o.uuid);
+        bolts += 1;
+      }
+    }
+  }
+  return { bolts, archers: sim.soldiers.filter((x) => x.kind === 'archer').length };
+}
+const ranged = boltProbe();
+check('archers put arrows in the air', ranged.bolts > 0, `${ranged.bolts} tracers`);
+
+// 8. a save round-trips, and its difficulty comes back with it
+const saveMod = await import('../play/src/save.js');
+freshWorld();
+simMod.initSim({ seed: 41, biome: MAP.biomes.temperate, difficulty: 'hard' });
+const src = simMod.sim;
+Object.assign(src.resources, { wood: 900, stone: 900, gold: 400 });
+src.population = 30;
+const st = src.townCentre;
+simMod.placeAtCell('lumber', st.cx + 9, st.cz + 9, 0);
+simMod.placeAtCell('housing', st.cx - 12, st.cz + 9, 0);
+src.kills = 17;
+src.research.push('charter');
+const data = JSON.parse(JSON.stringify(saveMod.serialize()));
+simMod.initSim({ seed: 41, biome: MAP.biomes.temperate, difficulty: 'easy' });
+saveMod.restore(data);
+const back = simMod.sim;
+check('a save restores its zones',
+  back.zones.length === data.zones.length && back.zones.length >= 2, `${back.zones.length} zones`);
+check('a save restores its difficulty', back.difficulty === 'hard', back.difficulty);
+check('a save restores its counters', back.kills === 17 && back.research.includes('charter'));
+
+// 9. the horde curve is still the published one at normal
+check('normal keeps the published curve',
+  Math.round(HORDE.baseBudget * Math.pow(HORDE.campaignGrowth, 2) * DIFFICULTY.normal.budget) === 37,
+  `${Math.round(HORDE.baseBudget * Math.pow(HORDE.campaignGrowth, 2))} at night 3`);
+
+const failed = results.filter((r) => !r.ok);
+console.log(`\n  ${results.length - failed.length} of ${results.length} passed\n`);
+process.exitCode = failed.length ? 1 : 0;

@@ -1,12 +1,14 @@
 {
   "name": "veldra",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Town builder and horde survival in the browser",
   "type": "module",
   "scripts": {
     "start": "python3 serve.py",
-    "test": "node tools/test.mjs"
+    "test": "node tools/test.mjs",
+    "check": "node tools/headless-checks.mjs",
+    "missions": "node tools/missions.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "^23.0.0"

@@ -6,6 +6,12 @@ import { state, terrainHeight } from './world.js';
 const live = [];
 const ringGeo = new THREE.RingGeometry(0.55, 0.75, 24);
 const burstGeo = new THREE.SphereGeometry(0.35, 8, 6);
+// A bolt is one thin cylinder reused for every arrow and tower shot, so a
+// hundred shots a night cost one geometry and no textures.
+const boltGeo = new THREE.CylinderGeometry(0.055, 0.02, 1, 5);
+const UP = new THREE.Vector3(0, 1, 0);
+const AIM = new THREE.Vector3();
+const Q = new THREE.Quaternion();
 
 export function spawnRing(x, z, radius = 4, colour = 0xd89a4e, life = 0.45) {
   const mat = new THREE.MeshBasicMaterial({
@@ -27,6 +33,27 @@ export function spawnBurst(x, z, colour = 0xd4645a) {
   live.push({ mesh, mat, t: 0, life: 0.3, radius: 0.35, burst: true });
 }
 
+// An arrow in flight: a short tracer that crosses from the shooter to the
+// target in a fixed time and fades out on arrival. Purely visual; the damage
+// was already applied by the shooter.
+export function spawnBolt(fromX, fromZ, toX, toZ, colour = 0xe0cf9a, life = 0.22) {
+  const mat = new THREE.MeshBasicMaterial({
+    color: colour, transparent: true, opacity: 0.95, depthWrite: false,
+  });
+  const mesh = new THREE.Mesh(boltGeo, mat);
+  const y0 = terrainHeight(fromX, fromZ) + 1.35;
+  const y1 = terrainHeight(toX, toZ) + 1.05;
+  const dist = Math.hypot(toX - fromX, toZ - fromZ) || 1;
+  AIM.set(toX - fromX, y1 - y0, toZ - fromZ).normalize();
+  Q.setFromUnitVectors(UP, AIM);
+  mesh.quaternion.copy(Q);
+  const len = Math.min(2.2, dist);
+  mesh.scale.set(1, len, 1);
+  mesh.position.set(fromX, y0, fromZ);
+  state.scene.add(mesh);
+  live.push({ mesh, mat, t: 0, life, bolt: true, fromX, fromZ, y0, toX, toZ, y1, len, dist });
+}
+
 export function stepFx(dt) {
   for (let i = live.length - 1; i >= 0; i--) {
     const f = live[i];
@@ -36,6 +63,22 @@ export function stepFx(dt) {
       state.scene.remove(f.mesh);
       f.mat.dispose();
       live.splice(i, 1);
+      continue;
+    }
+    if (f.bolt) {
+      // The head crosses the whole distance; the tail trails a fixed length
+      // behind it, so the mesh is centred on the midpoint of that run.
+      const head = Math.min(f.dist, k * (f.dist + f.len));
+      const tail = Math.max(0, head - f.len);
+      const mid = (head + tail) * 0.5;
+      const u = mid / f.dist;
+      f.mesh.position.set(
+        f.fromX + (f.toX - f.fromX) * u,
+        f.y0 + (f.y1 - f.y0) * u,
+        f.fromZ + (f.toZ - f.fromZ) * u,
+      );
+      f.mesh.scale.set(1, Math.max(0.05, head - tail), 1);
+      f.mat.opacity = 0.95 * (1 - k * 0.4);
       continue;
     }
     if (f.burst) {

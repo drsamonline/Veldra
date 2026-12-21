@@ -226,6 +226,19 @@ export const HORDE = {
   },
 };
 
+// Difficulty is a multiplier pair, not a second set of numbers: `budget` scales
+// how many units a night can buy, `power` scales each unit's hit points and
+// damage. Easy is for learning the loop; Hard is the same curve, tighter.
+export const DIFFICULTY = {
+  easy: { id: 'easy', name: 'Easy', budget: 0.7, power: 0.85,
+    note: 'Seven tenths of the horde, at fifteen per cent less strength.' },
+  normal: { id: 'normal', name: 'Normal', budget: 1, power: 1,
+    note: 'The published curve.' },
+  hard: { id: 'hard', name: 'Hard', budget: 1.35, power: 1.15,
+    note: 'A third more of them, at fifteen per cent more strength.' },
+};
+export const DIFFICULTY_ORDER = ['easy', 'normal', 'hard'];
+
 export const SOLDIER = {
   hp: 70, damage: 11, speed: 3.2, range: 1.8, model: 'Male_Ranger', height: 1.9, colour: 0xffffff,
 };

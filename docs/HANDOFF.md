@@ -18,7 +18,7 @@ start of a fresh session.
 | Measure | Value |
 |---|---|
 | Head | see `git log -1` |
-| Checks | 111, all passing |
+| Checks | 127 — 111 in the browser suite, 16 headless. The 16 were run at this head; the browser suite is verified by CI, which cannot run in the working sandbox |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -27,6 +27,8 @@ start of a fresh session.
 | Music | 5 tracks by mood |
 | Audio library | 1382 files, 59.5 MB, Ogg Vorbis |
 | Assets | 93 MB, release gate 60 MB |
+| Difficulty | Three tiers — easy, normal, hard |
+| Campaign playthrough | 15 of 15 missions won on all three tiers |
 
 ## Files worth knowing
 
@@ -39,7 +41,11 @@ start of a fresh session.
 | `play/src/hero.js` | classes, exploration sites |
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
-| `tools/test.mjs` | 111 headless checks |
+| `tools/test.mjs` | 111 browser checks |
+| `tools/headless-checks.mjs` | 16 simulation checks, no browser |
+| `tools/missions.mjs` | Scripted player that plays the campaign |
+| `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
+| `docs/PLAYTEST.md` | Campaign results, tier comparison, findings |
 | `docs/BACKLOG.md` | open work ranked by severity and effort |
 | `docs/STATUS.md` | every completed step, numbered |
 
@@ -62,6 +68,8 @@ start of a fresh session.
 | Measuring a character by its skeleton | The KayKit skeleton stops at the neck, so the model comes out twice its size |
 | Naming a detail mesh by guesswork | The base character calls its hair `Hair`, not `face`; a filter without it paints hair as skin |
 | A HUD that re-applies state every frame | Undoes any test that sets that state |
+| A price that is displayed but never charged | Every zone was free; placement is the only moment a cost can be taken |
+| A reset that lists fields by hand | A second run inherited the first one's kills and research |
 | Chromium left behind by a killed run | Nine of them took the pod's load average to 18 and every command began to time out |
 
 ## Sandbox limits
@@ -71,8 +79,11 @@ start of a fresh session.
 | Software GL at about one frame a second | Booting the game and rendering a frame exceeds the pod's memory and time |
 | 1.6 GB memory, 300 s per command | A game boot plus screenshot does not fit |
 | Screen verification | Happens on the user's machine, not here |
+| Simulation | Runs headless in Node in about a second; the campaign, economy and difficulty are all playable without a browser |
 
 ## Next
 
-`docs/BACKLOG.md` holds the ranked list. The first two are the appearance
-confirmation and the thirteen unplayed missions.
+`docs/BACKLOG.md` holds the ranked list. The first is the appearance
+confirmation, which needs a rendered frame and therefore a human. The playthrough
+raised three balance items behind it: population growth pace, campaign tension,
+and `hold` objectives.

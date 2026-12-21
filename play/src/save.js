@@ -1,6 +1,6 @@
 // Veldra — save and load. One slot in localStorage, plus export and import.
 
-import { sim, placeAtCell, refreshBuildingMesh } from './sim.js';
+import { sim, placeAtCell, refreshBuildingMesh, setChargeBuilds, setDifficulty } from './sim.js';
 import { hero, initHero } from './hero.js';
 
 const KEY = 'veldra.save.v1';
@@ -22,6 +22,7 @@ export function serialize() {
     age: sim.age,
     waveNumber: sim.waveNumber,
     kills: sim.kills || 0,
+    difficulty: sim.difficulty || 'normal',
     zones: sim.zones.map((z) => ({ type: z.type, cx: z.cx, cz: z.cz, rot: z.rot || 0 })),
     buildings: sim.buildings.map((b) => ({
       type: b.type, tier: b.tier, built: b.built, progress: b.progress, hp: b.hp,
@@ -61,8 +62,13 @@ export function clearSave() {
 // Rebuild a run from a save. Zones are replayed in order, so the building list
 // comes out in the same order it was written.
 export function restore(data) {
-  for (const z of data.zones || []) {
-    placeAtCell(z.type, z.cx, z.cz, z.rot || 0);
+  setChargeBuilds(false);
+  try {
+    for (const z of data.zones || []) {
+      placeAtCell(z.type, z.cx, z.cz, z.rot || 0);
+    }
+  } finally {
+    setChargeBuilds(true);
   }
 
   const saved = data.buildings || [];
@@ -89,6 +95,7 @@ export function restore(data) {
   sim.age = data.age || 1;
   sim.waveNumber = data.waveNumber || 0;
   sim.kills = data.kills || 0;
+  setDifficulty(data.difficulty || 'normal');
   sim.phase = data.clock?.phase || 'dawn';
   sim.phaseTime = data.clock?.phaseTime || 0;
   sim.dayNumber = data.clock?.dayNumber || 1;

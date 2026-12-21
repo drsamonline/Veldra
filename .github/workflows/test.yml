@@ -7,6 +7,24 @@ on:
   workflow_dispatch:
 
 jobs:
+  # No browser: the simulation is stepped directly, which covers the seed,
+  # difficulty, placement cost and ranged-visual contracts in about a second.
+  headless:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Headless checks
+        run: node tools/headless-checks.mjs
+
+      - name: Campaign playthrough
+        run: node tools/missions.mjs
+
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 20

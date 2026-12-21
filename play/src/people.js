@@ -1,7 +1,7 @@
 // Veldra — townsfolk. Villagers walk the town by day and shelter by night.
 
 import * as THREE from 'three';
-import { state, model, terrainHeight, fitCharacter, worldToCell } from './world.js';
+import { state, model, terrainHeight, fitCharacter, worldToCell, makeRng } from './world.js';
 import { makeAnimator } from './anim.js';
 
 const MAX_VILLAGERS = 34;
@@ -14,6 +14,23 @@ export const people = {
   villagers: [],
   ready: false,
 };
+
+// Every choice a villager makes draws from this stream, so a seed reproduces
+// the same crowd. It is reseeded whenever the simulation starts, which is what
+// makes `?seed=` a promise rather than a suggestion.
+let rng = Math.random;
+
+export function seedPeople(seed) {
+  rng = makeRng(((seed >>> 0) ^ 0x5f356495) >>> 0);
+  for (const v of people.villagers) {
+    v.wait = rng() * 2;
+    v.speed = (v.child ? WALK * 1.5 : WALK) * (0.85 + rng() * 0.3);
+    v.bob = rng() * 6.28;
+    v.x = 0; v.z = 0; v.tx = 0; v.tz = 0;
+    v.visible = false; v.sheltered = false; v.job = null; v.workFor = 0;
+    if (v.mesh) v.mesh.visible = false;
+  }
+}
 
 // A small palette so a crowd reads as people rather than copies. The head keeps
 // its own material, so faces stay natural while the clothing varies.
@@ -52,10 +69,10 @@ export function initPeople() {
     if (!mesh) continue;
     const child = i % 4 === 3;
     people.villagers.push({
-      mesh, anim: makeAnimator(mesh), x: 0, z: 0, tx: 0, tz: 0, wait: Math.random() * 2,
+      mesh, anim: makeAnimator(mesh), x: 0, z: 0, tx: 0, tz: 0, wait: rng() * 2,
       // children run; adults walk to their work
-      speed: (child ? WALK * 1.5 : WALK) * (0.85 + Math.random() * 0.3),
-      bob: Math.random() * 6.28, visible: false, child, job: null, workFor: 0,
+      speed: (child ? WALK * 1.5 : WALK) * (0.85 + rng() * 0.3),
+      bob: rng() * 6.28, visible: false, child, job: null, workFor: 0,
     });
   }
   people.ready = true;
@@ -69,7 +86,7 @@ function jobSpot(b) {
   const bx = -72 + (b.cx + b.w / 2) * 2;
   const bz = -72 + (b.cz + b.h / 2) * 2;
   const r = Math.max(b.w, b.h) * 1 + 1.2;
-  const a = Math.random() * Math.PI * 2;
+  const a = rng() * Math.PI * 2;
   return { x: bx + Math.cos(a) * r, z: bz + Math.sin(a) * r };
 }
 
@@ -89,16 +106,16 @@ export function pickTarget(v, sim, night) {
       if (d < bestD) { bestD = d; best = { x: bx, z: bz }; }
     }
     const target = best || { x: cx, z: cz };
-    v.tx = target.x + (Math.random() - 0.5) * 3;
-    v.tz = target.z + (Math.random() - 0.5) * 3;
+    v.tx = target.x + (rng() - 0.5) * 3;
+    v.tz = target.z + (rng() - 0.5) * 3;
     return;
   }
 
   // Children play near the centre and never take a job.
   if (v.child) {
     v.job = null;
-    const a = Math.random() * Math.PI * 2;
-    const r = 3 + Math.random() * 9;
+    const a = rng() * Math.PI * 2;
+    const r = 3 + rng() * 9;
     v.tx = cx + Math.cos(a) * r;
     v.tz = cz + Math.sin(a) * r;
     return;
@@ -108,30 +125,30 @@ export function pickTarget(v, sim, night) {
   // the garrison is raised by people walking in and training, not by magic.
   const military = sim.buildings.filter((b) => b.built && (b.type === 'barracks' || b.type === 'archery'));
   const underStrength = sim.soldiers.filter((s) => !s.dead).length < (sim.soldierCap || 0);
-  if (military.length && underStrength && Math.random() < 0.35) {
-    const b = military[Math.floor(Math.random() * military.length)];
+  if (military.length && underStrength && rng() < 0.35) {
+    const b = military[Math.floor(rng() * military.length)];
     v.job = 'train';
     const spot = jobSpot(b);
     v.tx = spot.x;
     v.tz = spot.z;
-    v.workFor = 4 + Math.random() * 4;
+    v.workFor = 4 + rng() * 4;
     return;
   }
   const workplaces = sim.buildings.filter((b) => b.built && JOB_BUILDINGS.includes(b.type));
   if (workplaces.length) {
-    const b = workplaces[Math.floor(Math.random() * workplaces.length)];
+    const b = workplaces[Math.floor(rng() * workplaces.length)];
     v.job = b.type;
     const spot = jobSpot(b);
     v.tx = spot.x;
     v.tz = spot.z;
-    v.workFor = 3 + Math.random() * 5;
+    v.workFor = 3 + rng() * 5;
     return;
   }
 
   // Nothing built to work at: wander, which is the only option left.
   v.job = null;
-  const a = Math.random() * Math.PI * 2;
-  const r = 4 + Math.random() * 16;
+  const a = rng() * Math.PI * 2;
+  const r = 4 + rng() * 16;
   v.tx = cx + Math.cos(a) * r;
   v.tz = cz + Math.sin(a) * r;
 }
@@ -156,8 +173,8 @@ export function stepPeople(dt, sim) {
     if (!v.visible) {
       // appear at the settlement the first time
       const t = sim.townCentre;
-      v.x = -72 + (t.cx + t.w / 2) * 2 + (Math.random() - 0.5) * 6;
-      v.z = -72 + (t.cz + t.h / 2) * 2 + (Math.random() - 0.5) * 6;
+      v.x = -72 + (t.cx + t.w / 2) * 2 + (rng() - 0.5) * 6;
+      v.z = -72 + (t.cz + t.h / 2) * 2 + (rng() - 0.5) * 6;
       v.visible = true;
       v.mesh.visible = true;
       pickTarget(v, sim, night);
@@ -191,7 +208,7 @@ export function stepPeople(dt, sim) {
       const stuck = inGrid(here) && sim.blocked[here.cz * 72 + here.cx];
       if (!stuck && inGrid(there) && sim.blocked[there.cz * 72 + there.cx]) {
         // about to walk into a building: choose somewhere else
-        v.wait = 0.3 + Math.random() * 0.8;
+        v.wait = 0.3 + rng() * 0.8;
         pickTarget(v, sim, night);
         continue;
       }
@@ -211,7 +228,7 @@ export function stepPeople(dt, sim) {
         // arrived at the workplace: stand and work the shift
         v.wait = v.workFor || 4;
       } else {
-        v.wait = v.child ? 0.4 + Math.random() * 0.8 : 0.6 + Math.random() * 2.4;
+        v.wait = v.child ? 0.4 + rng() * 0.8 : 0.6 + rng() * 2.4;
       }
       pickTarget(v, sim, night);
     }
