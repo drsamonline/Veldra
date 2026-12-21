@@ -18,7 +18,8 @@ start of a fresh session.
 | Measure | Value |
 |---|---|
 | Head | see `git log -1` |
-| Checks | 131 — 111 in the browser suite, 20 headless. The 20 were run at this head; the browser suite is verified by CI, which cannot run in the working sandbox |
+| Build stamp | `v0.8.1 · 2026-12-21`, shown bottom left in game |
+| Checks | 131, all passing — 111 in the browser suite, run by CI, and 20 headless, run in the sandbox |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |

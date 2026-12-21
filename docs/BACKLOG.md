@@ -43,7 +43,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
-| 1 | Character appearance | Confirmed on screen as bald. The kit has no hair geometry, so a cap is now built from the skull; one look at a rendered frame settles whether it reads as hair | **High** | S |
+| 1 | Character appearance | Confirmed on screen as bald. The kit has no hair geometry, so a cap is now built from the skull and the browser suite confirms it is on every villager; one look at a rendered frame settles whether it reads as hair. A page served from cache hides the fix, so the build stamp reads `v0.8.1` | **High** | S |
 | 2 | Population growth pace | 1 person per 6 s while food and housing hold, so both population objectives are met two days before their night limit | **High** | S |
 | 3 | Campaign tension | No mission put the town centre under threat on any tier; the finale is won on day 5 of 8. The campaign curve is gentler than the endless one | **High** | M |
 | 4 | Hold objectives | A `hold` objective reads centre hit points at dawn, and the centre regenerates 12% of its maximum at dawn, so the check is about surviving rather than about damage | **Medium** | S |

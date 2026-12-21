@@ -371,6 +371,9 @@ Last updated: 3 December 2026.
 | 277 | Hair, built from the skull: the head triangles above a hairline set from the eye box are taken from the grafted head, grown sideways five per cent and drawn in one of six tones per villager. It carries the head's own skin weights, so it follows the Head bone, and it adds no asset and no texture | Done | `play/src/world.js`, `play/src/people.js` | pushed |
 | 278 | A check renders nothing but reads the real models: both peasants are built through the live graft path, and the result must carry a hair cap of more than 300 triangles that reaches the crown. Twenty headless checks in total | Done | `tools/headless-checks.mjs` | pushed |
 
+| 279 | The browser suite caught three things the hair cap and paid placement moved: the villager and ranger part counts each rise by one for the cap, three production blocks placed after stepping had already spent their stock on upgrades, and one of those blocks was reading a stopped clock after the centre fell. All three were fixture faults, all three fixed; the suite is 111 of 111 again | Done | `tools/test.mjs` | pushed |
+| 280 | The build stamp carries the version, `v0.8.1 · 2026-12-21`, so a page served from a browser cache is visible on screen rather than looking like an unfixed bug | Done | `play/src/main.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
