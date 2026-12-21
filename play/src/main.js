@@ -34,7 +34,7 @@ import { iconFor } from './icons.js';
 import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 
-const BUILD = 'v0.8.0 · 2026-12-21';
+const BUILD = 'v0.8.1 · 2026-12-21';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;

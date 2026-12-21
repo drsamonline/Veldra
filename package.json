@@ -1,6 +1,6 @@
 {
   "name": "veldra",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Town builder and horde survival in the browser",
   "type": "module",

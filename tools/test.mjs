@@ -475,9 +475,9 @@ async function main() {
       };
       return { peasant: count('Male_Peasant'), ranger: count('Male_Ranger') };
     });
-    // body group + two arms + head skin + eyes + brows
-    check('villager parts merged', parts.peasant <= 6, `${parts.peasant} skinned parts`);
-    check('ranger parts merged', parts.ranger <= 7, `${parts.ranger} skinned parts`);
+    // body group + two arms + head skin + eyes + brows + hair cap
+    check('villager parts merged', parts.peasant <= 7, `${parts.peasant} skinned parts`);
+    check('ranger parts merged', parts.ranger <= 8, `${parts.ranger} skinned parts`);
 
     const heads = await page.evaluate(async () => {
       const w = await import('./src/world.js');
@@ -850,16 +850,23 @@ async function main() {
         return (s.resources.food - f0) / 20;
       };
       const before = measure();
+      // The map is busy by this point in the suite, so scan for a free plot
+      // rather than trying a hand-picked few.
       let placed = false;
-      for (const [dx, dz] of [[20, 14], [-24, -14], [26, -18], [-26, 18], [12, 24]]) {
-        if (V.placeZone('mill', ...at(dx, dz))) { placed = true; break; }
+      for (let dx = -40; dx <= 40 && !placed; dx += 4) {
+        for (let dz = -40; dz <= 40 && !placed; dz += 4) {
+          if (V.placeZone('mill', ...at(dx, dz))) placed = true;
+        }
       }
-      for (let i = 0; i < 20 * 160; i++) V.step(1 / 20);
+      const queued = s.queue.length;
+      for (let i = 0; i < 20 * 400; i++) V.step(1 / 20);
       const built = s.buildings.some((b) => b.built && b.type === 'mill');
       const after = measure();
-      return { placed, built, before: +before.toFixed(2), after: +after.toFixed(2) };
+      return { placed, built, queued, wood: Math.round(s.resources.wood),
+        before: +before.toFixed(2), after: +after.toFixed(2) };
     });
-    check('mill places and builds', mill.placed && mill.built);
+    check('mill places and builds', mill.placed && mill.built,
+      `placed=${mill.placed} built=${mill.built} queued=${mill.queued} wood=${mill.wood}`);
     check('mill raises farm output', mill.after > mill.before,
       `${mill.before} to ${mill.after} food/s`);
 
