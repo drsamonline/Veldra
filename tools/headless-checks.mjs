@@ -334,7 +334,56 @@ check('the endless curve is unchanged',
   Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, 2)) === 50,
   `${Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, 2))} at night 3`);
 
-// 12. the dawn repair is smaller than the damage a night can do, and a hold is
+// 12. harvesting works the ground out
+function harvestProbe(trees, distance, seconds) {
+  freshWorld();
+  simMod.initSim({ seed: 91, biome: MAP.biomes.temperate });
+  const sim = simMod.sim;
+  const t = sim.townCentre;
+  state.nodes = [];
+  state.nodeHideMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+  sim.resources.wood = 200;      // enough to pay for the camp itself
+  sim.storage.wood = 100000;
+  let zone = null;
+  for (let dx = 8; dx <= 30 && !zone; dx += 2) {
+    for (let dz = 8; dz <= 30 && !zone; dz += 2) {
+      if (simMod.canPlace('lumber', t.cx + dx, t.cz + dz, 0)) {
+        zone = simMod.placeAtCell('lumber', t.cx + dx, t.cz + dz, 0);
+      }
+    }
+  }
+  sim.resources.wood = 0;        // then measure only what the camp brings in
+  for (const b of sim.buildings) { b.built = true; b.progress = 1; }
+  // the nodes go in after the plot is cleared, or the footprint takes them
+  const p = simMod.cellCentre(zone.cx + zone.w / 2 - 0.5, zone.cz + zone.h / 2 - 0.5);
+  for (let i = 0; i < trees; i++) {
+    state.nodes.push({ type: 'tree', x: p.x + distance + i * 0.5, z: p.z, alive: true });
+  }
+  for (let i = 0; i < 20 * seconds; i++) { sim.phase = 'day'; sim.running = true; simMod.updateSim(1 / 20); }
+  return {
+    wood: sim.resources.wood,
+    left: state.nodes.filter((n) => n.alive).length,
+    total: trees,
+  };
+}
+const rich = harvestProbe(6, 8, 400);
+const far = harvestProbe(3, 40, 60);
+check('a camp with trees in reach produces wood', rich.wood > 50, `${rich.wood.toFixed(0)} wood in 400 s`);
+check('a camp with no trees in reach produces nothing', far.wood < 0.5, `${far.wood.toFixed(2)} wood in 60 s`);
+check('trees are consumed as they are worked', rich.left < rich.total,
+  `${rich.left} of ${rich.total} standing`);
+
+// a node that has been worked out is no longer found
+freshWorld();
+state.nodes = [{ type: 'tree', x: 5, z: 5, alive: true }];
+state.nodeHideMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+const foundBefore = world.nodesNear(0, 0, 20, 'tree').length;
+world.hideNode(state.nodes[0]);
+const foundAfter = world.nodesNear(0, 0, 20, 'tree').length;
+check('a worked-out node leaves the world', foundBefore === 1 && foundAfter === 0,
+  `${foundBefore} then ${foundAfter}`);
+
+// 13. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

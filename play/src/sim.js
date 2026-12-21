@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
-  RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES, DIFFICULTY, ACT_PRESSURE,
+  RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES, DIFFICULTY, ACT_PRESSURE, HARVEST,
 } from './config.js';
-import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell } from './world.js';
+import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell, hideNode, nodesNear } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 import { checkObjective, actFor } from './missions.js';
 import { rollEvent, openEvent } from './events.js';
@@ -265,6 +265,13 @@ export function initSim(opts = {}) {
   sim.rng = makeRng((opts.seed || 1) ^ 0x9e3779b9);
   sim.mission = opts.mission || null;
   sim.missionComplete = false;
+  // A mission can open on stores the campaign would have carried this far.
+  if (sim.mission && sim.mission.start) {
+    for (const [res, amount] of Object.entries(sim.mission.start)) {
+      if (res === 'population') { sim.population += amount; continue; }
+      sim.resources[res] = (sim.resources[res] || 0) + amount;
+    }
+  }
   sim.difficulty = DIFFICULTY[opts.difficulty] ? opts.difficulty : 'normal';
 
   const centre = {
@@ -462,17 +469,7 @@ function clearScenery(cx, cz, w, h) {
   const z1 = z0 + h * GRID.cellSize;
   for (const n of state.nodes) {
     if (!n.alive) continue;
-    if (n.x > x0 - 1.5 && n.x < x1 + 1.5 && n.z > z0 - 1.5 && n.z < z1 + 1.5) {
-      n.alive = false;
-      if (n.imeshes) {
-        for (const im of n.imeshes) {
-          im.setMatrixAt(n.index, state.nodeHideMatrix);
-          im.instanceMatrix.needsUpdate = true;
-        }
-      } else if (n.obj) {
-        state.scene.remove(n.obj);
-      }
-    }
+    if (n.x > x0 - 1.5 && n.x < x1 + 1.5 && n.z > z0 - 1.5 && n.z < z1 + 1.5) hideNode(n);
   }
 }
 
@@ -587,6 +584,48 @@ function outputMultiplier(type, m) {
   return p;
 }
 
+// How much of its full output a camp can still reach. A zone with nothing left
+// around it produces nothing; the anti-stall trickle is what keeps a run alive.
+function harvestFactor(b, dt = 0) {
+  const kind = HARVEST.works[b.type];
+  if (!kind) return 1;
+  // A world with no scenery in it is a headless run, not a worked-out map.
+  if (!state.nodes || !state.nodes.length) return 1;
+  // The count only moves when a node is taken, so it is recounted twice a second
+  // rather than on every tick: the scenery holds a few hundred nodes.
+  b.harvestT = (b.harvestT === undefined ? 0 : b.harvestT) - dt;
+  if (b.harvestT <= 0 || b.yield === undefined) {
+    b.harvestT = 0.5;
+    const p = cellCentre(b.cx + b.w / 2 - 0.5, b.cz + b.h / 2 - 0.5);
+    b.harvestLeft = nodesNear(p.x, p.z, HARVEST.radius, kind).length;
+    b.yield = Math.min(1, b.harvestLeft / HARVEST.fullAt);
+  }
+  return b.yield;
+}
+
+// Working the ground takes a node every so often. The nearest one goes first,
+// so a camp eats its way outward and the map shows it.
+function drainNodes(b, dt) {
+  const kind = HARVEST.works[b.type];
+  if (!kind) return;
+  const res = HARVEST.nodeKind[kind];
+  const per = HARVEST.node[res] || 200;
+  b.drain = (b.drain || 0) + dt;
+  if (b.drain < per) return;
+  b.drain = 0;
+  const p = cellCentre(b.cx + b.w / 2 - 0.5, b.cz + b.h / 2 - 0.5);
+  const near = nodesNear(p.x, p.z, HARVEST.radius, kind);
+  if (!near.length) {
+    if (!b.drySaid) {
+      b.drySaid = true;
+      message(`The ground around a ${ZONES[b.type].label} is worked out`, 'warn');
+    }
+    return;
+  }
+  near.sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z));
+  hideNode(near[0]);
+}
+
 function stepProduction(dt) {
   const m = mods();
   // If nothing is producing yet, a slow trickle keeps a run from dead-ending.
@@ -598,7 +637,11 @@ function stepProduction(dt) {
     if (!b.built || !b.type || b.type === 'centre' || b.type === 'house') continue;
     const z = ZONES[b.type];
     if (!z) continue;
-    const mult = (ECON.tierOutput[b.tier] || 1) * outputMultiplier(b.type, m);
+    const harvest = harvestFactor(b, dt);
+    if (harvest <= 0) continue;
+    const mult = (ECON.tierOutput[b.tier] || 1) * outputMultiplier(b.type, m) * harvest;
+    b.yield = harvest;
+    drainNodes(b, dt);
     const bio = sim.biome || MAP.biomes.temperate;
     for (const [res, rate] of Object.entries(z.output || {})) {
       let r = rate * mult;

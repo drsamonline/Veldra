@@ -73,10 +73,13 @@ export const MISSIONS = [
     epilogue: 'Twenty spans across eight nights. It is a city now.',
     brief: 'Fourteen segments of wall, and eight nights behind them.',
     objective: { type: 'walls', value: 14 } },
-  { id: 15, name: 'Dawn', nights: 8, biome: 'blighted',
+  { id: 15, name: 'Dawn', nights: 9, biome: 'temperate',
     story: 'The last night of the long dark. Everything Veldra has built is on the line.',
     epilogue: 'Dawn. The town that waited out the dark.',
     brief: 'The last night. A third age, and a centre still standing.',
+    // The finale opens on a town that has already been built once: the stores
+    // are the ones a campaign would have carried this far.
+    start: { wood: 600, stone: 500, gold: 400, food: 400, population: 24 },
     objective: { type: 'age', value: 3 } },
 ];
 

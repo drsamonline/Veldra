@@ -114,6 +114,37 @@ export async function initWorld(canvas, opts = {}) {
   return state;
 }
 
+// A resource node is one tree, one rock or one outcrop. Taking it out of the
+// world is one operation, so the same call serves a building's footprint and a
+// camp that has worked the ground around it flat.
+export function hideNode(n) {
+  if (!n || !n.alive) return false;
+  n.alive = false;
+  if (n.imeshes) {
+    for (const im of n.imeshes) {
+      im.setMatrixAt(n.index, state.nodeHideMatrix);
+      im.instanceMatrix.needsUpdate = true;
+    }
+  } else if (n.obj) {
+    state.scene.remove(n.obj);
+  }
+  return true;
+}
+
+// Alive nodes of one kind within a radius of a point. Node kinds are the ones
+// scatterResources writes: tree, rock, gold, peak.
+export function nodesNear(x, z, radius, type) {
+  const out = [];
+  if (!state.nodes) return out;
+  const r2 = radius * radius;
+  for (const n of state.nodes) {
+    if (!n.alive || n.type !== type) continue;
+    const dx = n.x - x, dz = n.z - z;
+    if (dx * dx + dz * dz <= r2) out.push(n);
+  }
+  return out;
+}
+
 export function terrainHeight(x, z) {
   const h = Math.sin(x * 0.06) * Math.cos(z * 0.05) * 0.7 + Math.sin(x * 0.17 + z * 0.11) * 0.28;
   return h * 0.35;

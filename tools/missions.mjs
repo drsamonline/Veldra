@@ -24,7 +24,7 @@ const THREE = await import('three');
 const world = await import('../play/src/world.js');
 const simMod = await import('../play/src/sim.js');
 const heroMod = await import('../play/src/hero.js');
-const { MISSIONS } = await import('../play/src/missions.js');
+const { MISSIONS, actFor } = await import('../play/src/missions.js');
 const { eventDef, resolveEvent } = await import('../play/src/events.js');
 const { MAP, ZONES, DIFFICULTY, AGE2, AGE3 } = await import('../play/src/config.js');
 
@@ -40,6 +40,30 @@ const MAX_SECONDS = 5200;        // one run cannot outlast this
 
 // The simulation expects a scene to add meshes to and a sun to dim. Nothing is
 // rendered, so these are the objects the game would have made, minus the GPU.
+// The renderer is never built, so the scenery is never scattered. A run that
+// ignores harvesting would be testing a different economy, so the same node
+// field is laid out here: the counts and radii from scatterResources.
+function scatterNodes(seed) {
+  const { state } = world;
+  const rnd = world.makeRng(seed);
+  const nodes = [];
+  const push = (type, count, minR, maxR) => {
+    for (let i = 0; i < count; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r = minR + rnd() * (maxR - minR);
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      nodes.push({ type, x, z, alive: true });
+    }
+  };
+  const half = 72;
+  push('tree', 150, 22, half - 6);
+  push('rock', 55, 24, half - 6);
+  push('gold', 14, 44, half - 6);
+  state.nodes = nodes;
+  state.nodeHideMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+}
+
 function headlessWorld() {
   const { state } = world;
   state.scene = new THREE.Scene();
@@ -82,7 +106,7 @@ function rateOf(sim, res, includeQueued = false) {
     if (!b.built && !includeQueued) continue;
     const z = ZONES[b.type];
     if (!z || !z.output || z.output[res] === undefined) continue;
-    let r = z.output[res];
+    let r = z.output[res] * (b.yield === undefined ? 1 : b.yield);
     if (res === 'wood') r *= bio.wood;
     else if (res === 'food') r *= bio.food;
     else if (res === 'stone') r *= bio.stone;
@@ -124,14 +148,21 @@ function wants(sim, mission) {
   if (count('lumber') < 2) add('lumber', 2);
   if (wood < 0.6 + pop * 0.02 && count('lumber') < 8) add('lumber', count('lumber') + 1);
   if (food < eat * 1.25 + 0.15) add('farm', count('farm') + 1);
-  if (cap < capTarget) add('housing', count('housing') + 1);
-  if (count('lumber') >= 1 && count('quarry') < 1) add('quarry', 1);
-  if (stone < 0.4 + pop * 0.012 && count('quarry') < 4) add('quarry', count('quarry') + 1);
-  if (storageWant) add('storage', storageWant);
-
+  // Defence is bought before the town grows: a late act needs a wall of towers
+  // whatever the housing queue says.
+  const act = mission ? actFor(mission.id).id : 1;
+  const towerTarget = 1 + act;
   if (pop >= 8 && count('barracks') < 1) add('barracks', 1);
   if (day >= 3 && count('archery') < 1) add('archery', 1);
-  if (day >= 3 && count('tower') < 2) add('tower', 2);
+  if (day >= 3 && count('tower') < towerTarget) add('tower', towerTarget);
+  // A housing zone is four houses, and capacity counts only the houses that are
+  // finished, so the target is counted in houses or the bot keeps placing zones
+  // while the queue catches up.
+  const housesNeeded = Math.ceil(Math.max(0, capTarget - 6) / 6);
+  if (count('house') < housesNeeded) add('housing', count('housing') + 1);
+  if (count('lumber') >= 1 && count('quarry') < 1) add('quarry', 1);
+  if (stone < 0.4 + pop * 0.012 && count('quarry') < 6) add('quarry', count('quarry') + 1);
+  if (storageWant) add('storage', storageWant);
   if (pop >= 20 && count('goldmine') < 1) add('goldmine', 1);
   if (count('storage') >= 1 && count('market') < 1) add('market', 1);
   if (pop >= 8 && count('well') < 1) add('well', 1);
@@ -181,20 +212,36 @@ function wants(sim, mission) {
   return order;
 }
 
+// A camp has to stand on the ground it works, so the bot scores candidate plots
+// by how much of the right resource is in reach and takes the best of them.
+const WORKS = { lumber: 'tree', quarry: 'rock', ironmine: 'rock', goldmine: 'gold' };
+
 function findSpot(sim, type) {
   const t = sim.townCentre;
   const [w, h] = simMod.zoneDims(type, 0);
   const ox = t.cx + t.w / 2;
   const oz = t.cz + t.h / 2;
+  const kind = WORKS[type];
+  let best = null;
+  let bestScore = -1;
+  const free = [];
   for (let r = 5; r <= 30; r += 1.5) {
     for (let a = 0; a < 28; a++) {
       const ang = (a / 28) * Math.PI * 2 + r;
       const cx = Math.round(ox + Math.cos(ang) * r) - Math.floor(w / 2);
       const cz = Math.round(oz + Math.sin(ang) * r) - Math.floor(h / 2);
-      if (simMod.canPlace(type, cx, cz, 0)) return { cx, cz };
+      if (!simMod.canPlace(type, cx, cz, 0)) continue;
+      if (!kind) return { cx, cz };
+      free.push({ cx, cz });
     }
   }
-  return null;
+  if (!kind) return null;
+  for (const spot of free.slice(0, 60)) {
+    const p = simMod.cellCentre(spot.cx + w / 2 - 0.5, spot.cz + h / 2 - 0.5);
+    const score = world.nodesNear(p.x, p.z, 14, kind).length;
+    if (score > bestScore) { bestScore = score; best = spot; }
+  }
+  return best;
 }
 
 // A player saving for the next age stops spending wood on anything that can
@@ -260,10 +307,18 @@ function answerEvent(sim) {
 }
 
 // The scripted player's whole turn: one draft pick, one age advance, one build.
+// A player does not sign the charter with an empty wall: the age is bought only
+// once the town can still hold a night afterwards.
+function readyForAge(sim, mission) {
+  const act = mission ? actFor(mission.id).id : 1;
+  const towers = builtOf(sim, 'tower');
+  return towers >= Math.min(3, 1 + act) && countOf(sim, 'barracks') >= 1;
+}
+
 function decide(sim, mission) {
   if (sim.awaitingEvent) { answerEvent(sim); return; }
   if (sim.awaitingDraft) { takeBestCard(sim); return; }
-  if (simMod.canAdvanceAge()) { simMod.advanceAge(); return; }
+  if (simMod.canAdvanceAge() && readyForAge(sim, mission)) { simMod.advanceAge(); return; }
   const reserve = ageReserve(sim, mission);
   for (const w of wants(sim, mission)) {
     if (countOf(sim, w.type) >= w.target) continue;
@@ -296,6 +351,7 @@ function driveHero(sim) {
 
 function play(mission, opts) {
   headlessWorld();
+  scatterNodes(mission ? 7000 + mission.id * 31 : 4242);
   const biome = MAP.biomes[mission ? mission.biome : 'temperate'] || MAP.biomes.temperate;
   const seed = mission ? 7000 + mission.id * 31 : 4242;
   simMod.initSim({ biome, seed, mission, difficulty: opts.difficulty });
@@ -359,6 +415,8 @@ function play(mission, opts) {
     trace,
     counts: sim.buildings.reduce((a, b) => { a[b.type] = (a[b.type] || 0) + 1; return a; }, {}),
     blocked: Object.fromEntries(blocked),
+    soldiers: sim.soldiers.length,
+    defence: sim.buildings.filter((b) => b.built && ['tower', 'wall', 'barracks', 'archery'].includes(b.type)).length,
     lastMessages: sim.messages.map((m) => m.text),
   };
 }
@@ -379,6 +437,7 @@ if (args.has('why')) {
     console.log(`\n${r.id}. ${r.name} — ${r.outcome}`);
     console.log(`  built: ${Object.entries(r.counts).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     console.log(`  last attempt: ${Object.entries(r.blocked).map(([k, v]) => `${k}: ${v}`).join(', ')}`);
+    console.log(`  standing: ${r.defence} defensive works, ${r.soldiers} soldiers`);
   }
   console.log('');
 }

@@ -210,7 +210,7 @@ export const ECON = {
 export const HORDE = {
   baseBudget: 22,
   growth: 1.5,          // endless: the curve that ends a run
-  campaignGrowth: 1.5, // missions end on an objective, so the curve is read in fewer nights
+  campaignGrowth: 1.4, // missions end on an objective, so the curve is read in fewer nights
   // each night makes the horde itself tougher, not just more numerous
   powerPerNight: 0.09,
   units: {
@@ -231,7 +231,7 @@ export const HORDE = {
 // damage. Easy is for learning the loop; Hard is the same curve, tighter.
 // The campaign's own escalation. Each act raises the night's budget on top of
 // the difficulty tier, so act four is a siege at any setting.
-export const ACT_PRESSURE = { 1: 0.95, 2: 1.05, 3: 1.2, 4: 1.25 };
+export const ACT_PRESSURE = { 1: 0.95, 2: 1.0, 3: 1.05, 4: 1.1 };
 
 export const DIFFICULTY = {
   easy: { id: 'easy', name: 'Easy', budget: 0.7, power: 0.85,
@@ -251,6 +251,20 @@ export const ARCHER = {
 };
 
 export const NODE_DENSITY = { trees: 150, rocks: 55, gold: 14 };
+
+// Harvesting works the ground out. A camp draws from the nodes around it, each
+// node carries a fixed amount, and output falls as the ring empties. The numbers
+// are seconds of full output per node, so a camp with three nodes in reach is
+// good for three times its drain before it starts to starve.
+export const HARVEST = {
+  radius: 14,
+  fullAt: 2,          // nodes in reach for full output
+  node: { wood: 320, stone: 520, gold: 1200 },
+  // Which node kind a zone works. Only the surface resources are finite: a gold
+  // mine and an iron mine follow a seam, which the map does not model.
+  works: { lumber: 'tree', quarry: 'rock' },
+  nodeKind: { tree: 'wood', rock: 'stone', gold: 'gold' },
+};
 
 // ---------------------------------------------------------------- research
 // Three branches, eight unlocks each. `effect` is read by sim.js; an unlock
