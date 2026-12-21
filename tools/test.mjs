@@ -842,11 +842,19 @@ async function main() {
       V.placeZone('farm', ...at(-8, -20));
       V.placeZone('farm', ...at(8, -20));
       for (let i = 0; i < 20 * 120; i++) V.step(1 / 20);
+      // These blocks measure production, so a night that ends the run must not
+      // stop the clock: a fallen centre freezes every step that follows.
+      const day = (seconds) => {
+        for (let i = 0; i < 20 * seconds; i++) {
+          s.phase = 'day'; s.gameOver = false; s.running = true;
+          V.step(1 / 20);
+        }
+      };
       const measure = () => {
         s.phase = 'day'; s.phaseTime = 2; s.enemies = [];
         s.resources.food = 40;
         const f0 = s.resources.food;
-        for (let i = 0; i < 20 * 20; i++) { s.phase = 'day'; V.step(1 / 20); }
+        day(20);
         return (s.resources.food - f0) / 20;
       };
       const before = measure();
@@ -862,7 +870,7 @@ async function main() {
         }
       }
       const queued = s.queue.length;
-      for (let i = 0; i < 20 * 400; i++) V.step(1 / 20);
+      day(200);
       const built = s.buildings.some((b) => b.built && b.type === 'mill');
       const after = measure();
       return { placed, built, queued, wood: Math.round(s.resources.wood),
@@ -878,7 +886,7 @@ async function main() {
       s.resources.wood = 900; s.resources.stone = 900; s.resources.gold = 400;
       s.resources.food = 900;
       s.phase = 'day'; s.phaseTime = 2;
-      for (let i = 0; i < 20 * 40; i++) { s.phase = 'day'; V.step(1 / 20); }
+      for (let i = 0; i < 20 * 40; i++) { s.phase = 'day'; s.gameOver = false; s.running = true; V.step(1 / 20); }
       const before = s.happiness;
       s.population = 30;   // capacity is recomputed from houses
       const t = s.townCentre;
@@ -891,9 +899,9 @@ async function main() {
           if (V.placeZone('temple', cx + dx, cz + dz)) placed = true;
         }
       }
-      for (let i = 0; i < 20 * 140; i++) { s.phase = 'day'; V.step(1 / 20); }
+      for (let i = 0; i < 20 * 140; i++) { s.phase = 'day'; s.gameOver = false; s.running = true; V.step(1 / 20); }
       const built = s.buildings.some((b) => b.built && b.type === 'temple');
-      for (let i = 0; i < 20 * 60; i++) { s.phase = 'day'; V.step(1 / 20); }
+      for (let i = 0; i < 20 * 60; i++) { s.phase = 'day'; s.gameOver = false; s.running = true; V.step(1 / 20); }
       return { placed, built, before: +before.toFixed(1), after: +s.happiness.toFixed(1) };
     });
     check('temple places and builds', temple.placed && temple.built);
@@ -912,7 +920,7 @@ async function main() {
           if (V.placeZone('goldmine', ...window.__at(dx, dz))) ok = true;
         }
       }
-      for (let i = 0; i < 20 * 200; i++) V.step(1 / 20);
+      for (let i = 0; i < 20 * 200; i++) { s.phase = 'day'; s.gameOver = false; s.running = true; V.step(1 / 20); }
       const built = s.buildings.some((b) => b.built && b.type === 'goldmine');
       return { ok, built, gained: s.resources.gold - before, unlocked: V.zoneUnlocked('goldmine'), pop: Math.round(s.population) };
     });
