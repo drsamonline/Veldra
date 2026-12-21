@@ -21,13 +21,13 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Ages | Three ages, timber to stone to castle, every mesh refreshed on advance |
 | Campaign | Fifteen missions, four acts with title cards, eight objective types, Free play; all fifteen replayed on three tiers, `docs/PLAYTEST.md` |
 | Saves | Autosave, manual save, export to JSON, import back, exact restore |
-| Characters | Real faces grafted by bone weight, 68 clips, rigs held at their own bind pose |
+| Characters | Real faces grafted by bone weight, hair built from the skull, 68 clips, rigs held at their own bind pose |
 | Townsfolk | Up to 34 villagers, seeded day wander, night shelter, obstacle avoidance, real jobs |
 | Audio | Ogg Vorbis throughout, positional panning, ambience, hero voice, five music tracks by mood |
 | Effects | Ability rings, death bursts, arrow and bolt tracers |
 | Interface | HUD, palette with icons, queue, hero bar, research panel, responsive, touch controls |
 | Site | Landing page, README, Pages live |
-| Engineering | 127 checks — 111 in the browser suite, 16 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
+| Engineering | 131 checks — 111 in the browser suite, 20 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
 
 ## 2. Non-goals
 
@@ -43,7 +43,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
-| 1 | Character appearance | Heads, colours and scale are fixed in code and unconfirmed on screen. Needs one look at a rendered frame | **High** | S |
+| 1 | Character appearance | Confirmed on screen as bald. The kit has no hair geometry, so a cap is now built from the skull; one look at a rendered frame settles whether it reads as hair | **High** | S |
 | 2 | Population growth pace | 1 person per 6 s while food and housing hold, so both population objectives are met two days before their night limit | **High** | S |
 | 3 | Campaign tension | No mission put the town centre under threat on any tier; the finale is won on day 5 of 8. The campaign curve is gentler than the endless one | **High** | M |
 | 4 | Hold objectives | A `hold` objective reads centre hit points at dawn, and the centre regenerates 12% of its maximum at dawn, so the check is about surviving rather than about damage | **Medium** | S |
@@ -66,13 +66,14 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Difficulty tiers | Done: Easy, Normal and Hard over horde budget and power |
 | Mission playthroughs | Done: fifteen missions, three tiers, `docs/PLAYTEST.md` |
 | Free placement | Found and fixed: the economy was optional |
+| Bald characters | Root cause found: the kit carries no hair. A hair cap is now built from the skull |
 | Run state leaking between runs | Found and fixed: kills, age and research carried over |
 
 ## 4. Order of work
 
 | Step | Item | Why here |
 |---|---|---|
-| 1 | Character appearance confirmed | Nothing else matters if the town looks wrong, and only a rendered frame can settle it |
+| 1 | Character appearance confirmed again | The hair cap is in; one look at a rendered frame settles whether it reads as hair or as a helmet |
 | 2 | Population growth pace, campaign tension | Both found by the playthrough; both change how the campaign reads |
 | 3 | Hold objectives | One number in one check |
 | 4 | Events, depletion, market | The three systems that add decisions rather than content |

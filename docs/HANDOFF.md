@@ -18,7 +18,7 @@ start of a fresh session.
 | Measure | Value |
 |---|---|
 | Head | see `git log -1` |
-| Checks | 127 — 111 in the browser suite, 16 headless. The 16 were run at this head; the browser suite is verified by CI, which cannot run in the working sandbox |
+| Checks | 131 — 111 in the browser suite, 20 headless. The 20 were run at this head; the browser suite is verified by CI, which cannot run in the working sandbox |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -42,10 +42,11 @@ start of a fresh session.
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
 | `tools/test.mjs` | 111 browser checks |
-| `tools/headless-checks.mjs` | 16 simulation checks, no browser |
+| `tools/headless-checks.mjs` | 20 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `docs/PLAYTEST.md` | Campaign results, tier comparison, findings |
+| `play/src/world.js` — `buildHairCap` | Hair, cut from the skull, because the kit has none |
 | `docs/BACKLOG.md` | open work ranked by severity and effort |
 | `docs/STATUS.md` | every completed step, numbered |
 
@@ -70,6 +71,7 @@ start of a fresh session.
 | A HUD that re-applies state every frame | Undoes any test that sets that state |
 | A price that is displayed but never charged | Every zone was free; placement is the only moment a cost can be taken |
 | A reset that lists fields by hand | A second run inherited the first one's kills and research |
+| Assuming an art kit has hair | No model in this kit does; the base character is a bald skull with brows. Every human was bald until a cap was cut from the head geometry |
 | Chromium left behind by a killed run | Nine of them took the pod's load average to 18 and every command began to time out |
 
 ## Sandbox limits
@@ -84,6 +86,7 @@ start of a fresh session.
 ## Next
 
 `docs/BACKLOG.md` holds the ranked list. The first is the appearance
-confirmation, which needs a rendered frame and therefore a human. The playthrough
+confirmation, which needs a rendered frame and therefore a human: the hair cap is
+in, and whether it reads as hair is a judgement no check can make. The playthrough
 raised three balance items behind it: population growth pace, campaign tension,
 and `hold` objectives.

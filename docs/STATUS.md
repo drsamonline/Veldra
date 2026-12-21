@@ -367,6 +367,10 @@ Last updated: 3 December 2026.
 | 274 | All fifteen missions played on all three tiers: fifteen wins at each. Results and six findings in `docs/PLAYTEST.md`; the three balance findings are ranked in the backlog | Done | `docs/PLAYTEST.md` | pushed |
 | 275 | A headless job in the test workflow runs the sixteen simulation checks and the campaign playthrough before the browser suite, so a mission that stops being winnable fails CI in ten seconds rather than after a browser boot | Done | `.github/workflows/test.yml` | pushed |
 
+| 276 | Character appearance confirmed on screen: the villagers were bald. The cause is in the art, not the code — no model in the kit carries hair geometry. The base character ships eyes, brows and a bald skull, and the only hair materials in the set are the ones the brows use | Found | — | pushed |
+| 277 | Hair, built from the skull: the head triangles above a hairline set from the eye box are taken from the grafted head, grown sideways five per cent and drawn in one of six tones per villager. It carries the head's own skin weights, so it follows the Head bone, and it adds no asset and no texture | Done | `play/src/world.js`, `play/src/people.js` | pushed |
+| 278 | A check renders nothing but reads the real models: both peasants are built through the live graft path, and the result must carry a hair cap of more than 300 triangles that reaches the crown. Twenty headless checks in total | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

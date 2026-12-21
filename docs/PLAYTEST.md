@@ -23,7 +23,7 @@ zones and the third age landed.
 | Rendering, materials, lighting | No GPU in the working sandbox |
 | Audio | No audio context |
 | Pointer and keyboard input | No browser |
-| Character appearance | Needs a human eye on a rendered frame |
+| Character appearance | Needs a human eye on a rendered frame. One pass has been made: the report came back bald, and the cause was in the art |
 
 ## 2. Results, normal difficulty
 
@@ -76,6 +76,7 @@ Hard reaches the same fifteen wins with damage taken and days lost.
 | 4 | Mission 15, the campaign finale, is won on day 5 of 8 with the town untouched. The last act asks for Age 2, which the player already reached in mission 5 | Medium | Open |
 | 5 | No mission put the town centre under threat on any tier. Defence is over-provisioned against the campaign curve | Medium | Open |
 | 6 | A `hold` objective compares centre hit points at dawn, and the centre regenerates 12% of its maximum at every dawn, so a `hold` mission is a check on surviving rather than on damage | Low | Open |
+| 7 | The villagers are bald. Reported from a rendered frame, not from this harness: no model in the kit carries hair geometry, so every grafted head was a bare skull with brows | **High** | Fixed: a hair cap is cut from the skull and carries its skin weights |
 
 ## 5. Reproduction
 

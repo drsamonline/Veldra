@@ -8,6 +8,11 @@
 
 import { register } from 'node:module';
 
+// the glTF loader reports progress with a browser event
+globalThis.ProgressEvent = globalThis.ProgressEvent || class ProgressEvent {
+  constructor(type, init = {}) { this.type = type; Object.assign(this, init); }
+};
+
 register('./three-loader.mjs', import.meta.url);
 
 const THREE = await import('three');
@@ -175,7 +180,55 @@ function boltProbe() {
 const ranged = boltProbe();
 check('archers put arrows in the air', ranged.bolts > 0, `${ranged.bolts} tracers`);
 
-// 8. a save round-trips, and its difficulty comes back with it
+// 8. the grafted head carries hair. No model in the kit has hair geometry: the
+// base character ships a bald skull, so the cap is built from the skull itself.
+async function hairCheck() {
+  const { readFile } = await import('node:fs/promises');
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const DIR = new URL('../play/assets/models/', import.meta.url);
+  const load = async (name) => {
+    const raw = JSON.parse(await readFile(new URL(`${name}.gltf`, DIR), 'utf8'));
+    // geometry, skin and bones only: materials are replaced, images dropped
+    delete raw.images; delete raw.textures; delete raw.samplers;
+    raw.materials = (raw.materials || []).map((m) => ({ name: m.name, pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1] } }));
+    for (const mesh of raw.meshes || []) for (const p of mesh.primitives || []) p.material = 0;
+    for (const b of raw.buffers || []) {
+      b.uri = 'data:application/octet-stream;base64,'
+        + (await readFile(new URL(b.uri, DIR))).toString('base64');
+    }
+    return new Promise((res, rej) => new GLTFLoader().parse(JSON.stringify(raw), DIR.href, (g) => res(g.scene), rej));
+  };
+
+  const out = [];
+  for (const [host, face] of [['Male_Peasant', 'Superhero_Male_FullBody'],
+    ['Female_Peasant', 'Superhero_Female_FullBody']]) {
+    world.state.models.clear();
+    world.state.models.set(host, await load(host));
+    world.state.models.set(face, await load(face));
+    const m = world.model(host);
+    m.updateMatrixWorld(true);
+    const cap = m.getObjectByName('HairCap');
+    const head = m.getObjectByName('GraftedHead');
+    if (!cap || !head) { out.push({ host, cap: false }); continue; }
+    const capBox = new THREE.Box3().setFromObject(cap);
+    const headBox = new THREE.Box3().setFromObject(head);
+    out.push({
+      host,
+      cap: true,
+      tris: cap.geometry.attributes.position.count / 3,
+      covers: capBox.max.y >= headBox.max.y - 0.02,
+      height: +(capBox.max.y - capBox.min.y).toFixed(3),
+    });
+  }
+  return out;
+}
+const hair = await hairCheck();
+for (const h of hair) {
+  check(`${h.host} wears a hair cap`, h.cap && h.tris > 300, h.cap ? `${h.tris} triangles` : 'no cap');
+  check(`${h.host} hair reaches the crown`, h.cap && h.covers, h.cap ? `cap height ${h.height}` : '');
+}
+
+// 9. a save round-trips, and its difficulty comes back with it
 const saveMod = await import('../play/src/save.js');
 freshWorld();
 simMod.initSim({ seed: 41, biome: MAP.biomes.temperate, difficulty: 'hard' });
@@ -196,7 +249,7 @@ check('a save restores its zones',
 check('a save restores its difficulty', back.difficulty === 'hard', back.difficulty);
 check('a save restores its counters', back.kills === 17 && back.research.includes('charter'));
 
-// 9. the horde curve is still the published one at normal
+// 10. the horde curve is still the published one at normal
 check('normal keeps the published curve',
   Math.round(HORDE.baseBudget * Math.pow(HORDE.campaignGrowth, 2) * DIFFICULTY.normal.budget) === 37,
   `${Math.round(HORDE.baseBudget * Math.pow(HORDE.campaignGrowth, 2))} at night 3`);

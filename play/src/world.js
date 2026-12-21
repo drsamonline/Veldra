@@ -333,6 +333,87 @@ function bindPart(geometry, material, source, skeleton, bindMatrix) {
   return mesh;
 }
 
+// No model in the kit carries hair. The base character ships eyes, brows and a
+// bald skull, and the only hair materials in the whole set are the ones the brows
+// use, so every human in the town is bald by construction. The skull shell above
+// the hairline is taken from the head itself, pushed out five per cent and drawn
+// in a hair tone: it follows the Head bone because it carries the same weights as
+// the skin underneath it, and it costs no asset.
+const HAIRLINE_BACK = 0.40;    // height fraction of the head, at the nape
+
+function buildHairCap(headGeo, eye) {
+  const pos = headGeo.attributes.position;
+  if (!pos) return null;
+  const box = new THREE.Box3().setFromBufferAttribute(pos);
+  const centre = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const height = Math.max(size.y, 0.001);
+  const forward = new THREE.Vector3();
+  if (eye && eye.centre) forward.copy(eye.centre).sub(centre).setY(0);
+  if (forward.lengthSq() < 1e-8) forward.set(0, 0, 1);
+  forward.normalize();
+  // The hairline at the face is set from the eyes themselves, so it clears the
+  // brow on every head rather than on one of them.
+  const eyeTop = eye && Number.isFinite(eye.top) ? (eye.top - box.min.y) / height : 0.62;
+  const HAIRLINE_FRONT = THREE.MathUtils.clamp(eyeTop + 0.12, 0.62, 0.92);
+
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const mid = new THREE.Vector3(), rel = new THREE.Vector3();
+  const keep = [];
+  for (let i = 0; i + 2 < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, i + 1);
+    c.fromBufferAttribute(pos, i + 2);
+    mid.copy(a).add(b).add(c).multiplyScalar(1 / 3);
+    const h = (mid.y - box.min.y) / height;
+    rel.copy(mid).sub(centre).setY(0);
+    const facing = rel.lengthSq() > 1e-8 ? rel.normalize().dot(forward) : 1;
+    const line = HAIRLINE_BACK + (HAIRLINE_FRONT - HAIRLINE_BACK) * Math.max(0, facing);
+    if (h < line) continue;
+    keep.push(i, i + 1, i + 2);
+  }
+  if (!keep.length) return null;
+
+  const out = new THREE.BufferGeometry();
+  for (const name of Object.keys(headGeo.attributes)) {
+    const src = headGeo.attributes[name];
+    const n = src.itemSize;
+    const arr = new Float32Array(keep.length * n);
+    for (let i = 0; i < keep.length; i++) {
+      for (let k = 0; k < n; k++) arr[i * n + k] = src.array[keep[i] * n + k];
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, n));
+  }
+  // Push the shell out so it sits on the head instead of fighting it for the
+  // same depth. The growth is sideways and slightly up: growing it away from the
+  // centre in every direction drops the hairline onto the brow.
+  const p = out.attributes.position;
+  const lift = height * 0.02;
+  for (let i = 0; i < p.count; i++) {
+    a.fromBufferAttribute(p, i);
+    p.setXYZ(
+      i,
+      centre.x + (a.x - centre.x) * 1.05,
+      a.y + lift,
+      centre.z + (a.z - centre.z) * 1.05,
+    );
+  }
+  p.needsUpdate = true;
+  return out;
+}
+
+function eyeBoxOf(source) {
+  let found = null;
+  source.traverse((o) => {
+    if (found || !o.isMesh || !/eyes?$/i.test(o.name)) return;
+    const g = o.geometry;
+    if (!g || !g.attributes.position) return;
+    const box = new THREE.Box3().setFromBufferAttribute(g.attributes.position);
+    found = { centre: box.getCenter(new THREE.Vector3()), top: box.max.y };
+  });
+  return found;
+}
+
 function graftHead(character, sourceName) {
   const src = state.models.get(sourceName);
   if (!src) return;
@@ -380,6 +461,19 @@ function graftHead(character, sourceName) {
     head.name = 'GraftedHead';
     character.add(head);
     added += 1;
+    if (!isDetail) {
+      // the skin head is the one part that needs hair over it
+      const capGeo = buildHairCap(geometry, eyeBoxOf(src));
+      if (capGeo) {
+        const capMat = new THREE.MeshStandardMaterial({
+          color: 0x3a2a1e, roughness: 0.85, metalness: 0,
+        });
+        const cap = bindPart(capGeo, capMat, o, target.skeleton, target.bindMatrix);
+        cap.name = 'HairCap';
+        character.add(cap);
+        added += 1;
+      }
+    }
   });
   return added;
 }

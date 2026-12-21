@@ -35,6 +35,9 @@ export function seedPeople(seed) {
 // A small palette so a crowd reads as people rather than copies. The head keeps
 // its own material, so faces stay natural while the clothing varies.
 const CLOTH = [0xd8cfc0, 0xc9b79a, 0xa8b59a, 0xb9a68c, 0xcfc2ae, 0x9fa8b5, 0xc4a98f, 0xb0b8a0];
+// Hair is built from the skull in world.js, so the only variation available is
+// its colour. Six tones cover the crowd without a texture.
+const HAIR = [0x3a2a1e, 0x241a12, 0x5a3a22, 0x7a5230, 0x2e1f18, 0x6b6b63];
 
 function makeVillager(i) {
   const name = i % 2 === 0 ? 'Male_Peasant' : 'Female_Peasant';
@@ -43,11 +46,21 @@ function makeVillager(i) {
   const child = i % 4 === 3;
   fitCharacter(m, child ? 1.25 : 2.1);
   const cloth = CLOTH[i % CLOTH.length];
+  const hair = HAIR[i % HAIR.length];
   m.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = true;
     o.receiveShadow = true;
-    if (o.name !== 'GraftedHead' && o.material) {
+    if (o.name === 'GraftedHead') return;      // the face keeps its own materials
+    if (o.name === 'HairCap') {
+      o.material = o.material.clone();
+      o.material.color.setHex(hair);
+      o.material.metalness = 0;
+      o.material.roughness = 0.9;
+      o.material.needsUpdate = true;
+      return;
+    }
+    if (o.material) {
       o.material = o.material.clone();
       // The outfit textures are correct; keep them and tint lightly for variety.
       o.material.color.setHex(cloth);
