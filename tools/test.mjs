@@ -125,7 +125,7 @@ async function main() {
     const tracks = await page.evaluate(async () => {
       const w = await import('./src/world.js');
       const a = w.audio;
-      const names = ['music/town', 'music/night', 'music/battle', 'music/victory'];
+      const names = ['music/town', 'music/night', 'music/battle', 'music/victory', 'music/defeat'];
       return {
         have: names.filter((n) => a.buffers.has(n)),
         day: w.trackForMood('day'),
@@ -134,7 +134,7 @@ async function main() {
         battle: w.trackForMood('battle'),
       };
     });
-    check('all four music tracks decode', tracks.have.length === 4, tracks.have.join(', '));
+    check('all five music tracks decode', tracks.have.length === 5, tracks.have.join(', '));
     check('each mood maps to its own track',
       tracks.day === 'music/town' && tracks.dusk === 'music/night'
       && tracks.night === 'music/night' && tracks.battle === 'music/battle',

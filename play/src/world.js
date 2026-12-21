@@ -854,7 +854,7 @@ export const audio = {
       ...SFX.map((n) => load('sfx/', n)),
       ...AMBIENCE.map((n) => load('', n)),
       ...VOICE.map((n) => load('', n)),
-      load('', 'music/town'), load('', 'music/night'), load('', 'music/battle'), load('', 'music/victory'),
+      load('', 'music/town'), load('', 'music/night'), load('', 'music/battle'), load('', 'music/victory'), load('', 'music/defeat'),
     ]);
   },
 

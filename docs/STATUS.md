@@ -342,6 +342,8 @@ Last updated: 3 December 2026.
 | 255 | Fixed: every grafted head was a bald dome. The base character's hair mesh is named `Hair`, my detail filter missed it, so the hair was painted skin and covered the head. Hair keeps its own texture, eyes keep theirs, only skin is flat | Done | `play/src/world.js` | pushed |
 | 256 | The base character's eye and brow meshes are skinned, not plain meshes, so the earlier static-mesh branch never fires. Three parts graft per head: hair, eyes, and the head skin | Done | `play/src/world.js` | pushed |
 
+| 257 | Defeat music wired: the defeat theme plays when the town centre falls or the nights run out. Five tracks now load and decode | Done | `play/src/main.js`, `play/assets/audio/music` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

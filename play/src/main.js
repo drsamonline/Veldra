@@ -781,6 +781,7 @@ function updateHud(dt) {
 
   if (sim.gameOver && !el('gameover').classList.contains('shown')) {
     el('gameover').classList.add('shown');
+    audio.playJingle('music/defeat');
     el('go-day').textContent = sim.dayNumber;
     const title = el('go-title');
     if (title) {
