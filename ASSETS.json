@@ -1,0 +1,873 @@
+{
+  "$comment": "Every binary asset needs an entry. See drsamonline/gate-kit's assets gate.",
+  "assets": [
+    {
+      "path": "assets/readme/biome-arid.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "assets/readme/biome-blighted.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "assets/readme/biome-boreal.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "assets/readme/card.svg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "assets/readme/shot-dawn.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "assets/readme/shot-day.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "assets/readme/shot-hero.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "assets/readme/shot-night.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "docs/Veldra_Design_Plan.pdf",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "docs/play/assets/readme/shot-dawn.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "docs/play/assets/readme/shot-day.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/T_Eye_Brown.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/T_Hair_1_BaseColor.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/T_Hair_2_BaseColor.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/T_Peasant_BaseColor.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/T_Ranger_BaseColor.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/T_Regular_Female_Dark_BaseColor.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/T_Regular_Male_Dark_BaseColor.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/T_Superhero_Female_Dark_BaseColor.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/T_Superhero_Male_Dark.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/Textures/colormap.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-a.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-b.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-c.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-d.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-e.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-f.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-g.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/barbarian_texture.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/hexagons_medieval.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/knight_texture.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/mage_texture.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/mon_Imp_skin.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/mon_Puglin_skin.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/ranger_texture.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/rogue_texture.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/skeleton_texture.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/variation-a.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/variation-b.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/variation-c.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/variation-d.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/variation-e.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/variation-f.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/models/variation-g.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/textures/ground.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
+    },
+    {
+      "path": "play/assets/audio/ambience/rain_chimney_01.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/ambience/rain_chimney_02.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/ambience/rain_porch_01.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/ambience/rain_porch_02.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/ambience/rain_porch_03.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/music/battle.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/music/night.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/music/town.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/music/victory.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/build/build_complete.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/build/build_start.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/build/chop_wood.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/build/coin.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/build/farm_harvest.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/build/mine_ore.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/build/mine_stone.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/build/trade.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/build/tree_fall.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/combat/arrow_hit.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/combat/crossbow_fire.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/combat/gate_close.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/combat/shield_block.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/combat/soldier_death.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/combat/sword_hit.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/combat/sword_swing.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/combat/tower_fire.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/combat/wall_break.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/combat/wall_hit.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/hero/ability_cast.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/hero/ability_ready.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/hero/hero_levelup.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/horde/alien_screech.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/horde/beast_growl.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/horde/boss_roar.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/horde/horde_roar.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/time/dawn_bell.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/time/dusk_horn.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/time/wave_warning.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/ui/age_advance.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/ui/research_take.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/ui/ui_click.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/ui/ui_close.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/ui/ui_hover.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/ui/ui_open.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/ui/upgrade_complete.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/world/discovery.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/world/footstep_grass.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/sfx/world/footstep_stone.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v1_curse.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v1_damaged1.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v1_fire.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v1_heal.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v1_ice.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v1_wind.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v2_curse.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v2_damaged1.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v2_fire.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v2_heal.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v2_ice.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v2_wind.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v3_curse.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v3_damaged1.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v3_fire.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v3_heal.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v3_ice.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/cast/v3_wind.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_attack1.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_attack2.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_attack3.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_crit1.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_crit2.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_death1.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_death2.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_defend1.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_heavyattack1.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_heavyattack2.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_hit1.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_hit2.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/voice/hero/melee_hit3.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    }
+  ]
+}
