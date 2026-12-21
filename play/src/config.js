@@ -131,8 +131,8 @@ export const ZONES = {
   wall: {
     label: 'Wall', key: '9', footprint: [1, 2], colour: 0x9d9d9d, heightCap: 3, rotatable: true,
     cost: { stone: 8, wood: 3 }, output: {}, cat: 'mil',
-    models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
-    modelsAge2: ['Wall_SecondAge', 'Wall_SecondAge', 'Wall_SecondAge'],
+    models: ['Wall_FirstAge', 'WallTowers_FirstAge', 'WallTowers_FirstAge'],
+    modelsAge2: ['Wall_SecondAge', 'WallTowers_SecondAge', 'WallTowers_SecondAge'],
     modelsAge3: ['wall', 'wall', 'wall'],
     tint: 0xa8a29a,
     hp: [400, 400, 400], buildSeconds: 30,
@@ -140,8 +140,8 @@ export const ZONES = {
   gate: {
     label: 'Gate', key: 'g', footprint: [2, 2], colour: 0xc9a227, heightCap: 4, gate: true,
     cost: { stone: 25, wood: 10 }, output: {}, cat: 'mil',
-    models: ['Wall_FirstAge', 'Wall_FirstAge', 'Wall_FirstAge'],
-    modelsAge2: ['Wall_SecondAge', 'Wall_SecondAge', 'Wall_SecondAge'],
+    models: ['Wall_FirstAge', 'TowerHouse_FirstAge', 'TowerHouse_FirstAge'],
+    modelsAge2: ['Wall_SecondAge', 'TowerHouse_SecondAge', 'TowerHouse_SecondAge'],
     modelsAge3: ['gate', 'gate', 'gate'],
     tint: 0xa8a29a,
     hp: [600, 600, 600], buildSeconds: 40,

@@ -344,6 +344,9 @@ Last updated: 3 December 2026.
 
 | 257 | Defeat music wired: the defeat theme plays when the town centre falls or the nights run out. Five tracks now load and decode | Done | `play/src/main.js`, `play/assets/audio/music` | pushed |
 
+| 258 | The last four unused models are in use: walls grow a tower at tiers 2 and 3 (`WallTowers_FirstAge`, `WallTowers_SecondAge`) and the gate becomes a tower house at tiers 2 and 3. No model in the set is now unreferenced | Done | `play/src/config.js` | pushed |
+| 259 | A check that every model named by a zone actually loads, so a typo in a model name fails the suite instead of showing an empty plot | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

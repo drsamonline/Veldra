@@ -229,6 +229,18 @@ async function main() {
       if (new Set(centre).size !== centre.length) bad.push('centre');
       return { bad, tiered: tiered.length };
     });
+    check('every model named by a zone loads',
+      (await page.evaluate(async () => {
+        const w = await import('./src/world.js');
+        const c = await import('./src/config.js');
+        const missing = [];
+        for (const [key, z] of Object.entries(c.ZONES)) {
+          for (const list of [z.models, z.modelsAge2, z.modelsAge3]) {
+            for (const n of list || []) if (n && !w.state.models.has(n)) missing.push(`${key}:${n}`);
+          }
+        }
+        return missing;
+      })).length === 0, 'all present');
     check('tiered zones use a different model per tier', tiers.bad.length === 0,
       tiers.bad.join(' | ') || `${tiers.tiered} zones`);
 
