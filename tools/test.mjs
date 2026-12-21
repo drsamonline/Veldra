@@ -850,6 +850,9 @@ async function main() {
         return (s.resources.food - f0) / 20;
       };
       const before = measure();
+      // Upgrades spend the stock during the steps above, and placement is paid
+      // for, so the block restocks immediately before it builds.
+      s.resources.wood = 900; s.resources.stone = 900;
       // The map is busy by this point in the suite, so scan for a free plot
       // rather than trying a hand-picked few.
       let placed = false;
@@ -881,9 +884,12 @@ async function main() {
       const t = s.townCentre;
       const cx = -72 + (t.cx + t.w / 2) * 2;
       const cz = -72 + (t.cz + t.h / 2) * 2;
+      s.resources.wood = 900; s.resources.stone = 900; s.resources.gold = 400;
       let placed = false;
-      for (const [dx, dz] of [[18, -16], [-20, 18], [22, 14], [-22, -18], [26, -6]]) {
-        if (V.placeZone('temple', cx + dx, cz + dz)) { placed = true; break; }
+      for (let dx = -40; dx <= 40 && !placed; dx += 4) {
+        for (let dz = -40; dz <= 40 && !placed; dz += 4) {
+          if (V.placeZone('temple', cx + dx, cz + dz)) placed = true;
+        }
       }
       for (let i = 0; i < 20 * 140; i++) { s.phase = 'day'; V.step(1 / 20); }
       const built = s.buildings.some((b) => b.built && b.type === 'temple');
@@ -900,7 +906,12 @@ async function main() {
       s.resources.wood = 400; s.resources.stone = 400;
       s.resources.gold = 40;   // below the storage cap, or production is clipped
       const before = s.resources.gold;
-      const ok = !!V.placeZone('goldmine', ...window.__at(30, -30));
+      let ok = false;
+      for (let dx = -40; dx <= 40 && !ok; dx += 4) {
+        for (let dz = -40; dz <= 40 && !ok; dz += 4) {
+          if (V.placeZone('goldmine', ...window.__at(dx, dz))) ok = true;
+        }
+      }
       for (let i = 0; i < 20 * 200; i++) V.step(1 / 20);
       const built = s.buildings.some((b) => b.built && b.type === 'goldmine');
       return { ok, built, gained: s.resources.gold - before, unlocked: V.zoneUnlocked('goldmine'), pop: Math.round(s.population) };
