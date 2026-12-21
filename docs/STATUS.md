@@ -353,6 +353,8 @@ Last updated: 3 December 2026.
 | 262 | Fixed: the README claimed eleven zone types. There are eighteen; the line now lists all of them in unlock order | Done | `README.md` | pushed |
 | 263 | A check reads the README and fails if its zone count does not match `ZONES`, so the front page cannot drift again | Done | `tools/test.mjs` | pushed |
 
+| 264 | Backlog re-audited against the code. Six items listed as open were already done — story layer, mill, iron and gold mines, temple, well, third age, tests, CI, interface icons. It now ranks fourteen open items by severity and effort, with an order of work | Done | `docs/BACKLOG.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
