@@ -1,0 +1,78 @@
+# Handoff
+
+State of Veldra at the current head, 21 December 2026. Written to be read at the
+start of a fresh session.
+
+## Where the work lives
+
+| | |
+|---|---|
+| Repository | `github.com/drsamonline/Veldra` |
+| Game | `play/` — static ES modules, three.js, no build step |
+| Landing page | repository root |
+| Live | `drsamonline.github.io/Veldra/play/` |
+| Free play | append `?free=1&seed=5` |
+
+## Current state
+
+| Measure | Value |
+|---|---|
+| Head | see `git log -1` |
+| Checks | 111, all passing |
+| Workflows | three, all green |
+| Zones | 18, every model in use |
+| Resources | 5 — wood, stone, food, gold, iron |
+| Ages | 3 — timber, stone, castle |
+| Campaign | 15 missions, 4 acts |
+| Music | 5 tracks by mood |
+| Audio library | 1382 files, 59.5 MB, Ogg Vorbis |
+| Assets | 93 MB, release gate 60 MB |
+
+## Files worth knowing
+
+| File | Holds |
+|---|---|
+| `play/src/config.js` | ZONES, HERO classes, HORDE, RESOURCES, UNLOCKS, age plans |
+| `play/src/world.js` | MODEL_NAMES, model loading, head grafting, audio object, camera |
+| `play/src/sim.js` | economy, build queue, horde, combat, ages, storage |
+| `play/src/people.js` | villager roles, targets, sheltering |
+| `play/src/hero.js` | classes, exploration sites |
+| `play/src/main.js` | CONTROLS, HUD, campaign, saves |
+| `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
+| `tools/test.mjs` | 111 headless checks |
+| `docs/BACKLOG.md` | open work ranked by severity and effort |
+| `docs/STATUS.md` | every completed step, numbered |
+
+## Rules that are not negotiable
+
+| Rule | Detail |
+|---|---|
+| Saves | Browser storage plus file export. No cloud, no server, no telemetry |
+| Docs | Neutral reference voice. No second person, no instructions to a reader, no citation markers |
+| Assets | Every addition weighed against the 60 MB release gate |
+| Art | The Aethelgard art and code belong to the same author and are reusable |
+
+## Traps this project has already sprung
+
+| Trap | What happens |
+|---|---|
+| `metalness` left at 1 | A metal with no environment map renders black — this made every character a silhouette |
+| Stripping textures from a glTF | Removing an image without reindexing what points at it sends every base colour to image 0 |
+| Forcing a rig's root bone to identity | Fixes one rig and lays every other flat; each rig needs its own bind pose |
+| Measuring a character by its skeleton | The KayKit skeleton stops at the neck, so the model comes out twice its size |
+| Naming a detail mesh by guesswork | The base character calls its hair `Hair`, not `face`; a filter without it paints hair as skin |
+| A HUD that re-applies state every frame | Undoes any test that sets that state |
+| Chromium left behind by a killed run | Nine of them took the pod's load average to 18 and every command began to time out |
+
+## Sandbox limits
+
+| Limit | Effect |
+|---|---|
+| Software GL at about one frame a second | Booting the game and rendering a frame exceeds the pod's memory and time |
+| 1.6 GB memory, 300 s per command | A game boot plus screenshot does not fit |
+| Screen verification | Happens on the user's machine, not here |
+
+## Next
+
+`docs/BACKLOG.md` holds the ranked list. The first two are the appearance
+confirmation and the thirteen unplayed missions.
