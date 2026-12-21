@@ -334,7 +334,54 @@ check('the endless curve is unchanged',
   Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, 2)) === 50,
   `${Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, 2))} at night 3`);
 
-// 12. harvesting works the ground out
+// 12. a market day only comes to a town with a market, and a trade moves stock
+freshWorld();
+simMod.initSim({ seed: 95, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  sim.dayNumber = 5;
+  // no market yet: the event must not be in the pool
+  let seen = false;
+  for (let i = 0; i < 40; i++) {
+    const e = eventsMod.rollEvent();
+    if (e && e.id === 'market') seen = true;
+    sim.lastEvent = null;
+  }
+  check('a market day waits for a market', !seen);
+}
+freshWorld();
+simMod.initSim({ seed: 95, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const t = sim.townCentre;
+  sim.resources.wood = 900; sim.resources.stone = 900; sim.resources.gold = 100;
+  sim.population = 30; sim.dayNumber = 5;
+  // the market unlocks once a warehouse stands
+  const put = (type) => {
+    for (let dx = 8; dx <= 30; dx += 2) {
+      for (let dz = 8; dz <= 30; dz += 2) {
+        if (simMod.canPlace(type, t.cx + dx, t.cz + dz, 0)) return simMod.placeAtCell(type, t.cx + dx, t.cz + dz, 0);
+      }
+    }
+    return null;
+  };
+  const store = put('storage');
+  if (store) for (const b of sim.buildings) { if (b.type === 'storage') { b.built = true; b.progress = 1; } }
+  const market = put('market');
+  for (const b of sim.buildings) { b.built = true; b.progress = 1; }
+  const goldBefore = sim.resources.gold;
+  const woodBefore = sim.resources.wood;
+  const ev = eventsMod.EVENTS.find((e) => e.id === 'market');
+  eventsMod.openEvent(ev);
+  eventsMod.resolveEvent('sellWood');
+  check('a market day appears once a market stands', !!market && !!ev.when && ev.when());
+  check('selling timber pays gold',
+    Math.round(woodBefore - sim.resources.wood) === 100
+    && Math.round(sim.resources.gold - goldBefore) === 70,
+    `${Math.round(woodBefore - sim.resources.wood)} wood for ${Math.round(sim.resources.gold - goldBefore)} gold`);
+}
+
+// 13. harvesting works the ground out
 function harvestProbe(trees, distance, seconds) {
   freshWorld();
   simMod.initSim({ seed: 91, biome: MAP.biomes.temperate });
@@ -383,7 +430,7 @@ const foundAfter = world.nodesNear(0, 0, 20, 'tree').length;
 check('a worked-out node leaves the world', foundBefore === 1 && foundAfter === 0,
   `${foundBefore} then ${foundAfter}`);
 
-// 13. the dawn repair is smaller than the damage a night can do, and a hold is
+// 14. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

@@ -396,6 +396,10 @@ Last updated: 3 December 2026.
 | 297 | The finale opens on a town that has already been built once: 600 wood, 500 stone, 400 gold, 400 food and 24 people, and it runs for nine nights on a temperate map instead of eight on the blighted one | Done | `play/src/missions.js` | pushed |
 | 298 | Four depletion checks: a camp with trees produces, a camp without them produces nothing, trees are consumed, and a worked-out node leaves the world. Thirty-five headless checks in total | Done | `tools/headless-checks.mjs` | pushed |
 
+| 299 | A market day: a fourth event, offered only once a market stands. Timber, grain or stone change hands for gold, or the stores are kept. The market now creates a decision rather than only a rate | Done | `play/src/events.js` | pushed |
+| 300 | Fixed: an event that gives a resource clamped the stock down when it already sat above the storage cap, so selling timber could cost gold. A trade now never takes anything away | Done | `play/src/events.js` | pushed |
+| 301 | Two checks: a market day never rolls without a market, and a trade moves the stock it says it does. Thirty-eight headless checks | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

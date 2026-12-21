@@ -20,7 +20,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Research | 24 unlocks, dawn draft, Charter guaranteed once the centre is ready |
 | Ages | Three ages, timber to stone to castle, every mesh refreshed on advance |
 | Campaign | Fifteen missions, four acts with title cards, eight objective types, Free play; the finale asks for the third age; a pressure step per act; all fifteen replayed on three tiers, `docs/PLAYTEST.md` |
-| Events | Three dawn events — refugees, an envoy, a trader — seeded, sharing the draft panel |
+| Events | Four dawn events — refugees, an envoy, a trader, a market day — seeded, sharing the draft panel |
 | Saves | Autosave, manual save, export to JSON, import back, exact restore |
 | Characters | Real faces grafted by bone weight, hair built from the skull, 68 clips, rigs held at their own bind pose |
 | Townsfolk | Up to 34 villagers, seeded day wander, night shelter, obstacle avoidance, real jobs |
@@ -28,7 +28,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Effects | Ability rings, death bursts, arrow and bolt tracers |
 | Interface | HUD, palette with icons, queue, hero bar, research panel, responsive, touch controls |
 | Site | Landing page, README, Pages live |
-| Engineering | 151 checks — 116 in the browser suite, 35 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
+| Engineering | 154 checks — 116 in the browser suite, 38 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
 
 ## 2. Non-goals
 
@@ -45,14 +45,13 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
 | 1 | Campaign comfort | The scripted player clears all fifteen at all three tiers with the centre barely touched. The curve is survivable for a player who defends before it grows | **Medium** | M |
-| 2 | Market decision | The zone produces gold; there is no trade choice | **Medium** | M |
-| 3 | Kill objectives on Easy | Fewer enemies spawn, so the night runs longer to reach the count: mission 13 clears on day 9 at Easy against day 7 at Normal | **Low** | S |
-| 4 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
-| 5 | Storage quota handling | A full browser store fails silently | **Low** | S |
-| 6 | Migration | People leave for a happier town, not only starve | **Low** | M |
-| 7 | Weather and seasons | Rain cuts vision; winter raises the food cost | **Low** | M |
-| 8 | Beast lairs | Clear by day or absorb an extra unit each night | **Low** | M |
-| 9 | Repo weight | 93 MB of assets; the release gate is 60 MB and close | **Low** | M |
+| 2 | Kill objectives on Easy | Fewer enemies spawn, so the night runs longer to reach the count: mission 13 clears on day 9 at Easy against day 7 at Normal | **Low** | S |
+| 3 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
+| 4 | Storage quota handling | A full browser store fails silently | **Low** | S |
+| 5 | Migration | People leave for a happier town, not only starve | **Low** | M |
+| 6 | Weather and seasons | Rain cuts vision; winter raises the food cost | **Low** | M |
+| 7 | Beast lairs | Clear by day or absorb an extra unit each night | **Low** | M |
+| 8 | Repo weight | 93 MB of assets; the release gate is 60 MB and close | **Low** | M |
 
 ### Closed in this pass
 
@@ -70,6 +69,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Hold objectives | Fixed: read at first light, before the repair |
 | Events | Done: refugees, an envoy and a trader, sharing the draft panel |
 | Resource depletion | Done: trees and rocks are finite, gold and iron are seams |
+| Market decision | Done: a market day trades timber, grain or stone for gold |
 
 ## 4. Order of work
 
@@ -77,9 +77,9 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 |---|---|---|
 | 1 | Campaign comfort | The largest remaining balance question, and the one a player feels |
 | 2 | Market decision | The last system that would make the economy finite |
-| 3 | Kill objectives on Easy | One number in one objective |
-| 4 | Migration, weather, lairs | Depth once the above hold |
-| 5 | Foot-slide, quota, repo weight | Housekeeping |
+| 2 | Kill objectives on Easy | One number in one objective |
+| 3 | Migration, weather, lairs | Depth once the above hold |
+| 4 | Foot-slide, quota, repo weight | Housekeeping |
 
 ## 5. Constraints
 

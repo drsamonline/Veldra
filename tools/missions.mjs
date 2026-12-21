@@ -296,6 +296,11 @@ function answerEvent(sim) {
   const choice = (() => {
     if (event.id === 'caravan') return (sim.resources.food || 0) >= 120 ? 'take' : 'turn';
     if (event.id === 'tribute') return builtOf(sim, 'tower') >= 3 || rich < 300 ? 'refuse' : 'pay';
+    if (event.id === 'market') {
+      if ((sim.resources.wood || 0) > 400) return 'sellWood';
+      if ((sim.resources.gold || 0) > 200 && (sim.resources.stone || 0) < 200) return 'buyStone';
+      return 'pass';
+    }
     if (event.id === 'trader') {
       if ((sim.resources.wood || 0) >= 400 && (sim.resources.stone || 0) < 200) return 'buy';
       if ((sim.resources.iron || 0) >= 120) return 'sell';

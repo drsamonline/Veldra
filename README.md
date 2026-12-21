@@ -53,7 +53,7 @@ You are not the town. You are the one person in it who can fight.
 | **Effects** | Every ability cast throws a ring on the ground, coloured by kind — green heals, blue wards, amber damage · defeated units burst before they topple |
 | **Hero** | **One unit you drive.** Three classes — Warden (ranged control), Bastion (holds a breach), Ember (area denial) — each with **four abilities** on `Q E R F` · auto-attacks the nearest enemy in reach · levels from kills, +12 HP and +2 damage a level · **pulled aggro**: enemies within 13 m break off the town and come for you · revived at dawn |
 | **Campaign** | **Fifteen missions**, each with a briefing and an epilogue, and one objective — survive, reach a population, raise walls, hold the centre, stockpile food, kill a quota, level the hero, reach an age · clearing one unlocks the next, progress kept in the browser · a pressure step per act, so act four is a siege at any setting · **Free play** for endless survival |
-| **Events** | Three dawns that are not a research card — a **refugee caravan** that trades food for people, an **envoy** that trades a share of the stock for a smaller night, a **trader** who swaps stone or gold · seeded, and the clock waits for the answer |
+| **Events** | Four dawns that are not a research card — a **refugee caravan** that trades food for people, an **envoy** that trades a share of the stock for a smaller night, a **trader** who swaps stone or gold, and a **market day** once a market stands · seeded, and the clock waits for the answer |
 | **Saves** | **One slot in browser storage, and a file.** Export any run to JSON and import it anywhere · no account, no server, no telemetry · Autosaves at every dawn, plus a 💾 button for a manual save · reload and the run resumes exactly — seed, settlement, every building and its tier, research, population, hero · **New run** discards it |
 | **Input** | Mouse and keyboard, or **touch**: one finger pans, two fingers pinch and twist to rotate the camera, tap places; on-screen ↺ ↻ rotate the camera and ⟳ turns the zone · on a phone the panels start collapsed behind a `☰` toggle · zoom runs 12 m to 260 m |
 | **Map** | **Every run is a new map.** A seed picks the biome — Temperate, Boreal, Arid oasis, Blighted or Meadow — and the biome sets tree density, ground colour, sky and every yield · three settlement sites offered, each with its own surroundings · `?seed=1234` reproduces a map exactly |
@@ -94,10 +94,10 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 
 ### Tests
 
-One hundred and fifty-one checks cover what has broken before. A hundred and sixteen
+One hundred and fifty-four checks cover what has broken before. A hundred and sixteen
 drive the game in a browser: clip and audio loading, zone placement, unlock gating, walls
 finishing, the save round trip including the kill count, every mission objective type,
-villagers staying out of buildings, the event panel, and the hero walking to a tap. Thirty-five
+villagers staying out of buildings, the event panel, and the hero walking to a tap. Thirty-eight
 step the simulation directly in Node: seed reproduction, horde scaling per difficulty tier, the
 price of a zone, a restore that is not charged twice, arrows in the air, a save that
 carries its difficulty, and a hair cap on both grafted heads. They run on every push.
@@ -105,7 +105,7 @@ carries its difficulty, and a hair cap on both grafted heads. They run on every 
 | Command | Runs |
 |---|---|
 | `npm ci` then `npm test` | The browser suite |
-| `npm run check` | The thirty-five simulation checks, about a second |
+| `npm run check` | The thirty-eight simulation checks, about a second |
 | `npm run missions` | A scripted player through all fifteen missions |
 
 `CHROMIUM_PATH` points the browser suite at a browser binary; CI installs one through

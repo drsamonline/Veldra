@@ -19,9 +19,11 @@ function take(res, amount) {
   return paid;
 }
 
+// A trade never takes anything away: if the store is already over its cap the
+// stock stays where it is rather than being trimmed to make room.
 function give(res, amount) {
   const cap = sim.storage[res] ?? 300;
-  sim.resources[res] = Math.min(cap, stock(res) + amount);
+  sim.resources[res] = Math.max(stock(res), Math.min(cap, stock(res) + amount));
 }
 
 // The resource the town holds most of, which is what an envoy would ask for.
@@ -101,6 +103,39 @@ export const EVENTS = [
       }
     },
   },
+  {
+    id: 'market',
+    title: 'Market day',
+    body: 'The stalls are up and the carts are in. What the town does not need, the road will take.',
+    // only a town with a market has a market day
+    when: () => sim.buildings.some((b) => b.built && b.type === 'market'),
+    options: [
+      { id: 'sellWood', label: 'Sell timber', desc: '100 wood for 70 gold' },
+      { id: 'sellFood', label: 'Sell grain', desc: '150 food for 60 gold' },
+      { id: 'buyStone', label: 'Buy stone', desc: '200 stone for 120 gold' },
+      { id: 'pass', label: 'Keep the stores', desc: 'Nothing changes' },
+    ],
+    apply(choice) {
+      if (choice === 'sellWood') {
+        if (stock('wood') < 100) { message('Not enough wood to sell', 'warn'); return; }
+        take('wood', 100);
+        give('gold', 70);
+        message('Sold 100 wood for 70 gold', 'good');
+      } else if (choice === 'sellFood') {
+        if (stock('food') < 150) { message('Not enough food to sell', 'warn'); return; }
+        take('food', 150);
+        give('gold', 60);
+        message('Sold 150 food for 60 gold', 'good');
+      } else if (choice === 'buyStone') {
+        if (stock('gold') < 120) { message('Not enough gold to buy stone', 'warn'); return; }
+        take('gold', 120);
+        give('stone', 200);
+        message('Bought 200 stone for 120 gold', 'good');
+      } else {
+        message('The carts roll on', 'info');
+      }
+    },
+  },
 ];
 
 // Which event, if any, this dawn brings. Seeded, so a run repeats exactly.
@@ -109,7 +144,7 @@ export function rollEvent() {
   // never on the first dawn: the opening draft is what a run is built on
   if (sim.dayNumber < 3) return null;
   if (rnd() > 0.34) return null;
-  const pool = EVENTS.filter((e) => e.id !== sim.lastEvent);
+  const pool = EVENTS.filter((e) => e.id !== sim.lastEvent && (!e.when || e.when()));
   const pick = pool[Math.floor(rnd() * pool.length)] || EVENTS[0];
   sim.lastEvent = pick.id;
   return pick;
