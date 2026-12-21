@@ -198,7 +198,7 @@ export const ECON = {
   builderFraction: 0.25,
   builderMin: 4,
   builderMax: 12,
-  growthSecondsPerPerson: 6,
+  growthSecondsPerPerson: 12,
   starvationSecondsPerPerson: 10,
   happinessStart: 60,
   happinessUpgradeGate: 40,
@@ -210,7 +210,7 @@ export const ECON = {
 export const HORDE = {
   baseBudget: 22,
   growth: 1.5,          // endless: the curve that ends a run
-  campaignGrowth: 1.3,  // missions have objectives and a night limit, so the curve is gentler
+  campaignGrowth: 1.5, // missions end on an objective, so the curve is read in fewer nights
   // each night makes the horde itself tougher, not just more numerous
   powerPerNight: 0.09,
   units: {
@@ -229,6 +229,10 @@ export const HORDE = {
 // Difficulty is a multiplier pair, not a second set of numbers: `budget` scales
 // how many units a night can buy, `power` scales each unit's hit points and
 // damage. Easy is for learning the loop; Hard is the same curve, tighter.
+// The campaign's own escalation. Each act raises the night's budget on top of
+// the difficulty tier, so act four is a siege at any setting.
+export const ACT_PRESSURE = { 1: 0.95, 2: 1.05, 3: 1.2, 4: 1.25 };
+
 export const DIFFICULTY = {
   easy: { id: 'easy', name: 'Easy', budget: 0.7, power: 0.85,
     note: 'Seven tenths of the horde, at fifteen per cent less strength.' },
@@ -297,7 +301,7 @@ export const AGE2 = {
 // Age 3 is the age of stone: the centre, walls, gates and towers become castle
 // work. Houses and farms are already as good as the kit makes them.
 export const AGE3 = {
-  wood: 600, stone: 500, gold: 350,
+  wood: 500, stone: 420, gold: 300,
   centreTier: 2,
   research: 'charter',
   seconds: 90,

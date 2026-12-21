@@ -10,16 +10,16 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 |---|---|
 | World | Seeded maps, five biomes, three settlement sites, `?seed=` reproduction |
 | Zones | Eighteen types, progressive unlocks, brush rotation, demolish, ghost preview, gates, three ages of models |
-| Growth | Build queue, auto-housing, auto-upgrades to Tier 3, happiness, pins |
+| Growth | Build queue, auto-housing, auto-upgrades to Tier 3 that never eat the next age's stock, happiness, pins |
 | Economy | Wood, stone, food, gold, iron, paid placement, storage caps, research multipliers, anti-stall trickle |
 | Clock | Dawn, day, dusk, night; three speeds; wave preview |
-| Horde | 22 × 1.5^(n−1) budget, eight unit types, flow-field pathing, three difficulty tiers |
+| Horde | 22 × 1.5^(n−1) budget, eight unit types, flow-field pathing, three difficulty tiers, a pressure step per campaign act |
 | Defence | Soldiers and archers, towers, walls with towers, gates, centre repair at dawn |
 | Hero | Three classes, twelve abilities, auto-attack, aggro, levels, death and revival |
 | Exploration | Fourteen sites across four reward types, each with a real prop |
 | Research | 24 unlocks, dawn draft, Charter guaranteed once the centre is ready |
 | Ages | Three ages, timber to stone to castle, every mesh refreshed on advance |
-| Campaign | Fifteen missions, four acts with title cards, eight objective types, Free play; all fifteen replayed on three tiers, `docs/PLAYTEST.md` |
+| Campaign | Fifteen missions, four acts with title cards, eight objective types, Free play; the finale asks for the third age; all fifteen replayed on three tiers, `docs/PLAYTEST.md` |
 | Saves | Autosave, manual save, export to JSON, import back, exact restore |
 | Characters | Real faces grafted by bone weight, hair built from the skull, 68 clips, rigs held at their own bind pose |
 | Townsfolk | Up to 34 villagers, seeded day wander, night shelter, obstacle avoidance, real jobs |
@@ -43,39 +43,40 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
-| 1 | Population growth pace | 1 person per 6 s while food and housing hold, so both population objectives are met two days before their night limit | **High** | S |
-| 2 | Campaign tension | No mission put the town centre under threat on any tier; the finale is won on day 5 of 8. The campaign curve is gentler than the endless one | **High** | M |
-| 3 | Hold objectives | A `hold` objective reads centre hit points at dawn, and the centre regenerates 12% of its maximum at dawn, so the check is about surviving rather than about damage | **Medium** | S |
-| 4 | Events | Refugee caravans, tribute demands, a rival town | **Medium** | M |
-| 5 | Resource depletion | Trees and rocks are decoration; harvesting does not exhaust them | **Medium** | M |
-| 6 | Market decision | The zone produces gold; there is no trade choice | **Medium** | M |
-| 7 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
-| 8 | Storage quota handling | A full browser store fails silently | **Low** | S |
-| 9 | Migration | People leave for a happier town, not only starve | **Low** | M |
-| 10 | Weather and seasons | Rain cuts vision; winter raises the food cost | **Low** | M |
-| 11 | Beast lairs | Clear by day or absorb an extra unit each night | **Low** | M |
-| 12 | Repo weight | 93 MB of assets; the release gate is 60 MB and close | **Low** | M |
+| 1 | Events | Refugee caravans, tribute demands, a rival town | **Medium** | M |
+| 2 | Resource depletion | Trees and rocks are decoration; harvesting does not exhaust them | **Medium** | M |
+| 3 | Market decision | The zone produces gold; there is no trade choice | **Medium** | M |
+| 4 | Kill objectives on Easy | Fewer enemies spawn, so the night runs longer to reach the count: mission 13 clears on day 9 at Easy against day 7 at Normal | **Low** | S |
+| 5 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
+| 6 | Storage quota handling | A full browser store fails silently | **Low** | S |
+| 7 | Migration | People leave for a happier town, not only starve | **Low** | M |
+| 8 | Weather and seasons | Rain cuts vision; winter raises the food cost | **Low** | M |
+| 9 | Beast lairs | Clear by day or absorb an extra unit each night | **Low** | M |
+| 10 | Repo weight | 93 MB of assets; the release gate is 60 MB and close | **Low** | M |
 
 ### Closed in this pass
 
 | Item | Outcome |
 |---|---|
+| Character appearance | Confirmed bald on screen, root cause found in the art (no hair geometry in the kit), fixed with a cap cut from the skull, confirmed on screen at `v0.8.1` |
 | Seeded villager wander | Done: one stream from `sim.seed` for every villager choice |
 | Ranged attack visual | Done: archers and towers fire a tracer |
 | Difficulty tiers | Done: Easy, Normal and Hard over horde budget and power |
 | Mission playthroughs | Done: fifteen missions, three tiers, `docs/PLAYTEST.md` |
 | Free placement | Found and fixed: the economy was optional |
-| Character appearance | Confirmed bald on screen, root cause found in the art (no hair geometry in the kit), fixed with a cap cut from the skull, confirmed on screen at `v0.8.1` |
 | Run state leaking between runs | Found and fixed: kills, age and research carried over |
+| Population growth pace | Fixed: 1 per 12 s |
+| Campaign tension | Fixed: act pressure, a smaller dawn repair, and a finale that asks for the third age |
+| Hold objectives | Fixed: read at first light, before the repair |
 
 ## 4. Order of work
 
 | Step | Item | Why here |
 |---|---|---|
-| 1 | Population growth pace, campaign tension | Both found by the playthrough; both change how the campaign reads |
-| 2 | Hold objectives | One number in one check |
-| 3 | Events, depletion, market | The three systems that add decisions rather than content |
-| 4 | Weather, migration, lairs | Depth once the above hold |
+| 1 | Events | The largest addition left that changes what a night asks of a player |
+| 2 | Resource depletion, market decision | The two systems that make the map and the economy finite |
+| 3 | Kill objectives on Easy | One number in one objective |
+| 4 | Migration, weather, lairs | Depth once the above hold |
 | 5 | Foot-slide, quota, repo weight | Housekeeping |
 
 ## 5. Constraints

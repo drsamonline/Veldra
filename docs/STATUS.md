@@ -376,6 +376,14 @@ Last updated: 3 December 2026.
 
 | 281 | Character appearance confirmed on screen at `v0.8.1`: the villagers carry hair, and the earlier report of bald heads was a cached page from before the fix. The first item on the ranked list is closed | Verified | — | pushed |
 
+| 282 | Population growth halved: 1 person per 12 s instead of 6. Both population objectives now finish one day inside their night limit instead of two days outside it | Done | `play/src/config.js` | pushed |
+| 283 | The campaign escalates by act: a pressure multiplier of 0.95, 1.05, 1.2 and 1.25 on the night's budget, on top of the difficulty tier, so act four is a siege at any setting. The campaign growth curve rises from 1.34 to 1.5 | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 284 | Fixed: the act pressure read `ACT_PRESSURE[act]` with the act object rather than its id, so it resolved to nothing and every act weighed the same. A check now compares the first act's night against the fourth's | Done | `play/src/sim.js` | pushed |
+| 285 | Fixed: automatic upgrades spent the stock a player was saving for the next age, because the reserve was hardcoded to the second age. The reserve now follows `agePlan()`, so it holds at the third age too. The third age also comes down to 500 wood, 420 stone, 300 gold | Done | `play/src/sim.js`, `play/src/config.js` | pushed |
+| 286 | Fixed: a `hold` objective read centre hit points after the dawn repair, so it measured survival rather than damage. The dawn reading is taken first and handed to `checkObjective`, and the repair is 6% instead of 12% | Done | `play/src/sim.js`, `play/src/missions.js` | pushed |
+| 287 | The finale asks for the third age instead of the second, which it had already asked for in mission 5. Mission 15 now runs to its seventh night of eight and arrives with 2193 of 3000 | Done | `play/src/missions.js` | pushed |
+| 288 | Replayed the campaign after the balance pass: fifteen of fifteen at Easy and Normal, thirteen of fifteen at Hard, with the centre taking damage in the last act at every tier | Verified | `docs/PLAYTEST.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

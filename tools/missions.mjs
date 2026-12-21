@@ -25,7 +25,7 @@ const world = await import('../play/src/world.js');
 const simMod = await import('../play/src/sim.js');
 const heroMod = await import('../play/src/hero.js');
 const { MISSIONS } = await import('../play/src/missions.js');
-const { MAP, ZONES, DIFFICULTY, AGE2 } = await import('../play/src/config.js');
+const { MAP, ZONES, DIFFICULTY, AGE2, AGE3 } = await import('../play/src/config.js');
 
 const args = new Map();
 for (const raw of process.argv.slice(2)) {
@@ -138,6 +138,17 @@ function wants(sim, mission) {
   if (pop >= 24 && count('barracks') < 2) add('barracks', 2);
   if (pop >= 25 && count('temple') < 1) add('temple', 1);
 
+  // With three nights left, a player stops expanding and starts holding. The
+  // bot does the same: defence jumps the queue.
+  const nightsLeft = mission ? mission.nights - sim.dayNumber + 1 : Infinity;
+  if (nightsLeft <= 3) {
+    const defence = [];
+    if (count('tower') < 4) defence.push({ type: 'tower', target: 4 });
+    if (count('archery') < 1) defence.push({ type: 'archery', target: 1 });
+    if (count('barracks') < 2) defence.push({ type: 'barracks', target: 2 });
+    for (const w of defence.reverse()) order.unshift(w);
+  }
+
   if (obj) {
     // Walls are counted as standing, not as placed: the horde breaks them, and a
     // wall that fell is a wall the town has to raise again.
@@ -189,22 +200,24 @@ function findSpot(sim, type) {
 // wait. The reserve is what makes the age reachable at all: income is a
 // trickle, and a town that keeps building never banks it.
 function ageReserve(sim, mission) {
-  if (sim.age >= 2) return null;
   const obj = mission && mission.objective;
   // only a mission whose objective is the age itself is worth starving the
   // town for; everywhere else the age is a bonus and the objective comes first
   const saving = obj ? obj.type === 'age' : true;
   if (!saving) return null;
+  if (obj && obj.type === 'age' && sim.age >= obj.value) return null;
   // Nothing is banked before the town can hold a night: the age is not worth
   // saving for with an empty wall.
-  if (countOf(sim, 'barracks') < 1 || builtOf(sim, 'tower') < 1) return null;
-  if (!sim.townCentre || sim.townCentre.tier < AGE2.centreTier) return null;
-  return { wood: AGE2.wood, stone: AGE2.stone, gold: AGE2.gold };
+  if (countOf(sim, 'barracks') < 1 || builtOf(sim, 'tower') < 2
+    || countOf(sim, 'archery') < 1) return null;
+  const plan = sim.age >= 2 ? AGE3 : AGE2;
+  if (!sim.townCentre || sim.townCentre.tier < plan.centreTier) return null;
+  return { wood: plan.wood, stone: plan.stone, gold: plan.gold };
 }
 
 // A reserve may hold back the optional, never the load-bearing: a town that
 // stops feeding or housing itself has saved for an age it will not reach.
-const ESSENTIAL = new Set(['lumber', 'farm', 'quarry', 'housing', 'well']);
+const ESSENTIAL = new Set(['lumber', 'farm']);
 
 const blocked = new Map();   // why the last attempt at a type did not happen
 

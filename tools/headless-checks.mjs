@@ -19,7 +19,8 @@ const THREE = await import('three');
 const world = await import('../play/src/world.js');
 const simMod = await import('../play/src/sim.js');
 const { people, pickTarget } = await import('../play/src/people.js');
-const { MAP, HORDE, DIFFICULTY, ZONES } = await import('../play/src/config.js');
+const { MAP, HORDE, DIFFICULTY, ZONES, ACT_PRESSURE } = await import('../play/src/config.js');
+const { MISSIONS } = await import('../play/src/missions.js');
 
 const results = [];
 function check(name, ok, detail = '') {
@@ -249,10 +250,39 @@ check('a save restores its zones',
 check('a save restores its difficulty', back.difficulty === 'hard', back.difficulty);
 check('a save restores its counters', back.kills === 17 && back.research.includes('charter'));
 
-// 10. the horde curve is still the published one at normal
-check('normal keeps the published curve',
-  Math.round(HORDE.baseBudget * Math.pow(HORDE.campaignGrowth, 2) * DIFFICULTY.normal.budget) === 37,
-  `${Math.round(HORDE.baseBudget * Math.pow(HORDE.campaignGrowth, 2))} at night 3`);
+// 10. the campaign escalates by act, and the endless curve is untouched
+function campaignWave(missionId, night) {
+  freshWorld();
+  simMod.initSim({
+    seed: 61, biome: MAP.biomes.temperate, difficulty: 'normal',
+    mission: MISSIONS.find((m) => m.id === missionId),
+  });
+  const sim = simMod.sim;
+  sim.waveNumber = night - 1;
+  sim.phase = 'night';
+  sim.waveSpawnedThisNight = false;
+  simMod.setPhase('night');
+  return { budget: sim.incoming, units: sim.enemies.length };
+}
+const act1 = campaignWave(1, 3);
+const act4 = campaignWave(13, 3);
+check('the last act sends a bigger night than the first',
+  act4.units > act1.units, `act 1 ${act1.units} units, act 4 ${act4.units}`);
+check('act pressure is applied at all',
+  ACT_PRESSURE[4] > ACT_PRESSURE[1] && ACT_PRESSURE[1] < 1, JSON.stringify(ACT_PRESSURE));
+check('the endless curve is unchanged',
+  Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, 2)) === 50,
+  `${Math.round(HORDE.baseBudget * Math.pow(HORDE.growth, 2))} at night 3`);
+
+// 11. the dawn repair is smaller than the damage a night can do, and a hold is
+// read before the repair
+const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
+  new URL('../play/src/sim.js', import.meta.url), 'utf8',
+));
+check('the dawn repair is a sixth of the centre, not an eighth of nothing',
+  dawnRepair.includes('sim.townCentre.maxHp * 0.06'));
+check('a hold is judged before the dawn repair',
+  dawnRepair.indexOf('centreHpAtDawn') < dawnRepair.indexOf('maxHp * 0.06'));
 
 const failed = results.filter((r) => !r.ok);
 console.log(`\n  ${results.length - failed.length} of ${results.length} passed\n`);

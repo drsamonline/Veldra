@@ -76,8 +76,8 @@ export const MISSIONS = [
   { id: 15, name: 'Dawn', nights: 8, biome: 'blighted',
     story: 'The last night of the long dark. Everything Veldra has built is on the line.',
     epilogue: 'Dawn. The town that waited out the dark.',
-    brief: 'The last night. A second age, six nights held, and a centre still standing.',
-    objective: { type: 'age', value: 2 } },
+    brief: 'The last night. A third age, and a centre still standing.',
+    objective: { type: 'age', value: 3 } },
 ];
 
 export function loadCampaign() {
@@ -106,7 +106,7 @@ export function objectiveText(m) {
 }
 
 // Called at each dawn. Returns true when the mission objective is met.
-export function checkObjective(sim) {
+export function checkObjective(sim, dawn = null) {
   const m = sim.mission;
   if (!m) return false;
   const o = m.objective;
@@ -114,7 +114,12 @@ export function checkObjective(sim) {
   if (o.type === 'population') return sim.population >= o.value;
   if (o.type === 'walls') return sim.buildings.filter((b) => b.built && b.type === 'wall').length >= o.value;
   if (o.type === 'age') return sim.age >= o.value;
-  if (o.type === 'hold') return sim.dayNumber > o.nights && sim.townCentre.hp >= o.value;
+  // A hold is judged on the hit points the centre still had at first light,
+  // before the dawn repair, so the number means something about the night.
+  if (o.type === 'hold') {
+    const hp = dawn && Number.isFinite(dawn.centreHp) ? dawn.centreHp : sim.townCentre.hp;
+    return sim.dayNumber > o.nights && hp >= o.value;
+  }
   if (o.type === 'stock') return (sim.resources[o.res] || 0) >= o.value;
   if (o.type === 'kills') return (sim.kills || 0) >= o.value;
   if (o.type === 'hero') return sim.heroLevel >= o.value;

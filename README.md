@@ -93,10 +93,10 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 
 ### Tests
 
-One hundred and thirty-one checks cover what has broken before. A hundred and eleven
+One hundred and thirty-five checks cover what has broken before. A hundred and eleven
 drive the game in a browser: clip and audio loading, zone placement, unlock gating, walls
 finishing, the save round trip including the kill count, every mission objective type,
-villagers staying out of buildings, and the hero walking to a tap. Twenty step the
+villagers staying out of buildings, and the hero walking to a tap. Twenty-four step the
 simulation directly in Node: seed reproduction, horde scaling per difficulty tier, the
 price of a zone, a restore that is not charged twice, arrows in the air, a save that
 carries its difficulty, and a hair cap on both grafted heads. They run on every push.
@@ -104,7 +104,7 @@ carries its difficulty, and a hair cap on both grafted heads. They run on every 
 | Command | Runs |
 |---|---|
 | `npm ci` then `npm test` | The browser suite |
-| `npm run check` | The twenty simulation checks, about a second |
+| `npm run check` | The twenty-four simulation checks, about a second |
 | `npm run missions` | A scripted player through all fifteen missions |
 
 `CHROMIUM_PATH` points the browser suite at a browser binary; CI installs one through

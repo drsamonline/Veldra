@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `v0.8.1 · 2026-12-21`, shown bottom left in game |
-| Checks | 131, all passing — 111 in the browser suite, run by CI, and 20 headless, run in the sandbox |
+| Checks | 135, all passing — 111 in the browser suite, run by CI, and 24 headless, run in the sandbox |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -29,7 +29,7 @@ start of a fresh session.
 | Audio library | 1382 files, 59.5 MB, Ogg Vorbis |
 | Assets | 93 MB, release gate 60 MB |
 | Difficulty | Three tiers — easy, normal, hard |
-| Campaign playthrough | 15 of 15 missions won on all three tiers |
+| Campaign playthrough | 15 of 15 at Easy and Normal, 13 of 15 at Hard |
 | Character appearance | Confirmed on screen at `v0.8.1`: heads, faces and hair |
 
 ## Files worth knowing
@@ -44,11 +44,12 @@ start of a fresh session.
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
 | `tools/test.mjs` | 111 browser checks |
-| `tools/headless-checks.mjs` | 20 simulation checks, no browser |
+| `tools/headless-checks.mjs` | 24 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `docs/PLAYTEST.md` | Campaign results, tier comparison, findings |
 | `play/src/world.js` — `buildHairCap` | Hair, cut from the skull, because the kit has none |
+| `docs/PLAYTEST.md` | The campaign as played, per tier |
 | `docs/BACKLOG.md` | open work ranked by severity and effort |
 | `docs/STATUS.md` | every completed step, numbered |
 
@@ -87,7 +88,6 @@ start of a fresh session.
 
 ## Next
 
-`docs/BACKLOG.md` holds the ranked list. Appearance is closed: confirmed on screen
-at `v0.8.1`, with the cause found in the art rather than the code. What is left is
-balance — population growth pace, campaign tension, and `hold` objectives — all
-three raised by the playthrough in `docs/PLAYTEST.md`.
+`docs/BACKLOG.md` holds the ranked list. Appearance and the three balance items the
+playthrough raised are closed. What is left is content and depth: events, resource
+depletion and a market decision, then migration, weather and lairs.

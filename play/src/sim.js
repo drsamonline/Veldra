@@ -3,11 +3,11 @@
 import * as THREE from 'three';
 import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
-  RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES, DIFFICULTY,
+  RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES, DIFFICULTY, ACT_PRESSURE,
 } from './config.js';
 import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
-import { checkObjective } from './missions.js';
+import { checkObjective, actFor } from './missions.js';
 import { initPeople, stepPeople, seedPeople } from './people.js';
 import { makeAnimator } from './anim.js';
 import { spawnRing, spawnBurst, spawnBolt, stepFx } from './fx.js';
@@ -59,6 +59,14 @@ export const sim = {
 };
 
 const cellIndex = (cx, cz) => cz * N + cx;
+
+// A campaign mission carries its act's pressure on top of the difficulty tier,
+// so the last act is a harder night than the first at the same setting.
+export function pressure() {
+  if (!sim.mission) return 1;
+  const act = actFor(sim.mission.id);
+  return (act && ACT_PRESSURE[act.id]) || 1;
+}
 
 // The chosen tier, always a real entry: an unknown id falls back to normal.
 export function difficulty() {
@@ -692,8 +700,11 @@ function stepUpgrades() {
     }
     if (!affordable) continue;
     // With the charter signed, upgrades must not eat the stock the age needs.
-    if (!isCentre && m.charter && sim.age < 2) {
-      const reserve = { wood: AGE2.wood, stone: AGE2.stone, gold: AGE2.gold };
+    // The reserve follows whichever age is next, so it holds at the second age
+    // as well as the first.
+    const plan = agePlan();
+    if (!isCentre && m.charter && plan) {
+      const reserve = { wood: plan.wood, stone: plan.stone, gold: plan.gold };
       let starves = false;
       for (const [res, amt] of Object.entries(z.cost)) {
         const after = (sim.resources[res] || 0) - amt * mult;
@@ -762,7 +773,7 @@ function spawnWave() {
   sim.waveNumber += 1;
   const n = sim.waveNumber;
   const growth = sim.mission ? HORDE.campaignGrowth : HORDE.growth;
-  let budget = Math.round(HORDE.baseBudget * Math.pow(growth, n - 1) * difficulty().budget);
+  let budget = Math.round(HORDE.baseBudget * Math.pow(growth, n - 1) * difficulty().budget * pressure());
   const roster = Object.entries(HORDE.units).filter(([, u]) => u.unlock <= n);
   const edge = Math.floor(sim.rng() * 4);
   audio.play('horde/horde_roar', 0.7);
@@ -1122,9 +1133,13 @@ export function setPhase(p) {
     sim.enemies = [];
     for (const c of sim.corpses) if (c.mesh) state.scene.remove(c.mesh);
     sim.corpses = [];
+    // The objective is read before anything is repaired. A hold that asks for
+    // 1500 hit points has to be a statement about the night, not about the
+    // regen that follows it.
+    const centreHpAtDawn = sim.townCentre ? sim.townCentre.hp : 0;
     if (mods().dawnRepair) repairWalls();
     if (sim.townCentre && sim.townCentre.built) {
-      sim.townCentre.hp = Math.min(sim.townCentre.maxHp, sim.townCentre.hp + sim.townCentre.maxHp * 0.12);
+      sim.townCentre.hp = Math.min(sim.townCentre.maxHp, sim.townCentre.hp + sim.townCentre.maxHp * 0.06);
     }
     for (const b of sim.buildings) {
       if (b.type === 'wall' && b.built) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.25);
@@ -1132,7 +1147,7 @@ export function setPhase(p) {
     if (!hero.alive) { reviveHero(); message('The hero returns at dawn', 'good'); }
     audio.play('time/dawn_bell', 0.7);
     message(`Dawn. Day ${sim.dayNumber}.`, 'good');
-    if (sim.mission && !sim.missionComplete && checkObjective(sim)) {
+    if (sim.mission && !sim.missionComplete && checkObjective(sim, { centreHp: centreHpAtDawn })) {
       sim.missionComplete = true;
       sim.running = false;
       message(`Objective complete: ${sim.mission.name}`, 'good');
@@ -1156,7 +1171,7 @@ export function setPhase(p) {
     audio.play('time/dusk_horn', 0.7);
     const next = sim.waveNumber + 1;
     const growth = sim.mission ? HORDE.campaignGrowth : HORDE.growth;
-    const budget = Math.round(HORDE.baseBudget * Math.pow(growth, next - 1) * difficulty().budget);
+    const budget = Math.round(HORDE.baseBudget * Math.pow(growth, next - 1) * difficulty().budget * pressure());
     sim.incoming = budget;
     message(`Dusk. Around ${Math.ceil(budget / 6)} of them are coming.`, 'warn');
   }
