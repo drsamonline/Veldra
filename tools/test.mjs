@@ -229,6 +229,24 @@ async function main() {
       if (new Set(centre).size !== centre.length) bad.push('centre');
       return { bad, tiered: tiered.length };
     });
+    const clean = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const bad = []; let meshes = 0;
+      for (const [name, root] of w.state.models) {
+        root.traverse((o) => {
+          if (!o.isMesh || !o.material) return; meshes++;
+          const m = o.material;
+          if (m.metalness > 0) bad.push(`${name}:metal`);
+          if (m.normalMap && m.map && m.normalMap.image === m.map.image) bad.push(`${name}:map=normal`);
+          if (m.emissiveIntensity > 1.2) bad.push(`${name}:glow`);
+          if (m.transparent && m.opacity < 0.9) bad.push(`${name}:faint`);
+        });
+      }
+      return { meshes, bad: [...new Set(bad)] };
+    });
+    check('no model has a material that renders wrong',
+      clean.bad.length === 0, clean.bad.slice(0, 4).join(', ') || `${clean.meshes} meshes clean`);
+
     check('every model named by a zone loads',
       (await page.evaluate(async () => {
         const w = await import('./src/world.js');

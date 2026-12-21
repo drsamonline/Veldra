@@ -347,6 +347,9 @@ Last updated: 3 December 2026.
 | 258 | The last four unused models are in use: walls grow a tower at tiers 2 and 3 (`WallTowers_FirstAge`, `WallTowers_SecondAge`) and the gate becomes a tower house at tiers 2 and 3. No model in the set is now unreferenced | Done | `play/src/config.js` | pushed |
 | 259 | A check that every model named by a zone actually loads, so a typo in a model name fails the suite instead of showing an empty plot | Done | `tools/test.mjs` | pushed |
 
+| 260 | Whole-set material audit: all 136 models, 616 meshes checked for metalness, a base colour falling back to a normal map, glow and unwanted transparency. None found | Verified | `tools/test.mjs` | pushed |
+| 261 | The flat-colour models — Wolf, Fox, Bull, and the Quaternius village buildings — carry correct palettes per part. A crude "is any material black" check flagged their nose and hoof accents, which are meant to be near-black; the check was dropped as noise | Verified | — | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
