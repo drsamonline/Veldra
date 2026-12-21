@@ -350,6 +350,9 @@ Last updated: 3 December 2026.
 | 260 | Whole-set material audit: all 136 models, 616 meshes checked for metalness, a base colour falling back to a normal map, glow and unwanted transparency. None found | Verified | `tools/test.mjs` | pushed |
 | 261 | The flat-colour models — Wolf, Fox, Bull, and the Quaternius village buildings — carry correct palettes per part. A crude "is any material black" check flagged their nose and hoof accents, which are meant to be near-black; the check was dropped as noise | Verified | — | pushed |
 
+| 262 | Fixed: the README claimed eleven zone types. There are eighteen; the line now lists all of them in unlock order | Done | `README.md` | pushed |
+| 263 | A check reads the README and fails if its zone count does not match `ZONES`, so the front page cannot drift again | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

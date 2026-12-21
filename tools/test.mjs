@@ -247,6 +247,17 @@ async function main() {
     check('no model has a material that renders wrong',
       clean.bad.length === 0, clean.bad.slice(0, 4).join(', ') || `${clean.meshes} meshes clean`);
 
+    const zoneCount = await page.evaluate(async () => {
+      const c = await import('./src/config.js');
+      return Object.keys(c.ZONES).length;
+    });
+    const words = { 11: 'Eleven', 12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen', 15: 'Fifteen',
+      16: 'Sixteen', 17: 'Seventeen', 18: 'Eighteen', 19: 'Nineteen', 20: 'Twenty' };
+    const readmeText = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+    check('the README states the real number of zones',
+      readmeText.includes(`${words[zoneCount]} zone types`),
+      `${zoneCount} zones, README says ${readmeText.includes(`${words[zoneCount]} zone types`) ? 'correctly' : 'wrongly'}`);
+
     check('every model named by a zone loads',
       (await page.evaluate(async () => {
         const w = await import('./src/world.js');
