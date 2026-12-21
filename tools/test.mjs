@@ -834,7 +834,9 @@ async function main() {
     const event = await page.evaluate(async () => {
       const V = window.__veldra; const s = V.sim;
       const E = await import('./src/events.js');
-      const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      // the HUD redraws at most every 0.12 s, so a couple of frames is not
+      // enough to see the panel
+      const frames = () => new Promise((r) => setTimeout(() => requestAnimationFrame(r), 300));
       s.awaitingDraft = false; s.cards = [];
       s.dayNumber = 6;
       // the envoy asks for whatever the town holds most of, so the stock is set
