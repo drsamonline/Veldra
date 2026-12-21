@@ -384,6 +384,11 @@ Last updated: 3 December 2026.
 | 287 | The finale asks for the third age instead of the second, which it had already asked for in mission 5. Mission 15 now runs to its seventh night of eight and arrives with 2193 of 3000 | Done | `play/src/missions.js` | pushed |
 | 288 | Replayed the campaign after the balance pass: fifteen of fifteen at Easy and Normal, thirteen of fifteen at Hard, with the centre taking damage in the last act at every tier | Verified | `docs/PLAYTEST.md` | pushed |
 
+| 289 | Events: a dawn can ask a question instead of offering a research card. Three events — a refugee caravan (food for people), an envoy (a share of the stock for a smaller night), and a trader (stone for wood, or gold for iron). All three are data plus one `apply`, seeded from the run, and the clock waits for the answer | Done | `play/src/events.js`, `play/src/sim.js` | pushed |
+| 290 | Events share the draft panel, so a dawn has one place to be answered. The panel's title and subtitle are set per mode; the event's options are drawn as cards and the click resolves the choice | Done | `play/src/main.js`, `play/index.html` | pushed |
+| 291 | A tribute covers one night only: the multiplier is consumed when the wave spawns, and the dusk preview shows the same number the night will bring | Done | `play/src/sim.js` | pushed |
+| 292 | The playthrough harness answers events the way a careful player would and reports how many a mission brought. The browser suite checks the panel, the choices, the cost and the resume, at 116 checks | Done | `tools/missions.mjs`, `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

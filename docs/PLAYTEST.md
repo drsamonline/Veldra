@@ -45,6 +45,9 @@ zones and the third age landed.
 | 14. City of Walls | walls 14 | 8 | 4 | 54 | 21 | 1 | 3000/3000 | win |
 | 15. Dawn | age 3 | 8 | 7 | 99 | 73 | 3 | 2193/3000 | win |
 
+Events fire on about a third of the dawns after the second: two or three a run in the last acts.
+The harness answers them and counts them, so a choice that breaks the run shows up in the table.
+
 Fifteen of fifteen won. The last act now costs hit points: mission 11 arrives at the final dawn
 with 931 of 3000, mission 13 with 2243, and the finale with 2193 after reaching the third age on
 its seventh night of eight.

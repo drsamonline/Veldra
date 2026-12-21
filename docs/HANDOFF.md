@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `v0.8.1 · 2026-12-21`, shown bottom left in game |
-| Checks | 135, all passing — 111 in the browser suite, run by CI, and 24 headless, run in the sandbox |
+| Checks | 147, all passing — 116 in the browser suite, run by CI, and 31 headless, run in the sandbox |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -40,11 +40,12 @@ start of a fresh session.
 | `play/src/world.js` | MODEL_NAMES, model loading, head grafting, audio object, camera |
 | `play/src/sim.js` | economy, build queue, horde, combat, ages, storage |
 | `play/src/people.js` | villager roles, targets, sheltering |
+| `play/src/events.js` | the three dawn events and what each choice does |
 | `play/src/hero.js` | classes, exploration sites |
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
 | `tools/test.mjs` | 111 browser checks |
-| `tools/headless-checks.mjs` | 24 simulation checks, no browser |
+| `tools/headless-checks.mjs` | 31 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `docs/PLAYTEST.md` | Campaign results, tier comparison, findings |
@@ -89,5 +90,5 @@ start of a fresh session.
 ## Next
 
 `docs/BACKLOG.md` holds the ranked list. Appearance and the three balance items the
-playthrough raised are closed. What is left is content and depth: events, resource
-depletion and a market decision, then migration, weather and lairs.
+playthrough raised are closed. What is left is depth: resource depletion and a
+market decision, then migration, weather and lairs.
