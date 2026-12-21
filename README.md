@@ -41,7 +41,7 @@ You are not the town. You are the one person in it who can fight.
 | --- | --- |
 | **Zones** | **Eighteen zone types, unlocked as the town grows** — lumber camp, farm and housing first; quarry after a lumber camp, warehouse at twelve people, barracks after the first night, walls at ten people, gate after four walls, archery range and tower on day three, market after a warehouse, then mill, iron mine, forge, well, temple, gold mine and wonder as the town and its ages allow — lumber camp, quarry, mill, iron mine, forge, well, wonder, temple, gold mine, farm, housing, warehouse, market, barracks, archery range, wall, gate, watchtower
 | **Growth** | **Automatic tiers** — a building steps up when the stockpile clears the cost, the age allows it, it is not the last of its type, and the town is not miserable · output ×1.0 / ×1.6 / ×2.5 by tier · **construction frame swapped for the finished model** on completion |
-| **Economy** | **Eighteen zones** including a gold mine from twenty people · Wood, stone, food, gold · storage caps raised by warehouses · population grows toward housing capacity, eats continuously, and declines when it starves · **happiness** from market, town centre, starvation and last night's losses, feeding both growth and the upgrade gate |
+| **Economy** | **Eighteen zones** including a gold mine from twenty people · Wood, stone, food, gold · **finite trees and rocks** · storage caps raised by warehouses · population grows toward housing capacity, eats continuously, and declines when it starves · **happiness** from market, town centre, starvation and last night's losses, feeding both growth and the upgrade gate |
 | **Clock** | Dawn 20 s · day 180 s · dusk 15 s · night 90 s · 1× / 2× / 3× with **night capped at 2×** so combat stays readable · lighting, fog and sun angle follow the phase |
 | **Research** | **24 unlocks, eight per branch** — Economy, Military, Mysteries · **three cards at every dawn**, one from each branch, the game paused until you pick · effects wired into production, storage, growth, happiness, upgrade cost, garrison stats, tower range and damage, wall hit points, wall retaliation, night length, draft size and centre hit points |
 | **Ages** | Reaching Age 2 rebuilds the town in stone — nine building types swap to their SecondAge models · Charter plus a Tier 2 town centre opens **Age 2** — a 60-second build that steps the whole town up · **Tier 3 gated by age**, or by Terraced Fields for farms |
@@ -94,10 +94,10 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 
 ### Tests
 
-One hundred and forty-seven checks cover what has broken before. A hundred and sixteen
+One hundred and fifty-one checks cover what has broken before. A hundred and sixteen
 drive the game in a browser: clip and audio loading, zone placement, unlock gating, walls
 finishing, the save round trip including the kill count, every mission objective type,
-villagers staying out of buildings, the event panel, and the hero walking to a tap. Thirty-one
+villagers staying out of buildings, the event panel, and the hero walking to a tap. Thirty-five
 step the simulation directly in Node: seed reproduction, horde scaling per difficulty tier, the
 price of a zone, a restore that is not charged twice, arrows in the air, a save that
 carries its difficulty, and a hair cap on both grafted heads. They run on every push.
@@ -105,7 +105,7 @@ carries its difficulty, and a hair cap on both grafted heads. They run on every 
 | Command | Runs |
 |---|---|
 | `npm ci` then `npm test` | The browser suite |
-| `npm run check` | The thirty-one simulation checks, about a second |
+| `npm run check` | The thirty-five simulation checks, about a second |
 | `npm run missions` | A scripted player through all fifteen missions |
 
 `CHROMIUM_PATH` points the browser suite at a browser binary; CI installs one through

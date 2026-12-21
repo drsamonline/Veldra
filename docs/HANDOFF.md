@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `v0.8.1 · 2026-12-21`, shown bottom left in game |
-| Checks | 147, all passing — 116 in the browser suite, run by CI, and 31 headless, run in the sandbox |
+| Checks | 151, all passing — 116 in the browser suite, run by CI, and 35 headless, run in the sandbox |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -29,7 +29,7 @@ start of a fresh session.
 | Audio library | 1382 files, 59.5 MB, Ogg Vorbis |
 | Assets | 93 MB, release gate 60 MB |
 | Difficulty | Three tiers — easy, normal, hard |
-| Campaign playthrough | 15 of 15 at Easy and Normal, 13 of 15 at Hard |
+| Campaign playthrough | 15 of 15 at every tier; see finding 9 in `docs/PLAYTEST.md` |
 | Character appearance | Confirmed on screen at `v0.8.1`: heads, faces and hair |
 
 ## Files worth knowing
@@ -41,11 +41,12 @@ start of a fresh session.
 | `play/src/sim.js` | economy, build queue, horde, combat, ages, storage |
 | `play/src/people.js` | villager roles, targets, sheltering |
 | `play/src/events.js` | the three dawn events and what each choice does |
+| `play/src/world.js` — `nodesNear`, `hideNode` | the finite trees and rocks |
 | `play/src/hero.js` | classes, exploration sites |
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
 | `tools/test.mjs` | 111 browser checks |
-| `tools/headless-checks.mjs` | 31 simulation checks, no browser |
+| `tools/headless-checks.mjs` | 35 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `docs/PLAYTEST.md` | Campaign results, tier comparison, findings |
@@ -90,5 +91,6 @@ start of a fresh session.
 ## Next
 
 `docs/BACKLOG.md` holds the ranked list. Appearance and the three balance items the
-playthrough raised are closed. What is left is depth: resource depletion and a
-market decision, then migration, weather and lairs.
+playthrough raised are closed. What is left is balance and depth: the campaign
+is comfortable for the scripted player, the market has no trade choice, and then
+migration, weather and lairs.

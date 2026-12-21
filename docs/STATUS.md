@@ -389,6 +389,13 @@ Last updated: 3 December 2026.
 | 291 | A tribute covers one night only: the multiplier is consumed when the wave spawns, and the dusk preview shows the same number the night will bring | Done | `play/src/sim.js` | pushed |
 | 292 | The playthrough harness answers events the way a careful player would and reports how many a mission brought. The browser suite checks the panel, the choices, the cost and the resume, at 116 checks | Done | `tools/missions.mjs`, `tools/test.mjs` | pushed |
 
+| 293 | Trees and rocks are finite. A lumber camp draws on the trees within 14 m, a quarry on the rocks; each node carries a fixed number of seconds of full output, the nearest goes first, and the shell is hidden from the world as it is taken. Output falls as the ring empties, counted twice a second rather than every tick | Done | `play/src/sim.js`, `play/src/world.js`, `play/src/config.js` | pushed |
+| 294 | Gold and iron follow seams, so they do not deplete. Only the surface is finite, which keeps the two resources the ages depend on out of a system that would have starved them | Done | `play/src/config.js` | pushed |
+| 295 | `hideNode` and `nodesNear` in the world, so a footprint cleared for a building and a node taken by a camp are the same operation | Done | `play/src/world.js`, `play/src/sim.js` | pushed |
+| 296 | The playthrough harness lays out the node field the renderer would scatter, sites harvesting zones on the ground they work, and counts output at the zone's own yield. Without it the campaign was being played against an economy that does not exist | Done | `tools/missions.mjs` | pushed |
+| 297 | The finale opens on a town that has already been built once: 600 wood, 500 stone, 400 gold, 400 food and 24 people, and it runs for nine nights on a temperate map instead of eight on the blighted one | Done | `play/src/missions.js` | pushed |
+| 298 | Four depletion checks: a camp with trees produces, a camp without them produces nothing, trees are consumed, and a worked-out node leaves the world. Thirty-five headless checks in total | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

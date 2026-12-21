@@ -11,7 +11,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | World | Seeded maps, five biomes, three settlement sites, `?seed=` reproduction |
 | Zones | Eighteen types, progressive unlocks, brush rotation, demolish, ghost preview, gates, three ages of models |
 | Growth | Build queue, auto-housing, auto-upgrades to Tier 3 that never eat the next age's stock, happiness, pins |
-| Economy | Wood, stone, food, gold, iron, paid placement, storage caps, research multipliers, anti-stall trickle |
+| Economy | Wood, stone, food, gold, iron, paid placement, finite trees and rocks, storage caps, research multipliers, anti-stall trickle |
 | Clock | Dawn, day, dusk, night; three speeds; wave preview |
 | Horde | 22 × 1.5^(n−1) budget, eight unit types, flow-field pathing, three difficulty tiers, a pressure step per campaign act |
 | Defence | Soldiers and archers, towers, walls with towers, gates, centre repair at dawn |
@@ -28,7 +28,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Effects | Ability rings, death bursts, arrow and bolt tracers |
 | Interface | HUD, palette with icons, queue, hero bar, research panel, responsive, touch controls |
 | Site | Landing page, README, Pages live |
-| Engineering | 147 checks — 116 in the browser suite, 31 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
+| Engineering | 151 checks — 116 in the browser suite, 35 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
 
 ## 2. Non-goals
 
@@ -44,7 +44,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
-| 1 | Resource depletion | Trees and rocks are decoration; harvesting does not exhaust them | **Medium** | M |
+| 1 | Campaign comfort | The scripted player clears all fifteen at all three tiers with the centre barely touched. The curve is survivable for a player who defends before it grows | **Medium** | M |
 | 2 | Market decision | The zone produces gold; there is no trade choice | **Medium** | M |
 | 3 | Kill objectives on Easy | Fewer enemies spawn, so the night runs longer to reach the count: mission 13 clears on day 9 at Easy against day 7 at Normal | **Low** | S |
 | 4 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
@@ -69,15 +69,17 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Campaign tension | Fixed: act pressure, a smaller dawn repair, and a finale that asks for the third age |
 | Hold objectives | Fixed: read at first light, before the repair |
 | Events | Done: refugees, an envoy and a trader, sharing the draft panel |
+| Resource depletion | Done: trees and rocks are finite, gold and iron are seams |
 
 ## 4. Order of work
 
 | Step | Item | Why here |
 |---|---|---|
-| 1 | Resource depletion, market decision | The two systems that make the map and the economy finite |
-| 2 | Kill objectives on Easy | One number in one objective |
-| 3 | Migration, weather, lairs | Depth once the above hold |
-| 4 | Foot-slide, quota, repo weight | Housekeeping |
+| 1 | Campaign comfort | The largest remaining balance question, and the one a player feels |
+| 2 | Market decision | The last system that would make the economy finite |
+| 3 | Kill objectives on Easy | One number in one objective |
+| 4 | Migration, weather, lairs | Depth once the above hold |
+| 5 | Foot-slide, quota, repo weight | Housekeeping |
 
 ## 5. Constraints
 
