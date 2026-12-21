@@ -30,6 +30,7 @@ start of a fresh session.
 | Assets | 93 MB, release gate 60 MB |
 | Difficulty | Three tiers — easy, normal, hard |
 | Campaign playthrough | 15 of 15 missions won on all three tiers |
+| Character appearance | Confirmed on screen at `v0.8.1`: heads, faces and hair |
 
 ## Files worth knowing
 
@@ -86,8 +87,7 @@ start of a fresh session.
 
 ## Next
 
-`docs/BACKLOG.md` holds the ranked list. The first is the appearance
-confirmation, which needs a rendered frame and therefore a human: the hair cap is
-in, and whether it reads as hair is a judgement no check can make. The playthrough
-raised three balance items behind it: population growth pace, campaign tension,
-and `hold` objectives.
+`docs/BACKLOG.md` holds the ranked list. Appearance is closed: confirmed on screen
+at `v0.8.1`, with the cause found in the art rather than the code. What is left is
+balance — population growth pace, campaign tension, and `hold` objectives — all
+three raised by the playthrough in `docs/PLAYTEST.md`.

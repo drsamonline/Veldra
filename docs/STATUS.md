@@ -374,6 +374,8 @@ Last updated: 3 December 2026.
 | 279 | The browser suite caught three things the hair cap and paid placement moved: the villager and ranger part counts each rise by one for the cap, three production blocks placed after stepping had already spent their stock on upgrades, and one of those blocks was reading a stopped clock after the centre fell. All three were fixture faults, all three fixed; the suite is 111 of 111 again | Done | `tools/test.mjs` | pushed |
 | 280 | The build stamp carries the version, `v0.8.1 · 2026-12-21`, so a page served from a browser cache is visible on screen rather than looking like an unfixed bug | Done | `play/src/main.js` | pushed |
 
+| 281 | Character appearance confirmed on screen at `v0.8.1`: the villagers carry hair, and the earlier report of bald heads was a cached page from before the fix. The first item on the ranked list is closed | Verified | — | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

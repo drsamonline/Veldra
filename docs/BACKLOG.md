@@ -43,19 +43,18 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
-| 1 | Character appearance | Confirmed on screen as bald. The kit has no hair geometry, so a cap is now built from the skull and the browser suite confirms it is on every villager; one look at a rendered frame settles whether it reads as hair. A page served from cache hides the fix, so the build stamp reads `v0.8.1` | **High** | S |
-| 2 | Population growth pace | 1 person per 6 s while food and housing hold, so both population objectives are met two days before their night limit | **High** | S |
-| 3 | Campaign tension | No mission put the town centre under threat on any tier; the finale is won on day 5 of 8. The campaign curve is gentler than the endless one | **High** | M |
-| 4 | Hold objectives | A `hold` objective reads centre hit points at dawn, and the centre regenerates 12% of its maximum at dawn, so the check is about surviving rather than about damage | **Medium** | S |
-| 5 | Events | Refugee caravans, tribute demands, a rival town | **Medium** | M |
-| 6 | Resource depletion | Trees and rocks are decoration; harvesting does not exhaust them | **Medium** | M |
-| 7 | Market decision | The zone produces gold; there is no trade choice | **Medium** | M |
-| 8 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
-| 9 | Storage quota handling | A full browser store fails silently | **Low** | S |
-| 10 | Migration | People leave for a happier town, not only starve | **Low** | M |
-| 11 | Weather and seasons | Rain cuts vision; winter raises the food cost | **Low** | M |
-| 12 | Beast lairs | Clear by day or absorb an extra unit each night | **Low** | M |
-| 13 | Repo weight | 93 MB of assets; the release gate is 60 MB and close | **Low** | M |
+| 1 | Population growth pace | 1 person per 6 s while food and housing hold, so both population objectives are met two days before their night limit | **High** | S |
+| 2 | Campaign tension | No mission put the town centre under threat on any tier; the finale is won on day 5 of 8. The campaign curve is gentler than the endless one | **High** | M |
+| 3 | Hold objectives | A `hold` objective reads centre hit points at dawn, and the centre regenerates 12% of its maximum at dawn, so the check is about surviving rather than about damage | **Medium** | S |
+| 4 | Events | Refugee caravans, tribute demands, a rival town | **Medium** | M |
+| 5 | Resource depletion | Trees and rocks are decoration; harvesting does not exhaust them | **Medium** | M |
+| 6 | Market decision | The zone produces gold; there is no trade choice | **Medium** | M |
+| 7 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
+| 8 | Storage quota handling | A full browser store fails silently | **Low** | S |
+| 9 | Migration | People leave for a happier town, not only starve | **Low** | M |
+| 10 | Weather and seasons | Rain cuts vision; winter raises the food cost | **Low** | M |
+| 11 | Beast lairs | Clear by day or absorb an extra unit each night | **Low** | M |
+| 12 | Repo weight | 93 MB of assets; the release gate is 60 MB and close | **Low** | M |
 
 ### Closed in this pass
 
@@ -66,19 +65,18 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Difficulty tiers | Done: Easy, Normal and Hard over horde budget and power |
 | Mission playthroughs | Done: fifteen missions, three tiers, `docs/PLAYTEST.md` |
 | Free placement | Found and fixed: the economy was optional |
-| Bald characters | Root cause found: the kit carries no hair. A hair cap is now built from the skull |
+| Character appearance | Confirmed bald on screen, root cause found in the art (no hair geometry in the kit), fixed with a cap cut from the skull, confirmed on screen at `v0.8.1` |
 | Run state leaking between runs | Found and fixed: kills, age and research carried over |
 
 ## 4. Order of work
 
 | Step | Item | Why here |
 |---|---|---|
-| 1 | Character appearance confirmed again | The hair cap is in; one look at a rendered frame settles whether it reads as hair or as a helmet |
-| 2 | Population growth pace, campaign tension | Both found by the playthrough; both change how the campaign reads |
-| 3 | Hold objectives | One number in one check |
-| 4 | Events, depletion, market | The three systems that add decisions rather than content |
-| 5 | Weather, migration, lairs | Depth once the above hold |
-| 6 | Foot-slide, quota, repo weight | Housekeeping |
+| 1 | Population growth pace, campaign tension | Both found by the playthrough; both change how the campaign reads |
+| 2 | Hold objectives | One number in one check |
+| 3 | Events, depletion, market | The three systems that add decisions rather than content |
+| 4 | Weather, migration, lairs | Depth once the above hold |
+| 5 | Foot-slide, quota, repo weight | Housekeeping |
 
 ## 5. Constraints
 
