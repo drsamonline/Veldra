@@ -26,9 +26,9 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Townsfolk | Up to 34 villagers, seeded day wander, night shelter, obstacle avoidance, real jobs |
 | Audio | Ogg Vorbis throughout, positional panning, ambience, hero voice, five music tracks by mood |
 | Effects | Ability rings, death bursts, arrow and bolt tracers |
-| Interface | HUD, palette with icons, queue, hero bar, research panel, responsive, touch controls |
+| Interface | HUD, palette grouped by category with icons, queue, hero bar, research panel, responsive, touch controls |
 | Site | Landing page, README, Pages live |
-| Engineering | 177 checks — 116 in the browser suite, 61 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
+| Engineering | 183 checks — 120 in the browser suite, 63 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
 
 ## 2. Non-goals
 

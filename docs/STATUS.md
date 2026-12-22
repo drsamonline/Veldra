@@ -440,6 +440,10 @@ Last updated: 3 December 2026.
 | 331 | Fixed in the playthrough harness: a population objective added a housing zone every decision, because it counted zones where the game builds houses. A town of fifty-six houses and two lumber camps came out of it | Done | `tools/missions.mjs` | pushed |
 | 332 | Three checks: a camp is refused without its ground, allowed with it, and the rule is skipped in a world with no scenery. Sixty-one headless checks | Done | `tools/headless-checks.mjs` | pushed |
 
+| 333 | The palette reads its categories: every zone has carried `cat` since the first build and the palette listed all eighteen in catalogue order. It is two sections now, Economy and Military, sorted rather than labelled — the catalogue order interleaves the two | Done | `play/src/main.js`, `play/index.html` | pushed |
+| 334 | `rotatable` was the other unread field: R turned anything, including a farm, whose footprint then swapped under the ghost. Only a building that says it turns will turn, a new selection starts square, and the refusal says so | Done | `play/src/main.js` | pushed |
+| 335 | Six checks: the palette is split in two, every entry knows its category, a farm does not turn and a wall does; and headless, every zone declares a category and only a long footprint may turn. 120 in the browser, 63 headless | Done | `tools/test.mjs`, `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
