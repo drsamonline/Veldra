@@ -101,7 +101,7 @@ export function saveCampaign(c) {
   try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* storage unavailable */ }
 }
 
-export function objectiveText(m) {
+export function objectiveText(m, difficultyId = 'normal') {
   const o = m.objective;
   if (o.type === 'survive') return `Survive ${o.nights} night${o.nights > 1 ? 's' : ''}`;
   if (o.type === 'population') return `Reach ${o.value} people${m.hold ? `, held ${m.hold} nights` : ''}`;
@@ -109,9 +109,17 @@ export function objectiveText(m) {
   if (o.type === 'age') return `Reach Age ${o.value}${m.hold ? `, and last ${m.hold} nights` : ''}`;
   if (o.type === 'hold') return `Hold the centre above ${o.value} for ${o.nights} nights`;
   if (o.type === 'stock') return `Stockpile ${o.value} ${o.res}${m.hold ? `, held ${m.hold} nights` : ''}`;
-  if (o.type === 'kills') return `Kill ${o.value} of them`;
+  if (o.type === 'kills') return `Kill ${killTarget(o, difficultyId)} of them`;
   if (o.type === 'hero') return `Take the hero to level ${o.value}`;
   return 'Survive';
+}
+
+// A kill quota is a count of what the night brings, and the tiers bring
+// different amounts. The quota follows the tier's budget, so clearing it takes
+// the same number of nights on all three.
+export function killTarget(o, difficultyId = 'normal') {
+  const mult = { easy: 0.7, normal: 1, hard: 1.35 }[difficultyId] ?? 1;
+  return Math.round(o.value * mult);
 }
 
 // Called at each dawn. Returns true when the mission objective is met.
@@ -134,7 +142,7 @@ export function checkObjective(sim, dawn = null) {
     return sim.dayNumber > o.nights && hp >= o.value;
   }
   if (o.type === 'stock') return (sim.resources[o.res] || 0) >= o.value;
-  if (o.type === 'kills') return (sim.kills || 0) >= o.value;
+  if (o.type === 'kills') return (sim.kills || 0) >= killTarget(o, sim.difficulty);
   if (o.type === 'hero') return sim.heroLevel >= o.value;
   return false;
 }

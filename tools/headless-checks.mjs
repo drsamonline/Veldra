@@ -449,7 +449,29 @@ simMod.initSim({ seed: 99, biome: MAP.biomes.temperate });
     /held 3 nights/.test(missions.objectiveText(kindling)), missions.objectiveText(kindling));
 }
 
-// 15. the dawn repair is smaller than the damage a night can do, and a hold is
+// 15. a kill quota follows the tier that brings the night
+{
+  const missions = await import('../play/src/missions.js');
+  const quota = { value: 70 };
+  const easy = missions.killTarget(quota, 'easy');
+  const normal = missions.killTarget(quota, 'normal');
+  const hard = missions.killTarget(quota, 'hard');
+  check('a kill quota follows the tier', easy < normal && hard > normal,
+    `${easy} / ${normal} / ${hard}`);
+
+  freshWorld();
+  simMod.initSim({ seed: 101, biome: MAP.biomes.temperate, difficulty: 'easy' });
+  const sim = simMod.sim;
+  sim.mission = missions.MISSIONS.find((m) => m.id === 13);
+  sim.dayNumber = 12;
+  sim.kills = 60;
+  const easyMet = missions.checkObjective(sim);
+  sim.difficulty = 'hard';
+  const hardMet = missions.checkObjective(sim);
+  check('sixty kills clears the quota on Easy but not on Hard', easyMet && !hardMet);
+}
+
+// 16. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

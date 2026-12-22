@@ -166,7 +166,7 @@ function askMission(campaign) {
       return header + `<button class="rcard${locked ? ' locked' : ''}${done ? ' done' : ''}" data-id="${mi.id}" ${locked ? 'disabled' : ''}>
         <span class="branch" style="color:#d89a4e">mission ${mi.id}</span>
         <span class="rname">${mi.name}</span>
-        <span class="rdesc">${objectiveText(mi)}</span>
+        <span class="rdesc">${objectiveText(mi, tier)}</span>
         <span class="story">${mi.story || ''}</span>
       </button>`;
     }).join('');
@@ -199,7 +199,7 @@ function onMissionComplete(mission, campaign) {
   audio.playJingle('music/victory');
   el('victory-sub').textContent = next ? `Mission ${next.id} unlocked: ${next.name}` : 'That is the campaign.';
   el('victory-next').style.display = next ? '' : 'none';
-  el('victory-next-desc').textContent = next ? objectiveText(next) : '';
+  el('victory-next-desc').textContent = next ? objectiveText(next, sim.difficulty) : '';
   el('victory-next').onclick = () => { location.search = next ? `?mission=${next.id}` : '?free=1'; };
   el('victory-free').onclick = () => {
     el('victory').classList.remove('shown');

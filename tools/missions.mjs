@@ -24,7 +24,7 @@ const THREE = await import('three');
 const world = await import('../play/src/world.js');
 const simMod = await import('../play/src/sim.js');
 const heroMod = await import('../play/src/hero.js');
-const { MISSIONS, actFor } = await import('../play/src/missions.js');
+const { MISSIONS, actFor, killTarget } = await import('../play/src/missions.js');
 const { eventDef, resolveEvent } = await import('../play/src/events.js');
 const { MAP, ZONES, DIFFICULTY, AGE2, AGE3 } = await import('../play/src/config.js');
 
@@ -401,7 +401,11 @@ function play(mission, opts) {
   return {
     id: mission ? mission.id : 'free',
     name: mission ? mission.name : 'Free play',
-    objective: mission ? `${mission.objective.type}${mission.objective.value ? ` ${mission.objective.value}` : ''}` : 'endless',
+    objective: mission
+      ? `${mission.objective.type}${mission.objective.value
+        ? ` ${mission.objective.type === 'kills' ? killTarget(mission.objective, opts.difficulty) : mission.objective.value}`
+        : ''}`
+      : 'endless',
     nights: mission ? mission.nights : null,
     outcome,
     day: sim.dayNumber,

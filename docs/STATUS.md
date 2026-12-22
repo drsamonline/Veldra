@@ -405,6 +405,9 @@ Last updated: 3 December 2026.
 | 304 | Replayed: fifteen of fifteen at Easy and Normal, thirteen of fifteen at Hard, which loses Ashfall and The Broken Oath on the night before their hold is satisfied | Verified | `docs/PLAYTEST.md` | pushed |
 | 305 | Two checks for the rule: an objective with a hold is not read before its dawn, and the card text carries it. Forty headless checks | Done | `tools/headless-checks.mjs` | pushed |
 
+| 306 | A kill quota follows the tier that brings the night: 49 on Easy, 70 on Normal, 95 on Hard for the same mission, so clearing it takes the same number of nights on all three. The card and the playthrough table both show the tier's number | Done | `play/src/missions.js`, `play/src/main.js`, `tools/missions.mjs` | pushed |
+| 307 | Two checks: the quota scales with the tier, and sixty kills clears it on Easy but not on Hard. Forty-two headless checks | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

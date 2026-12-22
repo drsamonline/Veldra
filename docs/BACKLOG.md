@@ -28,7 +28,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Effects | Ability rings, death bursts, arrow and bolt tracers |
 | Interface | HUD, palette with icons, queue, hero bar, research panel, responsive, touch controls |
 | Site | Landing page, README, Pages live |
-| Engineering | 156 checks — 116 in the browser suite, 40 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
+| Engineering | 158 checks — 116 in the browser suite, 42 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
 
 ## 2. Non-goals
 
@@ -44,13 +44,12 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
-| 1 | Kill objectives on Easy | Fewer enemies spawn, so the night runs longer to reach the count: mission 13 clears on day 9 at Easy against day 7 at Normal | **Low** | S |
-| 2 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
-| 3 | Storage quota handling | A full browser store fails silently | **Low** | S |
-| 4 | Migration | People leave for a happier town, not only starve | **Low** | M |
-| 5 | Weather and seasons | Rain cuts vision; winter raises the food cost | **Low** | M |
-| 6 | Beast lairs | Clear by day or absorb an extra unit each night | **Low** | M |
-| 7 | Repo weight | 93 MB of assets; the release gate is 60 MB and close | **Low** | M |
+| 1 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
+| 2 | Storage quota handling | A full browser store fails silently | **Low** | S |
+| 3 | Migration | People leave for a happier town, not only starve | **Low** | M |
+| 4 | Weather and seasons | Rain cuts vision; winter raises the food cost | **Low** | M |
+| 5 | Beast lairs | Clear by day or absorb an extra unit each night | **Low** | M |
+| 6 | Repo weight | 93 MB of assets; the release gate is 60 MB and close | **Low** | M |
 
 ### Closed in this pass
 
@@ -70,6 +69,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Resource depletion | Done: trees and rocks are finite, gold and iron are seams |
 | Market decision | Done: a market day trades timber, grain or stone for gold |
 | Campaign comfort | Done: six objectives carry a hold, so a build objective no longer ends a mission early |
+| Kill objectives on Easy | Done: the quota follows the tier that brings the night |
 
 ## 4. Order of work
 
@@ -77,9 +77,8 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 |---|---|---|
 | 1 | Campaign comfort | The largest remaining balance question, and the one a player feels |
 | 2 | Market decision | The last system that would make the economy finite |
-| 1 | Kill objectives on Easy | One number in one objective |
-| 2 | Migration, weather, lairs | Depth once the above hold |
-| 3 | Foot-slide, quota, repo weight | Housekeeping |
+| 1 | Migration, weather, lairs | Depth, and the last of the three content items |
+| 2 | Foot-slide, quota, repo weight | Housekeeping |
 
 ## 5. Constraints
 
