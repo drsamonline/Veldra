@@ -506,6 +506,21 @@ async function main() {
     check('villager parts merged', parts.peasant <= 7, `${parts.peasant} skinned parts`);
     check('ranger parts merged', parts.ranger <= 8, `${parts.ranger} skinned parts`);
 
+    const sprites = await page.evaluate(async () => {
+      const w = await import('./src/world.js');
+      const loaded = [...w.state.fxTex.keys()];
+      w.startSnow();
+      const snow = w.state.snow;
+      return {
+        listed: w.FX_TEXTURES.length,
+        loaded,
+        snowPoints: snow ? snow.pts.geometry.attributes.position.count : 0,
+      };
+    });
+    check('every effect sprite loads', sprites.loaded.length === sprites.listed,
+      `${sprites.loaded.length} of ${sprites.listed}`);
+    check('the snow cloud is built', sprites.snowPoints >= 300, `${sprites.snowPoints} flakes`);
+
     const heads = await page.evaluate(async () => {
       const w = await import('./src/world.js');
       const out = {};
