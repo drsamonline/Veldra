@@ -6,6 +6,10 @@ The pack arrived as eight 7z volumes, 752 MB compressed, 827 MB unpacked: 1982 i
 four top-level categories. This is what it holds, what was taken into the repository, and
 what each taken texture does in the game.
 
+The whole pack lives in the asset library, not here: `drsamonline/GAMEASSETS` at
+`kits/texture-pack-fx/`, with a manifest and a SHA-256 for every file. This repository
+carries only the ten sprites the game loads.
+
 ## 1. What the pack holds
 
 | Category | Images | Weight | Contents |
@@ -76,4 +80,5 @@ before, so a missing texture costs a look rather than a run.
 | Concatenate the volumes | `cat Texture_Pack.7z.00{1..8} > textures.7z` |
 | Unpack | `py7zr` `extractall` — the archive is a split 7z, so the volumes must be joined first |
 | The ten sprites | `play/assets/textures/fx/` |
+| The whole pack | `drsamonline/GAMEASSETS`, `kits/texture-pack-fx/files/` — 1983 files, 827 MB |
 | The set is checked | `node tools/headless-checks.mjs` — every listed sprite must exist and the set must stay under half a megabyte |

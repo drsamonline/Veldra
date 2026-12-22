@@ -52,6 +52,7 @@ start of a fresh session.
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `docs/PLAYTEST.md` | Campaign results, tier comparison, findings |
 | `docs/TEXTURES.md` | The texture pack, what was taken, and why the rest was not |
+| The asset library | `drsamonline/GAMEASSETS` holds every kit whole; this repository carries only what the game loads |
 | `play/src/world.js` — `buildHairCap` | Hair, cut from the skull, because the kit has none |
 | `docs/PLAYTEST.md` | The campaign as played, per tier |
 | `docs/BACKLOG.md` | open work ranked by severity and effort |
