@@ -441,9 +441,25 @@ export function zoneDims(type, rot = 0) {
   return rot % 2 ? [h, w] : [w, h];
 }
 
+// A zone that names what it needs needs that thing in reach. The catalogue has
+// said `needs: forest` and `needs: rock` since the first build and nothing read
+// it, so a camp could stand on bare ground and produce nothing with no
+// explanation.
+export function needsMet(type, cx, cz) {
+  const z = ZONES[type];
+  const need = z && z.needs;
+  if (!need) return true;
+  if (!state.nodes || !state.nodes.length) return true;   // headless run
+  const kind = need === 'forest' ? 'tree' : 'rock';
+  const [w, h] = zoneDims(type, 0);
+  const p = cellCentre(cx + w / 2 - 0.5, cz + h / 2 - 0.5);
+  return nodesNear(p.x, p.z, HARVEST.radius, kind).length > 0;
+}
+
 export function canPlace(type, cx, cz, rot = 0) {
   const z = ZONES[type];
   if (!z) return false;
+  if (!needsMet(type, cx, cz)) return false;
   const [w, h] = zoneDims(type, rot);
   if (cx < 0 || cz < 0 || cx + w > N || cz + h > N) return false;
   for (let zz = cz; zz < cz + h; zz++) {
@@ -524,6 +540,10 @@ export function placeAtCell(type, cx, cz, rot = 0) {
   if (!z) return null;
   if (!zoneUnlocked(type)) { message(`Locked: ${unlockText(type)}`, 'warn'); return null; }
   const [w, h] = zoneDims(type, rot);
+  if (!needsMet(type, cx, cz)) {
+    message(`A ${z.label} needs ${z.needs === 'forest' ? 'trees' : 'rock'} in reach`, 'warn');
+    return null;
+  }
   if (!canPlace(type, cx, cz, rot)) { message('Not enough clear ground there', 'warn'); return null; }
 
   if (chargeBuilds) {

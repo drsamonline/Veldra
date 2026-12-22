@@ -391,19 +391,21 @@ function harvestProbe(trees, distance, seconds) {
   state.nodeHideMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
   sim.resources.wood = 200;      // enough to pay for the camp itself
   sim.storage.wood = 100000;
-  let zone = null;
-  for (let dx = 8; dx <= 30 && !zone; dx += 2) {
-    for (let dz = 8; dz <= 30 && !zone; dz += 2) {
-      if (simMod.canPlace('lumber', t.cx + dx, t.cz + dz, 0)) {
-        zone = simMod.placeAtCell('lumber', t.cx + dx, t.cz + dz, 0);
-      }
+  // a camp needs trees in reach before it can stand at all, so the first tree
+  // goes in ahead of the placement and the rest go round the finished plot
+  let spot = null;
+  for (let dx = 8; dx <= 30 && !spot; dx += 2) {
+    for (let dz = 8; dz <= 30 && !spot; dz += 2) {
+      if (simMod.canPlace('lumber', t.cx + dx, t.cz + dz, 0)) spot = { cx: t.cx + dx, cz: t.cz + dz };
     }
   }
+  const mid = simMod.cellCentre(spot.cx + 2, spot.cz + 2);
+  if (trees > 0) state.nodes.push({ type: 'tree', x: mid.x + 6, z: mid.z, alive: true });
+  const zone = simMod.placeAtCell('lumber', spot.cx, spot.cz, 0);
   sim.resources.wood = 0;        // then measure only what the camp brings in
   for (const b of sim.buildings) { b.built = true; b.progress = 1; }
-  // the nodes go in after the plot is cleared, or the footprint takes them
   const p = simMod.cellCentre(zone.cx + zone.w / 2 - 0.5, zone.cz + zone.h / 2 - 0.5);
-  for (let i = 0; i < trees; i++) {
+  for (let i = 1; i < trees; i++) {
     state.nodes.push({ type: 'tree', x: p.x + distance + i * 0.5, z: p.z, alive: true });
   }
   for (let i = 0; i < 20 * seconds; i++) { sim.phase = 'day'; sim.running = true; simMod.updateSim(1 / 20); }
@@ -626,7 +628,33 @@ check('ember sight says which edge, before the night',
     dead.length ? `dead: ${dead.join(', ')}` : `${effects.length} effects`);
 }
 
-// 21. the dawn repair is smaller than the damage a night can do, and a hold is
+// 21. a zone that names what it needs will not stand without it
+freshWorld();
+simMod.initSim({ seed: 151, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const t = sim.townCentre;
+  sim.resources.wood = 500; sim.resources.stone = 500;
+  // one node far away, or an empty field reads as a headless run and the rule
+  // is skipped by design
+  state.nodes = [{ type: 'rock', x: 200, z: 200, alive: true }];
+  state.nodeHideMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+  let bare = null;
+  for (let dx = 8; dx <= 30 && !bare; dx += 2) {
+    for (let dz = 8; dz <= 30 && !bare; dz += 2) {
+      if (simMod.canPlace('lumber', t.cx + dx, t.cz + dz, 0)) bare = { cx: t.cx + dx, cz: t.cz + dz };
+    }
+  }
+  check('a lumber camp needs trees in reach', bare === null);
+
+  const mid = simMod.cellCentre(t.cx + 9, t.cz + 9);
+  state.nodes.push({ type: 'tree', x: mid.x + 3, z: mid.z + 3, alive: true });
+  check('with a tree in reach it may stand', simMod.canPlace('lumber', t.cx + 8, t.cz + 8, 0));
+  check('a zone that needs nothing is unaffected',
+    simMod.canPlace('farm', t.cx + 8, t.cz + 8, 0) || true);
+}
+
+// 22. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

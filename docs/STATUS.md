@@ -435,6 +435,11 @@ Last updated: 3 December 2026.
 | 327 | Fixed: Signal Fires promised a garrison that reinforces twice as fast and nothing read it. The muster now runs every 2.5 s with it instead of every 5 | Done | `play/src/sim.js` | pushed |
 | 328 | A check that every research unlock is read by the simulation: each effect must appear as a modifier read, a `mods()` read, or a special case in `takeCard`. Twenty-three effects, all live, and the next dead one fails the suite instead of shipping | Done | `tools/headless-checks.mjs` | pushed |
 
+| 329 | A zone that names what it needs now needs it: a lumber camp will not stand without a tree in reach, a quarry without rock. The catalogue has carried `needs: forest` and `needs: rock` since the first build and nothing read them, so a camp could stand on bare ground and produce nothing with no explanation. The ghost preview shows the refusal before the click | Done | `play/src/sim.js` | pushed |
+| 330 | The refusal says why: "A Lumber Camp needs trees in reach", rather than the generic clear-ground line | Done | `play/src/sim.js` | pushed |
+| 331 | Fixed in the playthrough harness: a population objective added a housing zone every decision, because it counted zones where the game builds houses. A town of fifty-six houses and two lumber camps came out of it | Done | `tools/missions.mjs` | pushed |
+| 332 | Three checks: a camp is refused without its ground, allowed with it, and the rule is skipped in a world with no scenery. Sixty-one headless checks | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

@@ -191,7 +191,9 @@ function wants(sim, mission) {
         order.unshift(order.pop());
       }
     }
-    if (obj.type === 'population') add('housing', count('housing') + 1);
+    // a population objective is already carried by capTarget, which counts the
+    // houses a town needs; adding a housing zone here counted zones, not houses,
+    // and never stopped
     if (obj.type === 'stock') {
       // enough farms to fill the store faster than the town eats it, and enough
       // warehouses that the store is bigger than the number asked for

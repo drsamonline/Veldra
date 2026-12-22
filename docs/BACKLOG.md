@@ -9,7 +9,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Area | Delivered |
 |---|---|
 | World | Seeded maps, five biomes, three settlement sites, `?seed=` reproduction |
-| Zones | Eighteen types, progressive unlocks, brush rotation, demolish, ghost preview, gates, three ages of models |
+| Zones | Eighteen types, progressive unlocks, a zone needs its ground before it will stand, brush rotation, demolish, ghost preview, gates, three ages of models |
 | Growth | Build queue, auto-housing, auto-upgrades to Tier 3 that never eat the next age's stock, happiness, pins |
 | Economy | Wood, stone, food, gold, iron, paid placement, finite trees and rocks, storage caps, research multipliers, anti-stall trickle |
 | Clock | Dawn, day, dusk, night; three speeds; wave preview; four-day seasons and rain |
@@ -28,7 +28,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Effects | Ability rings, death bursts, arrow and bolt tracers |
 | Interface | HUD, palette with icons, queue, hero bar, research panel, responsive, touch controls |
 | Site | Landing page, README, Pages live |
-| Engineering | 174 checks — 116 in the browser suite, 58 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
+| Engineering | 177 checks — 116 in the browser suite, 61 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
 
 ## 2. Non-goals
 
