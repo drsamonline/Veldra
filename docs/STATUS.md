@@ -400,6 +400,11 @@ Last updated: 3 December 2026.
 | 300 | Fixed: an event that gives a resource clamped the stock down when it already sat above the storage cap, so selling timber could cost gold. A trade now never takes anything away | Done | `play/src/events.js` | pushed |
 | 301 | Two checks: a market day never rolls without a market, and a trade moves the stock it says it does. Thirty-eight headless checks | Done | `tools/headless-checks.mjs` | pushed |
 
+| 302 | Campaign comfort: an objective can carry a `hold`, the number of dawns the town must live through before the objective is read at all. Six missions carry one — Kindling, Timber and Nail, Ashfall, Eclipse, The Broken Oath and City of Walls — so a town that raises its walls in two days still has to hold them for the rest of the mission | Done | `play/src/missions.js` | pushed |
+| 303 | The card says what the hold is: "Reach 30 people, held 3 nights". Without it the objective reads as met while the mission continues | Done | `play/src/missions.js` | pushed |
+| 304 | Replayed: fifteen of fifteen at Easy and Normal, thirteen of fifteen at Hard, which loses Ashfall and The Broken Oath on the night before their hold is satisfied | Verified | `docs/PLAYTEST.md` | pushed |
+| 305 | Two checks for the rule: an objective with a hold is not read before its dawn, and the card text carries it. Forty headless checks | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

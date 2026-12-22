@@ -73,7 +73,7 @@ scripted player clears all three. See finding 9.
 | 7 | A `hold` objective read centre hit points after the dawn repair, so it measured survival rather than damage | Medium | Fixed: read at first light, before anything is repaired |
 | 8 | Trees and rocks were decoration: a lumber camp produced at full rate forever, wherever it stood | Medium | Fixed: harvesting draws on the nodes in reach, and the ground runs out |
 | 11 | The market produced gold and asked nothing of the player | Medium | Fixed: a market day trades timber, grain or stone for gold |
-| 9 | The scripted player now clears all fifteen at all three tiers with the centre barely touched. The campaign curve is survivable for a player who defends before it grows | Medium | Open: `docs/BACKLOG.md` |
+| 9 | The scripted player cleared all fifteen at all three tiers with the centre barely touched, and six objectives were met two to five days before their night limit | Medium | Fixed: six objectives carry a `hold`, and Hard now loses two missions |
 | 10 | Kill objectives are cheaper on Easy, because fewer enemies spawn and the night runs longer to reach the count | Low | Open |
 
 ## 5. Reproduction

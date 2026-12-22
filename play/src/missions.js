@@ -12,16 +12,19 @@ export const MISSIONS = [
     story: 'Survivors arrive faster than houses go up. Thirty people need roofs before the next moon.',
     epilogue: 'Thirty hearths. Veldra is no longer a camp.',
     brief: 'Three nights. Thirty people. Housing and food before walls.',
+    hold: 3,
     objective: { type: 'population', value: 30 } },
   { id: 3, name: 'Timber and Nail', nights: 4, biome: 'boreal',
     story: 'The northern wood gives good timber and little else. A palisade is the cheapest promise a town can make.',
     epilogue: 'Ten spans of wall, and the promise held through the night.',
     brief: 'Thick timber, thin harvest. Raise ten wall segments and hold them.',
+    hold: 3,
     objective: { type: 'walls', value: 10 } },
   { id: 4, name: 'Ashfall', nights: 5, biome: 'arid',
     story: 'Rain has not come to the ash plains in two years. Water is carried here, not found.',
     epilogue: 'Forty-five mouths, and still enough to drink.',
     brief: 'Little wood, plenty of stone. Forty-five people under an open sky.',
+    hold: 4,
     objective: { type: 'population', value: 45 } },
   { id: 5, name: 'The Long Watch', nights: 8, biome: 'temperate',
     story: 'The old charter names Veldra a town of the realm. Signing it means standing behind a name.',
@@ -37,6 +40,7 @@ export const MISSIONS = [
     story: 'A shadow crosses the sun and does not move on. Store what can be stored.',
     epilogue: 'Eight hundred measures set aside, and the light returns.',
     brief: 'A long dark is coming. Put eight hundred food behind the walls first.',
+    hold: 4,
     objective: { type: 'stock', res: 'food', value: 800 } },
   { id: 8, name: 'Two Fronts', nights: 7, biome: 'boreal',
     story: 'They come from the treeline and from the water, and the wall cannot be everywhere at once.',
@@ -57,6 +61,7 @@ export const MISSIONS = [
     story: 'A rival town broke its oath and left its people on the road. They are coming here.',
     epilogue: 'Sixty under one roof, and no oath broken.',
     brief: 'Open country and room to grow. Sixty people before the sixth dawn.',
+    hold: 6,
     objective: { type: 'population', value: 60 } },
   { id: 12, name: 'Siege of the Hearth', nights: 7, biome: 'temperate',
     story: 'No ground to trade, no wall to fall back to. Only the centre, and what stands around it.',
@@ -72,6 +77,7 @@ export const MISSIONS = [
     story: 'Veldra has outgrown its palisade. A city needs a wall, and a wall needs a city behind it.',
     epilogue: 'Twenty spans across eight nights. It is a city now.',
     brief: 'Fourteen segments of wall, and eight nights behind them.',
+    hold: 6,
     objective: { type: 'walls', value: 14 } },
   { id: 15, name: 'Dawn', nights: 9, biome: 'temperate',
     story: 'The last night of the long dark. Everything Veldra has built is on the line.',
@@ -98,11 +104,11 @@ export function saveCampaign(c) {
 export function objectiveText(m) {
   const o = m.objective;
   if (o.type === 'survive') return `Survive ${o.nights} night${o.nights > 1 ? 's' : ''}`;
-  if (o.type === 'population') return `Reach ${o.value} people`;
-  if (o.type === 'walls') return `Build ${o.value} wall segments`;
-  if (o.type === 'age') return `Reach Age ${o.value}`;
+  if (o.type === 'population') return `Reach ${o.value} people${m.hold ? `, held ${m.hold} nights` : ''}`;
+  if (o.type === 'walls') return `Build ${o.value} wall segments${m.hold ? `, held ${m.hold} nights` : ''}`;
+  if (o.type === 'age') return `Reach Age ${o.value}${m.hold ? `, and last ${m.hold} nights` : ''}`;
   if (o.type === 'hold') return `Hold the centre above ${o.value} for ${o.nights} nights`;
-  if (o.type === 'stock') return `Stockpile ${o.value} ${o.res}`;
+  if (o.type === 'stock') return `Stockpile ${o.value} ${o.res}${m.hold ? `, held ${m.hold} nights` : ''}`;
   if (o.type === 'kills') return `Kill ${o.value} of them`;
   if (o.type === 'hero') return `Take the hero to level ${o.value}`;
   return 'Survive';
@@ -112,6 +118,10 @@ export function objectiveText(m) {
 export function checkObjective(sim, dawn = null) {
   const m = sim.mission;
   if (!m) return false;
+  // Some objectives are met long before their night limit: ten wall segments go
+  // up in two days. `hold` is the number of dawns the town has to live through
+  // before the objective is even read.
+  if (m.hold && sim.dayNumber <= m.hold) return false;
   const o = m.objective;
   if (o.type === 'survive') return sim.dayNumber > o.nights;
   if (o.type === 'population') return sim.population >= o.value;

@@ -430,7 +430,26 @@ const foundAfter = world.nodesNear(0, 0, 20, 'tree').length;
 check('a worked-out node leaves the world', foundBefore === 1 && foundAfter === 0,
   `${foundBefore} then ${foundAfter}`);
 
-// 14. the dawn repair is smaller than the damage a night can do, and a hold is
+// 14. an objective with a hold is not read before its dawn
+freshWorld();
+simMod.initSim({ seed: 99, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const missions = await import('../play/src/missions.js');
+  const kindling = missions.MISSIONS.find((m) => m.id === 2);
+  sim.mission = kindling;
+  sim.population = 60;                 // the objective itself is long met
+  sim.dayNumber = 2;
+  const early = missions.checkObjective(sim);
+  sim.dayNumber = 4;
+  const late = missions.checkObjective(sim);
+  check('a held objective is not read before its dawn', early === false && late === true,
+    `day 2 ${early}, day 4 ${late}`);
+  check('a held objective says so on the card',
+    /held 3 nights/.test(missions.objectiveText(kindling)), missions.objectiveText(kindling));
+}
+
+// 15. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',
