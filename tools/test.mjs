@@ -398,6 +398,8 @@ async function main() {
       const set = (id) => { s.mission = M.MISSIONS.find((m) => m.id === id); };
       const out = { count: M.MISSIONS.length };
       set(1); s.dayNumber = 3; out.survive = M.checkObjective(s);
+      // past every mission's hold, or a held objective is not read at all
+      s.dayNumber = 12;
       set(2); s.population = 30; out.population = M.checkObjective(s);
       set(3); out.walls = M.checkObjective(s);
       set(5); s.age = 2; out.age = M.checkObjective(s);
