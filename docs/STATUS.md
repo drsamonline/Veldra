@@ -432,6 +432,9 @@ Last updated: 3 December 2026.
 | 325 | Fixed: Ember Sight promised the spawn edge at dusk and never showed one — the edge was rolled when the wave spawned. The edge is decided at dusk now, so the research tells the truth and the night keeps it | Done | `play/src/sim.js` | pushed |
 | 326 | Five checks: no boss on an ordinary night, one on the fifth, one on the tenth, the edge decided at dusk, and Ember Sight naming it before the night. Fifty-seven headless checks | Done | `tools/headless-checks.mjs` | pushed |
 
+| 327 | Fixed: Signal Fires promised a garrison that reinforces twice as fast and nothing read it. The muster now runs every 2.5 s with it instead of every 5 | Done | `play/src/sim.js` | pushed |
+| 328 | A check that every research unlock is read by the simulation: each effect must appear as a modifier read, a `mods()` read, or a special case in `takeCard`. Twenty-three effects, all live, and the next dead one fails the suite instead of shipping | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

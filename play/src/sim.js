@@ -1351,7 +1351,8 @@ export function updateSim(dt) {
   } else {
     stepCombat(scaled);
     garrisonTimer += scaled;
-    if (garrisonTimer >= 5) { garrisonTimer = 0; maintainGarrison(); }
+    // Signal Fires doubles how often the garrison is mustered.
+    if (garrisonTimer >= (mods().signalFires ? 2.5 : 5)) { garrisonTimer = 0; maintainGarrison(); }
   }
 
   const darkness = sim.phase === 'night' ? 1

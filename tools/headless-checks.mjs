@@ -614,7 +614,19 @@ check('the edge is decided at dusk', Number.isInteger(seen.edge));
 check('ember sight says which edge, before the night',
   /They will come from the/.test(seen.said), seen.said.slice(0, 60));
 
-// 20. the dawn repair is smaller than the damage a night can do, and a hold is
+// 20. every research unlock does something
+{
+  const { readFile } = await import('node:fs/promises');
+  const cfg = await readFile(new URL('../play/src/config.js', import.meta.url), 'utf8');
+  const sim = await readFile(new URL('../play/src/sim.js', import.meta.url), 'utf8');
+  const effects = [...new Set([...cfg.matchAll(/effect: '([a-zA-Z]+)'/g)].map((m) => m[1]))];
+  const dead = effects.filter((e) => !sim.includes(`m.${e}`)
+    && !sim.includes(`mods().${e}`) && !sim.includes(`r.effect === '${e}'`));
+  check('every research unlock is read by the simulation', dead.length === 0,
+    dead.length ? `dead: ${dead.join(', ')}` : `${effects.length} effects`);
+}
+
+// 21. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',
