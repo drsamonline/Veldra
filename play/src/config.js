@@ -216,6 +216,7 @@ export const HORDE = {
   campaignGrowth: 1.4, // missions end on an objective, so the curve is read in fewer nights
   // each night makes the horde itself tougher, not just more numerous
   powerPerNight: 0.09,
+  bossNight: 5,         // a boss arrives on every fifth night
   units: {
     raider: { name: 'Raider', cost: 6, hp: 30, damage: 6, speed: 3.6, model: 'Wolf', height: 1.9, unlock: 1, colour: 0x8a4a4a },
     swarm:  { name: 'Swarm',  cost: 3, hp: 15, damage: 3, speed: 5.5, model: 'Fox', height: 1.2, unlock: 2, colour: 0x8a6a4a },
@@ -226,6 +227,9 @@ export const HORDE = {
     puglin: { name: 'Puglin', cost: 12, hp: 60, damage: 9, speed: 3.2, model: 'mon_Puglin', height: 2.0, unlock: 3, colour: 0x6a8a4a },
     bones:  { name: 'Bones',  cost: 9, hp: 45, damage: 7, speed: 3.4, model: 'Skeleton_Warrior', height: 2.0, unlock: 3, colour: 0xd8d0b8 },
     wraith: { name: 'Wraith', cost: 14, hp: 55, damage: 11, speed: 3.8, model: 'Skeleton_Mage', height: 2.1, unlock: 4, colour: 0x9ac0d8 },
+    // A knight that went over. It is not bought out of the night's budget: one
+    // arrives on its own cadence and the night is about it.
+    boss:   { name: 'The Knight', cost: 0, hp: 420, damage: 22, speed: 2.2, model: 'Knight', height: 2.6, unlock: 99, colour: 0x3a3a4a, boss: true },
   },
 };
 

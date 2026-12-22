@@ -13,11 +13,11 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Growth | Build queue, auto-housing, auto-upgrades to Tier 3 that never eat the next age's stock, happiness, pins |
 | Economy | Wood, stone, food, gold, iron, paid placement, finite trees and rocks, storage caps, research multipliers, anti-stall trickle |
 | Clock | Dawn, day, dusk, night; three speeds; wave preview; four-day seasons and rain |
-| Horde | 22 × 1.5^(n−1) budget, eight unit types, flow-field pathing, three difficulty tiers, a pressure step per campaign act |
+| Horde | 22 × 1.5^(n−1) budget, nine unit types, a boss on every fifth night, flow-field pathing, three difficulty tiers, a pressure step per campaign act |
 | Defence | Soldiers and archers, towers, walls with towers, gates, centre repair at dawn |
 | Hero | Three classes, twelve abilities, auto-attack, aggro, levels, death and revival |
 | Exploration | Fourteen sites across four reward types, each with a real prop |
-| Research | 24 unlocks, dawn draft, Charter guaranteed once the centre is ready |
+| Research | 24 unlocks, dawn draft, Charter guaranteed once the centre is ready, every effect live |
 | Ages | Three ages, timber to stone to castle, every mesh refreshed on advance |
 | Campaign | Fifteen missions, four acts with title cards, eight objective types, Free play; the finale asks for the third age; a pressure step per act; all fifteen replayed on three tiers, `docs/PLAYTEST.md` |
 | Events | Four dawn events — refugees, an envoy, a trader, a market day — seeded, sharing the draft panel |
@@ -28,7 +28,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Effects | Ability rings, death bursts, arrow and bolt tracers |
 | Interface | HUD, palette with icons, queue, hero bar, research panel, responsive, touch controls |
 | Site | Landing page, README, Pages live |
-| Engineering | 168 checks — 116 in the browser suite, 52 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
+| Engineering | 173 checks — 116 in the browser suite, 57 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
 
 ## 2. Non-goals
 

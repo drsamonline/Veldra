@@ -427,6 +427,11 @@ Last updated: 3 December 2026.
 | 321 | Every glTF is written minified, which takes the JSON from 41.6 MB to 38.2 MB without touching a byte of geometry | Done | `play/assets/models/` | pushed |
 | 322 | The repository stands at 78 MB against a 60 MB release gate, down from 93 MB. What is left is geometry: 99 glTF files carry their buffers as base64, which is a third larger than the binary it encodes, and Draco would cut the meshes themselves | Open | — | pushed |
 
+| 323 | A boss on every fifth night: a knight that went over, 420 hit points and 22 damage, arriving outside the night's budget with its own line. It gives the late nights a centre of gravity and gives Siege Bolts something to be about | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 324 | Fixed: Siege Bolts listed `cyclop`, `scolitex` and `boss` among the units it triples damage against, and only `brute` of those existed. The list is now the two units that are actually large | Done | `play/src/sim.js` | pushed |
+| 325 | Fixed: Ember Sight promised the spawn edge at dusk and never showed one — the edge was rolled when the wave spawned. The edge is decided at dusk now, so the research tells the truth and the night keeps it | Done | `play/src/sim.js` | pushed |
+| 326 | Five checks: no boss on an ordinary night, one on the fifth, one on the tenth, the edge decided at dusk, and Ember Sight naming it before the night. Fifty-seven headless checks | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

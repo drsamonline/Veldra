@@ -583,7 +583,38 @@ simMod.initSim({ seed: 132, biome: MAP.biomes.temperate });
     sim.messages.some((m) => /lair is cleared/.test(m.text)));
 }
 
-// 19. the dawn repair is smaller than the damage a night can do, and a hold is
+// 19. a boss arrives on its own cadence, and the edge is known before the night
+function nightAt(n, opts = {}) {
+  freshWorld();
+  simMod.initSim({ seed: 141, biome: MAP.biomes.temperate, difficulty: 'normal' });
+  const sim = simMod.sim;
+  sim.waveNumber = n - 1;
+  if (opts.ember) sim.research.push('ember_sight');
+  sim.phase = 'dusk';
+  simMod.setPhase('dusk');
+  const edge = sim.nextEdge;
+  sim.phase = 'night';
+  sim.waveSpawnedThisNight = false;
+  simMod.setPhase('night');
+  return {
+    bosses: sim.enemies.filter((e) => e.key === 'boss').length,
+    edge,
+    said: sim.messages.map((m) => m.text).join(' | '),
+  };
+}
+const plain = nightAt(4);
+const fifth = nightAt(5);
+const tenth = nightAt(10);
+check('no boss on an ordinary night', plain.bosses === 0);
+check('a boss arrives on the fifth night', fifth.bosses === 1);
+check('and again on the tenth', tenth.bosses === 1);
+
+const seen = nightAt(6, { ember: true });
+check('the edge is decided at dusk', Number.isInteger(seen.edge));
+check('ember sight says which edge, before the night',
+  /They will come from the/.test(seen.said), seen.said.slice(0, 60));
+
+// 20. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

@@ -879,7 +879,8 @@ function spawnWave() {
     + Math.round(lairs * LAIRS.budget * difficulty().budget * pressure());
   sim.tribute = 0;   // a bargain covers one night
   const roster = Object.entries(HORDE.units).filter(([, u]) => u.unlock <= n);
-  const edge = Math.floor(sim.rng() * 4);
+  const edge = sim.nextEdge ?? Math.floor(sim.rng() * 4);
+  sim.nextEdge = null;
   audio.play('horde/horde_roar', 0.7);
 
   while (budget > 0) {
@@ -889,6 +890,12 @@ function spawnWave() {
     budget -= u.cost;
     const p = edgePoint(edge);
     sim.enemies.push(makeEnemy(key, u, p.x, p.z));
+  }
+  if (HORDE.bossNight && n % HORDE.bossNight === 0) {
+    const boss = HORDE.units.boss;
+    const p = edgePoint(edge);
+    sim.enemies.push(makeEnemy('boss', boss, p.x, p.z));
+    message(`Night ${n}: something leads them`, 'bad');
   }
   message(`Night ${n}: the horde comes`, 'bad');
   audio.play('time/wave_warning', 0.6);
@@ -1150,7 +1157,7 @@ function stepCombat(dt) {
     }
     if (target) {
       let dmg = ZONES.tower.damage[t.tier] || 15;
-      if (m.siegeBolts && ['brute', 'cyclop', 'scolitex', 'boss'].includes(target.key)) dmg *= 3;
+      if (m.siegeBolts && ['brute', 'boss'].includes(target.key)) dmg *= 3;
       target.hp -= dmg * dt;
       t.boltCd = (t.boltCd || 0) - dt;
       if (t.boltCd <= 0) {
@@ -1220,6 +1227,7 @@ function stepLairs() {
 // ---------------------------------------------------------------- clock
 
 const PHASES = ['dawn', 'day', 'dusk', 'night'];
+const EDGE_NAME = ['north', 'east', 'south', 'west'];
 
 export function phaseLength(p) {
   const base = CLOCK[p] || 60;
@@ -1298,6 +1306,10 @@ export function setPhase(p) {
     if (sim.onDawn) sim.onDawn();
   }
   if (p === 'dusk') {
+    // The edge is decided now, not when the wave spawns, so Ember Sight can
+    // promise something the night will keep.
+    sim.nextEdge = Math.floor(sim.rng() * 4);
+    if (mods().emberSight) message(`They will come from the ${EDGE_NAME[sim.nextEdge]}`, 'warn');
     audio.play('time/dusk_horn', 0.7);
     const next = sim.waveNumber + 1;
     const growth = sim.mission ? HORDE.campaignGrowth : HORDE.growth;

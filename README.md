@@ -53,6 +53,7 @@ You are not the town. You are the one person in it who can fight.
 | **Effects** | Every ability cast throws a ring on the ground, coloured by kind — green heals, blue wards, amber damage · defeated units burst before they topple |
 | **Hero** | **One unit you drive.** Three classes — Warden (ranged control), Bastion (holds a breach), Ember (area denial) — each with **four abilities** on `Q E R F` · auto-attacks the nearest enemy in reach · levels from kills, +12 HP and +2 damage a level · **pulled aggro**: enemies within 13 m break off the town and come for you · revived at dawn |
 | **Campaign** | **Fifteen missions**, each with a briefing and an epilogue, and one objective — survive, reach a population, raise walls, hold the centre, stockpile food, kill a quota, level the hero, reach an age · six of them ask the town to **hold** its objective for a number of nights · clearing one unlocks the next, progress kept in the browser · a pressure step per act, so act four is a siege at any setting · **Free play** for endless survival |
+| **Boss** | **Every fifth night** a knight that went over leads the horde — 420 hit points, outside the night's budget · Siege Bolts triples tower damage against it and against a brute |
 | **Lairs** | **Three beast nests** out on the map, opened one per act, each adding six of horde budget to every night until the hero walks over it · clearing one pays experience |
 | **Weather** | **Four-day seasons**, spring to winter · winter costs half again as much food · **rain** on three dawns in ten, one in eight in winter, and while it falls towers and archers see four fifths of their range and the night is a tenth shorter |
 | **Events** | Four dawns that are not a research card — a **refugee caravan** that trades food for people, an **envoy** that trades a share of the stock for a smaller night, a **trader** who swaps stone or gold, and a **market day** once a market stands · seeded, and the clock waits for the answer |
@@ -96,10 +97,10 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 
 ### Tests
 
-One hundred and sixty-eight checks cover what has broken before. A hundred and sixteen
+One hundred and seventy-three checks cover what has broken before. A hundred and sixteen
 drive the game in a browser: clip and audio loading, zone placement, unlock gating, walls
 finishing, the save round trip including the kill count, every mission objective type,
-villagers staying out of buildings, the event panel, and the hero walking to a tap. Fifty-two
+villagers staying out of buildings, the event panel, and the hero walking to a tap. Fifty-seven
 step the simulation directly in Node: seed reproduction, horde scaling per difficulty tier, the
 price of a zone, a restore that is not charged twice, arrows in the air, a save that
 carries its difficulty, and a hair cap on both grafted heads. They run on every push.
@@ -107,7 +108,7 @@ carries its difficulty, and a hair cap on both grafted heads. They run on every 
 | Command | Runs |
 |---|---|
 | `npm ci` then `npm test` | The browser suite |
-| `npm run check` | The fifty-two simulation checks, about a second |
+| `npm run check` | The fifty-seven simulation checks, about a second |
 | `npm run missions` | A scripted player through all fifteen missions |
 
 `CHROMIUM_PATH` points the browser suite at a browser binary; CI installs one through
