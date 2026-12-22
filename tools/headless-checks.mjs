@@ -553,7 +553,37 @@ simMod.initSim({ seed: 121, biome: MAP.biomes.temperate });
     `${wetNight.toFixed(1)} s against ${dryNight.toFixed(1)} s`);
 }
 
-// 18. the dawn repair is smaller than the damage a night can do, and a hold is
+// 18. beast lairs add a unit to the night until the hero clears them
+function waveWithLairs(alive) {
+  freshWorld();
+  simMod.initSim({ seed: 131, biome: MAP.biomes.temperate, difficulty: 'normal' });
+  const sim = simMod.sim;
+  sim.lairs.forEach((l, i) => { l.alive = i < alive; });
+  sim.waveNumber = 4;
+  sim.phase = 'night';
+  sim.waveSpawnedThisNight = false;
+  simMod.setPhase('night');
+  return sim.enemies.reduce((sum, e) => sum + e.maxHp, 0);
+}
+const nest3 = waveWithLairs(3);
+const nest0 = waveWithLairs(0);
+check('every lair adds to the night', nest3 > nest0,
+  `${Math.round(nest3)} hit points against ${Math.round(nest0)}`);
+
+freshWorld();
+simMod.initSim({ seed: 132, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const heroMod = await import('../play/src/hero.js');
+  heroMod.initHero('bastion', { x: sim.lairs[0].x, z: sim.lairs[0].z });
+  sim.phase = 'day';
+  for (let i = 0; i < 8; i++) { sim.phase = 'day'; sim.running = true; simMod.updateSim(1 / 20); }
+  check('a lair is cleared by standing on it', sim.lairs[0].alive === false);
+  check('a cleared lair is announced',
+    sim.messages.some((m) => /lair is cleared/.test(m.text)));
+}
+
+// 19. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

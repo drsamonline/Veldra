@@ -270,6 +270,16 @@ export const WEATHER = {
   rainNight: 0.9,         // a rainy night is a little shorter
 };
 
+// Beast lairs: nests out on the map that add a unit to every night until the
+// hero walks over them. They cost the map nothing: a ring marks the spot.
+export const LAIRS = {
+  count: 3,
+  minRadius: 32,
+  maxRadius: 62,
+  budget: 6,        // extra horde budget per lair, per night
+  clearRadius: 4,   // how close the hero has to come
+};
+
 export const NODE_DENSITY = { trees: 150, rocks: 55, gold: 14 };
 
 // Harvesting works the ground out. A camp draws from the nodes around it, each

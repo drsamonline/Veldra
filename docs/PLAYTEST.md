@@ -76,6 +76,7 @@ scripted player clears all three. See finding 9.
 | 9 | The scripted player cleared all fifteen at all three tiers with the centre barely touched, and six objectives were met two to five days before their night limit | Medium | Fixed: six objectives carry a `hold`, and Hard now loses two missions |
 | 10 | Kill objectives were cheaper on Easy, because fewer enemies spawned and the night ran longer to reach the count | Low | Fixed: the quota follows the tier — 49, 70, 95 |
 | 12 | The clock had no year in it: every run was the same weather from the first night to the last | Low | Fixed: four-day seasons, winter food, and rain over sight and night length |
+| 13 | Nothing on the map asked the hero to leave the walls | Low | Fixed: three lairs, one per act, each adding to the night until it is cleared |
 
 ## 5. Reproduction
 

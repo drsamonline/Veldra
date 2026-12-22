@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `v0.8.1 · 2026-12-21`, shown bottom left in game |
-| Checks | 165, all passing — 116 in the browser suite, run by CI, and 49 headless, run in the sandbox |
+| Checks | 168, all passing — 116 in the browser suite, run by CI, and 52 headless, run in the sandbox |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -30,6 +30,7 @@ start of a fresh session.
 | Assets | 93 MB, release gate 60 MB |
 | Difficulty | Three tiers — easy, normal, hard |
 | Campaign playthrough | 15 of 15 at Easy and Normal, 12 of 15 at Hard |
+| Lairs | Three nests, opened one per act |
 | Character appearance | Confirmed on screen at `v0.8.1`: heads, faces and hair |
 
 ## Files worth knowing
@@ -46,7 +47,7 @@ start of a fresh session.
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
 | `tools/test.mjs` | 111 browser checks |
-| `tools/headless-checks.mjs` | 49 simulation checks, no browser |
+| `tools/headless-checks.mjs` | 52 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `docs/PLAYTEST.md` | Campaign results, tier comparison, findings |
@@ -91,4 +92,5 @@ start of a fresh session.
 ## Next
 
 `docs/BACKLOG.md` holds the ranked list. Appearance and the three balance items the
-playthrough raised are closed. What is left is beast lairs, and two housekeeping items.
+playthrough raised are closed. What is left is repo weight against the release gate, and one
+animation clamp.

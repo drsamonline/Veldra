@@ -418,6 +418,11 @@ Last updated: 3 December 2026.
 | 314 | Four checks: the year turns every four days, winter costs more food, rain shortens the sight, and a rainy night is shorter. Forty-nine headless checks | Done | `tools/headless-checks.mjs` | pushed |
 | 315 | Replayed: fifteen of fifteen at Easy and Normal, twelve of fifteen at Hard, which loses Ashfall, The Broken Oath and The Gate on the last night of their hold | Verified | `docs/PLAYTEST.md` | pushed |
 
+| 316 | Beast lairs: three nests on the map, drawn from the run's stream, each adding six of horde budget to every night until the hero stands on it. Clearing one pays experience and says so. The campaign opens them by act — one in the first, three from the third — so a first-night tutorial is not a siege | Done | `play/src/sim.js`, `play/src/config.js` | pushed |
+| 317 | A lair costs no asset: the map marks it with the ring the effects module already draws, and the HUD counts nothing new. The lair's own weight is a ring on clear and an experience award | Done | `play/src/sim.js` | pushed |
+| 318 | Four checks: every lair adds to the night, a lair is cleared by standing on it, the clearing is announced, and the difficulty tiers still separate with lairs counted | Done | `tools/headless-checks.mjs` | pushed |
+| 319 | Replayed: fifteen of fifteen at Easy and Normal, twelve of fifteen at Hard. The playthrough harness now walks the hero out to a nest by day, which is what the lairs ask of a player | Verified | `docs/PLAYTEST.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

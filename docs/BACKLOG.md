@@ -28,7 +28,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Effects | Ability rings, death bursts, arrow and bolt tracers |
 | Interface | HUD, palette with icons, queue, hero bar, research panel, responsive, touch controls |
 | Site | Landing page, README, Pages live |
-| Engineering | 165 checks — 116 in the browser suite, 49 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
+| Engineering | 168 checks — 116 in the browser suite, 52 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
 
 ## 2. Non-goals
 
@@ -45,8 +45,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
 | 1 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
-| 2 | 1 | Beast lairs | Clear by day or absorb an extra unit each night | **Low** | M |
-| 2 | Repo weight | 93 MB of assets; the release gate is 60 MB and close | **Low** | M |
+| 2 | 1 | Repo weight | 93 MB of assets; the release gate is 60 MB and close | **Low** | M |
 
 ### Closed in this pass
 
@@ -70,6 +69,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Migration | Done: an unhappy town loses people to the road |
 | Storage quota | Done: a failed save says so |
 | Weather and seasons | Done: four-day seasons, winter food, rain over sight and night length |
+| Beast lairs | Done: three nests, one per act, each adding to the night until the hero clears it |
 
 ## 4. Order of work
 
@@ -77,8 +77,8 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 |---|---|---|
 | 1 | Campaign comfort | The largest remaining balance question, and the one a player feels |
 | 2 | Market decision | The last system that would make the economy finite |
-| 1 | Beast lairs | The last content item |
-| 2 | Foot-slide, repo weight | Housekeeping |
+| 1 | Repo weight | The last release gate: 93 MB against 60 |
+| 2 | Foot-slide | One animation clamp |
 
 ## 5. Constraints
 

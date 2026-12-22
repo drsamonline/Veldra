@@ -336,7 +336,13 @@ function decide(sim, mission) {
 function driveHero(sim) {
   const hero = heroMod.hero;
   if (!hero.cls || !hero.alive) return;
-  if (sim.phase !== 'night' || !sim.enemies.length) return;
+  // by day the hero goes out to the nearest nest, which is the whole point of
+  // lairs: clear them or carry them into the night
+  if (sim.phase !== 'night' || !sim.enemies.length) {
+    const lair = (sim.lairs || []).find((l) => l.alive);
+    if (lair && sim.phase === 'day') heroMod.moveHeroTo({ x: lair.x, z: lair.z });
+    return;
+  }
   let best = null;
   let bestD = Infinity;
   for (const e of sim.enemies) {

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
-  RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES, DIFFICULTY, ACT_PRESSURE, HARVEST, WEATHER,
+  RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES, DIFFICULTY, ACT_PRESSURE, HARVEST, WEATHER, LAIRS,
 } from './config.js';
 import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell, hideNode, nodesNear } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
@@ -59,6 +59,7 @@ export const sim = {
   difficulty: 'normal',
   season: 0,
   weather: 'clear',
+  lairs: [],
   event: null,
   awaitingEvent: false,
   lastEvent: null,
@@ -314,6 +315,16 @@ export function initSim(opts = {}) {
   let seed = 991;
   const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   placeSites(rng, onSiteTaken);
+  // Beast lairs are drawn from the run's own stream, so a seed reproduces them.
+  sim.lairs.length = 0;
+  // The campaign opens one nest at a time, by act: a first-night tutorial does
+  // not need three of them. Free play has the whole set.
+  const active = sim.mission ? Math.min(LAIRS.count, actFor(sim.mission.id).id) : LAIRS.count;
+  for (let i = 0; i < LAIRS.count; i++) {
+    const a = sim.rng() * Math.PI * 2;
+    const r = LAIRS.minRadius + sim.rng() * (LAIRS.maxRadius - LAIRS.minRadius);
+    sim.lairs.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, alive: i < active });
+  }
   initPeople();
   seedPeople(sim.seed);
 }
@@ -862,8 +873,10 @@ function spawnWave() {
   sim.waveNumber += 1;
   const n = sim.waveNumber;
   const growth = sim.mission ? HORDE.campaignGrowth : HORDE.growth;
+  const lairs = sim.lairs.filter((l) => l.alive).length;
   let budget = Math.round(HORDE.baseBudget * Math.pow(growth, n - 1)
-    * difficulty().budget * pressure() * (1 + (sim.tribute || 0)));
+    * difficulty().budget * pressure() * (1 + (sim.tribute || 0)))
+    + Math.round(lairs * LAIRS.budget * difficulty().budget * pressure());
   sim.tribute = 0;   // a bargain covers one night
   const roster = Object.entries(HORDE.units).filter(([, u]) => u.unlock <= n);
   const edge = Math.floor(sim.rng() * 4);
@@ -1190,6 +1203,20 @@ function stepCombat(dt) {
   sim.soldiers = sim.soldiers.filter((s) => !s.dead);
 }
 
+// A lair is cleared by standing on it, which is what sends the hero out at all.
+function stepLairs() {
+  if (!sim.lairs.length || !hero.cls || !hero.alive) return;
+  for (const l of sim.lairs) {
+    if (!l.alive) continue;
+    if (Math.hypot(hero.x - l.x, hero.z - l.z) > LAIRS.clearRadius) continue;
+    l.alive = false;
+    spawnRing(l.x, l.z, 6, 0xd4645a, 0.6);
+    audio.play('world/discovery', 0.6, 1, { x: l.x, z: l.z });
+    addXp(40);
+    message('A lair is cleared. One fewer comes tonight', 'good');
+  }
+}
+
 // ---------------------------------------------------------------- clock
 
 const PHASES = ['dawn', 'day', 'dusk', 'night'];
@@ -1298,6 +1325,7 @@ export function updateSim(dt) {
 
   stepAge(scaled);
   stepHero(scaled, sim.enemies, sim.soldiers);
+  stepLairs();
   sim.heroLevel = hero.level;
   stepPeople(scaled, sim);
   stepFx(scaled);
