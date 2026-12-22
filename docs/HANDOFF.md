@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `v0.8.1 · 2026-12-21`, shown bottom left in game |
-| Checks | 158, all passing — 116 in the browser suite, run by CI, and 42 headless, run in the sandbox |
+| Checks | 161, all passing — 116 in the browser suite, run by CI, and 45 headless, run in the sandbox |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -46,7 +46,7 @@ start of a fresh session.
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
 | `tools/test.mjs` | 111 browser checks |
-| `tools/headless-checks.mjs` | 42 simulation checks, no browser |
+| `tools/headless-checks.mjs` | 45 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `docs/PLAYTEST.md` | Campaign results, tier comparison, findings |
@@ -91,5 +91,5 @@ start of a fresh session.
 ## Next
 
 `docs/BACKLOG.md` holds the ranked list. Appearance and the three balance items the
-playthrough raised are closed. What is left is depth — migration, weather and lairs —
-and three housekeeping items.
+playthrough raised are closed. What is left is weather and seasons, beast lairs,
+and two housekeeping items.

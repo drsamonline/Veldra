@@ -201,6 +201,9 @@ export const ECON = {
   growthSecondsPerPerson: 12,
   starvationSecondsPerPerson: 10,
   happinessStart: 60,
+  // Below this the town starts losing people to the road, not only to hunger.
+  migrationHappiness: 30,
+  migrationSecondsPerPerson: 18,
   happinessUpgradeGate: 40,
   upgradeCostMultiplier: [1, 2.2, 3.5],
   tierOutput: [1.0, 1.6, 2.5],

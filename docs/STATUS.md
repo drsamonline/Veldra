@@ -408,6 +408,10 @@ Last updated: 3 December 2026.
 | 306 | A kill quota follows the tier that brings the night: 49 on Easy, 70 on Normal, 95 on Hard for the same mission, so clearing it takes the same number of nights on all three. The card and the playthrough table both show the tier's number | Done | `play/src/missions.js`, `play/src/main.js`, `tools/missions.mjs` | pushed |
 | 307 | Two checks: the quota scales with the tier, and sixty kills clears it on Easy but not on Hard. Forty-two headless checks | Done | `tools/headless-checks.mjs` | pushed |
 
+| 308 | Migration: a town below 30 happiness loses one person every 18 s to the road, not only to hunger. The first departure is announced once, and the flag clears when the mood recovers | Done | `play/src/sim.js`, `play/src/config.js` | pushed |
+| 309 | A save that fails now says so. A full browser store raises a warning the first time and suggests exporting the run; before this, an autosave that failed looked like an autosave that worked | Done | `play/src/save.js` | pushed |
+| 310 | Three checks: a happy town grows, an unhappy one loses people, and the departure is announced. Forty-five headless checks | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

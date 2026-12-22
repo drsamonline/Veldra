@@ -1,6 +1,6 @@
 // Veldra — save and load. One slot in localStorage, plus export and import.
 
-import { sim, placeAtCell, refreshBuildingMesh, setChargeBuilds, setDifficulty } from './sim.js';
+import { sim, placeAtCell, refreshBuildingMesh, setChargeBuilds, setDifficulty, message } from './sim.js';
 import { hero, initHero } from './hero.js';
 
 const KEY = 'veldra.save.v1';
@@ -47,12 +47,26 @@ export function readSave() {
   } catch { return null; }
 }
 
+// A full browser store used to fail without a word, and an autosave that fails
+// silently is worse than one that says so: the run looks saved and is not.
+let warnedFull = false;
+
 export function writeSave() {
   try {
     const data = serialize();
     localStorage.setItem(KEY, JSON.stringify(data));
+    warnedFull = false;
     return data;
-  } catch { return null; }
+  } catch (err) {
+    if (!warnedFull) {
+      warnedFull = true;
+      const full = err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+      message(full
+        ? 'Browser storage is full: export the run to a file'
+        : 'This run could not be saved', 'warn');
+    }
+    return null;
+  }
 }
 
 export function clearSave() {

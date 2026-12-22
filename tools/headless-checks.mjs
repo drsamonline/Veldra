@@ -471,7 +471,43 @@ simMod.initSim({ seed: 99, biome: MAP.biomes.temperate });
   check('sixty kills clears the quota on Easy but not on Hard', easyMet && !hardMet);
 }
 
-// 16. the dawn repair is smaller than the damage a night can do, and a hold is
+// 16. an unhappy town loses people to the road
+freshWorld();
+simMod.initSim({ seed: 111, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const t = sim.townCentre;
+  sim.resources.wood = 900; sim.resources.stone = 900;
+  for (let dx = 8; dx <= 30; dx += 2) {
+    for (let dz = 8; dz <= 30; dz += 2) {
+      if (simMod.canPlace('housing', t.cx + dx, t.cz + dz, 0)) {
+        simMod.placeAtCell('housing', t.cx + dx, t.cz + dz, 0);
+        dx = 99; break;
+      }
+    }
+  }
+  for (const b of sim.buildings) { b.built = true; b.progress = 1; }
+  sim.population = 12;
+  sim.resources.food = 900;
+  const before = sim.population;
+  for (let i = 0; i < 20 * 40; i++) {
+    sim.phase = 'day'; sim.running = true; sim.happiness = 70; sim.resources.food = 900;
+    simMod.updateSim(1 / 20);
+  }
+  const happy = sim.population;
+  let leavingSaid = false;
+  for (let i = 0; i < 20 * 120; i++) {
+    sim.phase = 'day'; sim.running = true; sim.happiness = 10; sim.resources.food = 900;
+    simMod.updateSim(1 / 20);
+    if (sim.leaving) leavingSaid = true;
+  }
+  const sad = sim.population;
+  check('a happy town grows', happy > before, `${before.toFixed(1)} to ${happy.toFixed(1)}`);
+  check('an unhappy town loses people to the road', sad < happy, `${happy.toFixed(1)} to ${sad.toFixed(1)}`);
+  check('migration is announced', leavingSaid);
+}
+
+// 17. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

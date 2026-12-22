@@ -249,6 +249,7 @@ export function initSim(opts = {}) {
   sim.corpses.length = 0;
   sim.lastNightLosses = 0;
   sim.heroLevel = 1;
+  sim.leaving = false;
   sim.event = null;
   sim.awaitingEvent = false;
   sim.lastEvent = null;
@@ -706,6 +707,16 @@ function stepPopulation(dt) {
     sim.population = Math.min(capacity, sim.population + (dt / ECON.growthSecondsPerPerson) * gm);
   } else if (sim.population > capacity) {
     sim.population = Math.max(capacity, sim.population - dt / 8);
+  } else if (sim.happiness < ECON.migrationHappiness && sim.population > 4) {
+    // A town that is merely unhappy loses people to the road, one at a time.
+    // Starvation is handled above; this is the slower bleed.
+    sim.population = Math.max(1, sim.population - dt / ECON.migrationSecondsPerPerson);
+    if (!sim.leaving) {
+      sim.leaving = true;
+      message('Families are leaving for a happier town', 'warn');
+    }
+  } else {
+    sim.leaving = false;
   }
 
   let target = ECON.happinessStart;
