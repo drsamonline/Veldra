@@ -448,6 +448,7 @@ Last updated: 3 December 2026.
 | 337 | The effect layer draws from the pack: ability rings are additive sprites, one per hero class; a hit is a star, a death a splat. Every sprite is optional and the geometry fallback is still there, so a missing texture costs a look rather than a run | Done | `play/src/fx.js`, `play/src/world.js`, `play/src/hero.js`, `play/src/sim.js` | pushed |
 | 338 | Winter has a picture: one Points cloud of 420 flakes that follows the camera and falls while the season is winter, and hides when it is not | Done | `play/src/world.js`, `play/src/sim.js` | pushed |
 | 339 | Three checks: the loader's sprite list is complete, every listed sprite is in the repository, and the set stays under half a megabyte. Sixty-six headless checks | Done | `tools/headless-checks.mjs` | pushed |
+| 340 | Two browser checks: all ten sprites load, and the snow cloud is built with 420 flakes. 122 browser checks | Done | `tools/test.mjs` | pushed |
 
 ## Open
 
