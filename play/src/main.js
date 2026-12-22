@@ -27,7 +27,7 @@ import { initWorld, state, pickGround, panCamera, audio, updateCamera, zoomBy, s
 import {
   sim, initSim, placeZone, canPlace, updateSim, phaseLength,
   message, cellCentre, worldToCell, builders, setPhase, zoneDims, zoneUnlocked, unlockText, nextAgeCost,
-  takeCard, canAdvanceAge, advanceAge, mods, setDifficulty, difficulty,
+  takeCard, canAdvanceAge, advanceAge, mods, setDifficulty, difficulty, season, isWinter, sight,
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld, moveHeroTo } from './hero.js';
 import { iconFor } from './icons.js';
@@ -751,10 +751,10 @@ function updateHud(dt) {
   el('builders').textContent = builders();
 
   const remaining = Math.max(0, phaseLength(sim.phase) - sim.phaseTime);
-  el('phase').textContent = sim.phase.toUpperCase();
-  el('phase').className = 'phase ' + sim.phase;
+  el('phase').className = 'phase ' + sim.phase + (sim.weather === 'rain' ? ' rain' : '');
   el('timer').textContent = `${Math.ceil(remaining)}s`;
-  el('day').textContent = `Day ${sim.dayNumber}`;
+  el('day').textContent = `Day ${sim.dayNumber} · ${season().name}`;
+  el('phase').textContent = `${sim.phase.toUpperCase()}${sim.weather === 'rain' ? ' · RAIN' : ''}`;
 
   const pending = sim.queue.filter((b) => !b.built);
   const q = el('queue');

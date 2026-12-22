@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
-  RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES, DIFFICULTY, ACT_PRESSURE, HARVEST,
+  RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES, DIFFICULTY, ACT_PRESSURE, HARVEST, WEATHER,
 } from './config.js';
 import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell, hideNode, nodesNear } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
@@ -57,6 +57,8 @@ export const sim = {
   mission: null,
   kills: 0,
   difficulty: 'normal',
+  season: 0,
+  weather: 'clear',
   event: null,
   awaitingEvent: false,
   lastEvent: null,
@@ -71,6 +73,28 @@ export function pressure() {
   if (!sim.mission) return 1;
   const act = actFor(sim.mission.id);
   return (act && ACT_PRESSURE[act.id]) || 1;
+}
+
+// The season the run is in, and whether it is raining.
+export function season() {
+  return WEATHER.seasons[sim.season % WEATHER.seasons.length];
+}
+
+export function isWinter() {
+  return season().id === 'winter';
+}
+
+// What rain does to what a tower or an archer can see.
+export function sight() {
+  return sim.weather === 'rain' ? WEATHER.rainRange : 1;
+}
+
+function rollWeather() {
+  const rnd = sim.rng || Math.random;
+  const chance = isWinter() ? WEATHER.rainChanceWinter : WEATHER.rainChance;
+  const wet = rnd() < chance;
+  if (wet && sim.weather !== 'rain') message('Rain. The towers cannot see as far', 'info');
+  sim.weather = wet ? 'rain' : 'clear';
 }
 
 // The chosen tier, always a real entry: an unknown id falls back to normal.
@@ -250,6 +274,8 @@ export function initSim(opts = {}) {
   sim.lastNightLosses = 0;
   sim.heroLevel = 1;
   sim.leaving = false;
+  sim.season = 0;
+  sim.weather = 'clear';
   sim.event = null;
   sim.awaitingEvent = false;
   sim.lastEvent = null;
@@ -695,7 +721,7 @@ function stepPopulation(dt) {
   }
   sim.capacity = capacity;
 
-  const eat = sim.population * ECON.foodPerPerson * dt;
+  const eat = sim.population * ECON.foodPerPerson * (isWinter() ? WEATHER.winterFood : 1) * dt;
   sim.resources.food = Math.max(0, sim.resources.food - eat);
 
   const starving = sim.resources.food <= 0.01;
@@ -1064,8 +1090,9 @@ function stepCombat(dt) {
       const d = Math.hypot(e.x - s.x, e.z - s.z);
       if (d < bestD) { bestD = d; best = e; }
     }
+    const reach = s.kind === 'archer' ? s.range * sight() : s.range;
     if (best && bestD < 30) {
-      if (bestD > s.range) {
+      if (bestD > reach) {
         const dx = best.x - s.x, dz = best.z - s.z;
         const len = Math.hypot(dx, dz) || 1;
         s.x += (dx / len) * s.speed * dt;
@@ -1106,7 +1133,7 @@ function stepCombat(dt) {
     for (const e of sim.enemies) {
       if (e.dead) continue;
       const d = Math.hypot(e.x - tp.x, e.z - tp.z);
-      if (d < ZONES.tower.range + m.towerRange && d < bestD) { bestD = d; target = e; }
+      if (d < (ZONES.tower.range + m.towerRange) * sight() && d < bestD) { bestD = d; target = e; }
     }
     if (target) {
       let dmg = ZONES.tower.damage[t.tier] || 15;
@@ -1169,7 +1196,7 @@ const PHASES = ['dawn', 'day', 'dusk', 'night'];
 
 export function phaseLength(p) {
   const base = CLOCK[p] || 60;
-  if (p === 'night') return base * (1 - mods().nightLength);
+  if (p === 'night') return base * (1 - mods().nightLength) * (sim.weather === 'rain' ? WEATHER.rainNight : 1);
   return base;
 }
 
@@ -1193,6 +1220,10 @@ export function setPhase(p) {
   if (p === 'dawn') {
     sim.waveSpawnedThisNight = false;
     sim.dayNumber += 1;
+    const before = season().id;
+    sim.season = Math.floor((sim.dayNumber - 1) / WEATHER.seasonDays) % WEATHER.seasons.length;
+    if (season().id !== before) message(`${season().name}. ${season().note}`, 'info');
+    rollWeather();
     sim.lastNightLosses = Math.round(sim.lastNightLosses * 0.5);
     sim.enemies.forEach((e) => { if (e.mesh) state.scene.remove(e.mesh); });
     sim.enemies = [];

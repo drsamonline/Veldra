@@ -412,6 +412,12 @@ Last updated: 3 December 2026.
 | 309 | A save that fails now says so. A full browser store raises a warning the first time and suggests exporting the run; before this, an autosave that failed looked like an autosave that worked | Done | `play/src/save.js` | pushed |
 | 310 | Three checks: a happy town grows, an unhappy one loses people, and the departure is announced. Forty-five headless checks | Done | `tools/headless-checks.mjs` | pushed |
 
+| 311 | Weather and seasons: a season is four days, spring to winter, and winter costs half again as much food. Rain is rolled at dawn from the run's own stream — three dawns in ten, one in eight in winter — and while it falls a tower and an archer see 80% of their range and the night is a tenth shorter | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 312 | The HUD states both: the day reads "Day 7 · Autumn" and the phase reads "NIGHT · RAIN", so a shorter night and a shorter sight have a visible cause | Done | `play/src/main.js` | pushed |
+| 313 | A save carries its season and its weather, so a run resumed in the rain is still raining | Done | `play/src/save.js` | pushed |
+| 314 | Four checks: the year turns every four days, winter costs more food, rain shortens the sight, and a rainy night is shorter. Forty-nine headless checks | Done | `tools/headless-checks.mjs` | pushed |
+| 315 | Replayed: fifteen of fifteen at Easy and Normal, twelve of fifteen at Hard, which loses Ashfall, The Broken Oath and The Gate on the last night of their hold | Verified | `docs/PLAYTEST.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

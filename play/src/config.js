@@ -253,6 +253,23 @@ export const ARCHER = {
   hp: 45, damage: 7, speed: 3.0, range: 16, model: 'Female_Ranger', height: 1.8, colour: 0xffffff,
 };
 
+// Weather and seasons. A season is four days; winter costs more food. Rain is
+// rolled at dawn, seeded, and shortens what a tower and an archer can see.
+export const WEATHER = {
+  seasonDays: 4,
+  seasons: [
+    { id: 'spring', name: 'Spring', note: 'Mild. Nothing is against the town.' },
+    { id: 'summer', name: 'Summer', note: 'Dry ground and long days.' },
+    { id: 'autumn', name: 'Autumn', note: 'The last of the harvest comes in.' },
+    { id: 'winter', name: 'Winter', note: 'Food costs half again as much.' },
+  ],
+  winterFood: 1.5,
+  rainChance: 0.3,        // per dawn, outside winter
+  rainChanceWinter: 0.12,
+  rainRange: 0.8,         // towers and archers see this much of their range
+  rainNight: 0.9,         // a rainy night is a little shorter
+};
+
 export const NODE_DENSITY = { trees: 150, rocks: 55, gold: 14 };
 
 // Harvesting works the ground out. A camp draws from the nodes around it, each

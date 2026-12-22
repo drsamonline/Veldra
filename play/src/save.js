@@ -23,6 +23,8 @@ export function serialize() {
     waveNumber: sim.waveNumber,
     kills: sim.kills || 0,
     difficulty: sim.difficulty || 'normal',
+    season: sim.season || 0,
+    weather: sim.weather || 'clear',
     zones: sim.zones.map((z) => ({ type: z.type, cx: z.cx, cz: z.cz, rot: z.rot || 0 })),
     buildings: sim.buildings.map((b) => ({
       type: b.type, tier: b.tier, built: b.built, progress: b.progress, hp: b.hp,
@@ -110,6 +112,8 @@ export function restore(data) {
   sim.waveNumber = data.waveNumber || 0;
   sim.kills = data.kills || 0;
   setDifficulty(data.difficulty || 'normal');
+  sim.season = data.season || 0;
+  sim.weather = data.weather === 'rain' ? 'rain' : 'clear';
   sim.phase = data.clock?.phase || 'dawn';
   sim.phaseTime = data.clock?.phaseTime || 0;
   sim.dayNumber = data.clock?.dayNumber || 1;

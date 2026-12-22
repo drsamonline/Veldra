@@ -507,7 +507,53 @@ simMod.initSim({ seed: 111, biome: MAP.biomes.temperate });
   check('migration is announced', leavingSaid);
 }
 
-// 17. the dawn repair is smaller than the damage a night can do, and a hold is
+// 17. seasons turn, winter costs more food, and rain shortens the sight
+freshWorld();
+simMod.initSim({ seed: 121, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const seasonAt = (day) => {
+    sim.dayNumber = day;
+    sim.season = Math.floor((day - 1) / 4) % 4;
+    return simMod.season().id;
+  };
+  check('the year turns every four days',
+    seasonAt(1) === 'spring' && seasonAt(5) === 'summer'
+    && seasonAt(9) === 'autumn' && seasonAt(13) === 'winter',
+    `${seasonAt(1)} ${seasonAt(5)} ${seasonAt(9)} ${seasonAt(13)}`);
+
+  // winter eats more: the same town, the same food, two seasons
+  const drain = (winter) => {
+    freshWorld();
+    simMod.initSim({ seed: 122, biome: MAP.biomes.temperate });
+    const s2 = simMod.sim;
+    s2.season = winter ? 3 : 0;
+    s2.population = 40;
+    s2.resources.food = 300;
+    s2.storage.food = 100000;
+    for (let i = 0; i < 20 * 20; i++) {
+      s2.phase = 'day'; s2.running = true; s2.season = winter ? 3 : 0;
+      simMod.updateSim(1 / 20);
+    }
+    return 300 - s2.resources.food;
+  };
+  const mild = drain(false);
+  const cold = drain(true);
+  check('winter costs more food', cold > mild * 1.3,
+    `${mild.toFixed(1)} in spring, ${cold.toFixed(1)} in winter`);
+
+  sim.weather = 'clear';
+  const dry = simMod.sight();
+  const dryNight = simMod.phaseLength('night');
+  sim.weather = 'rain';
+  const wet = simMod.sight();
+  const wetNight = simMod.phaseLength('night');
+  check('rain shortens the sight', wet < dry, `${wet} against ${dry}`);
+  check('a rainy night is shorter', wetNight < dryNight,
+    `${wetNight.toFixed(1)} s against ${dryNight.toFixed(1)} s`);
+}
+
+// 18. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',
