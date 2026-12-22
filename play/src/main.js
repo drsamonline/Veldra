@@ -522,9 +522,16 @@ function buildPalette() {
   paletteSig = sig;
   wrap.innerHTML = '';
   // The catalogue carries a category for every zone and the palette had never
-  // read it; the two sections are what a player actually chooses between.
+  // read it. The entries are grouped, not merely labelled: the catalogue order
+  // interleaves the two, so the grouping is a sort.
+  const order = ['econ', 'mil'];
+  const entries = Object.entries(ZONES).sort((a, b) => {
+    const ia = order.indexOf(a[1].cat);
+    const ib = order.indexOf(b[1].cat);
+    return (ia < 0 ? order.length : ia) - (ib < 0 ? order.length : ib);
+  });
   let shownCat = null;
-  for (const [key, z] of Object.entries(ZONES)) {
+  for (const [key, z] of entries) {
     const open = zoneUnlocked(key);
     if (z.cat && z.cat !== shownCat) {
       shownCat = z.cat;
