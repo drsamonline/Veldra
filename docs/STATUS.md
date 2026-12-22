@@ -423,6 +423,10 @@ Last updated: 3 December 2026.
 | 318 | Four checks: every lair adds to the night, a lair is cleared by standing on it, the clearing is announced, and the difficulty tiers still separate with lairs counted | Done | `tools/headless-checks.mjs` | pushed |
 | 319 | Replayed: fifteen of fifteen at Easy and Normal, twelve of fifteen at Hard. The playthrough harness now walks the hero out to a nest by day, which is what the lairs ask of a player | Verified | `docs/PLAYTEST.md` | pushed |
 
+| 320 | Repo weight, first pass: the ten large character textures were 4096 and 2048 pixel PNGs and all opaque, so they were re-encoded as JPEG at quality 88 and the eight glTF files that point at them were rewritten to match. Textures fall from 22.7 MB to 3.6 MB | Done | `play/assets/models/` | pushed |
+| 321 | Every glTF is written minified, which takes the JSON from 41.6 MB to 38.2 MB without touching a byte of geometry | Done | `play/assets/models/` | pushed |
+| 322 | The repository stands at 78 MB against a 60 MB release gate, down from 93 MB. What is left is geometry: 99 glTF files carry their buffers as base64, which is a third larger than the binary it encodes, and Draco would cut the meshes themselves | Open | — | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

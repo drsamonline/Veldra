@@ -27,7 +27,7 @@ start of a fresh session.
 | Campaign | 15 missions, 4 acts |
 | Music | 5 tracks by mood |
 | Audio library | 1382 files, 59.5 MB, Ogg Vorbis |
-| Assets | 93 MB, release gate 60 MB |
+| Assets | 78 MB, release gate 60 MB |
 | Difficulty | Three tiers — easy, normal, hard |
 | Campaign playthrough | 15 of 15 at Easy and Normal, 12 of 15 at Hard |
 | Lairs | Three nests, opened one per act |

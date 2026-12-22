@@ -45,7 +45,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
 | 1 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
-| 2 | 1 | Repo weight | 93 MB of assets; the release gate is 60 MB and close | **Low** | M |
+| 2 | 1 | Repo weight | 78 MB against a 60 MB gate, down from 93. Textures are done and the JSON is minified; what is left is geometry — 99 glTF files carry base64 buffers, and Draco would cut the meshes | **Medium** | M |
 
 ### Closed in this pass
 

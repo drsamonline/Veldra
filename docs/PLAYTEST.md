@@ -23,7 +23,7 @@ zones and the third age landed.
 | Rendering, materials, lighting | No GPU in the working sandbox |
 | Audio | No audio context |
 | Pointer and keyboard input | No browser |
-| Character appearance | Needs a human eye on a rendered frame. One pass has been made: the report came back bald, and the cause was in the art |
+| Character appearance | Settled: confirmed on screen at `v0.8.1` |
 
 ## 2. Results, normal difficulty
 
