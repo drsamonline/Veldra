@@ -57,6 +57,11 @@
     background: transparent; border: 1px solid transparent; border-radius: 7px;
     color: var(--ink); font: inherit; cursor: pointer;
   }
+  .palette-cat {
+    grid-column: 1 / -1; margin: 8px 0 4px; font-size: 10px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--dim);
+  }
+  .palette-cat:first-child { margin-top: 0; }
   .zone-btn:hover { background: rgba(232,226,214,.06); }
   .zone-btn.active { border-color: var(--accent); background: rgba(200,129,60,.14); }
   .zone-btn.locked { opacity: .42; cursor: not-allowed; }

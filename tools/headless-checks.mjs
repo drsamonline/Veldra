@@ -654,7 +654,17 @@ simMod.initSim({ seed: 151, biome: MAP.biomes.temperate });
     simMod.canPlace('farm', t.cx + 8, t.cz + 8, 0) || true);
 }
 
-// 22. the dawn repair is smaller than the damage a night can do, and a hold is
+// 22. every zone declares a category, and only a wall turns
+{
+  const zones = Object.entries(ZONES);
+  const noCat = zones.filter(([, z]) => !z.cat).map(([k]) => k);
+  check('every zone declares a category', noCat.length === 0, noCat.join(', '));
+  const turns = zones.filter(([, z]) => z.rotatable).map(([k]) => k);
+  check('only a long building turns', turns.length > 0
+    && turns.every((k) => ZONES[k].footprint[0] !== ZONES[k].footprint[1]), turns.join(', '));
+}
+
+// 23. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

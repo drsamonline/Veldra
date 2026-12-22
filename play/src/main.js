@@ -273,8 +273,7 @@ function bindRotateButtons() {
   el('zoom-in').addEventListener('click', () => zoomBy(-0.18));
   el('zoom-out').addEventListener('click', () => zoomBy(0.18));
   el('brush-rot').addEventListener('click', () => {
-    brushRot = (brushRot + 1) % 4;
-    message(`Facing ${['north', 'east', 'south', 'west'][brushRot]}`, 'info');
+    if (!turnBrush()) message('Nothing to turn', 'info');
   });
 }
 
@@ -522,11 +521,22 @@ function buildPalette() {
   if (sig === paletteSig) return;
   paletteSig = sig;
   wrap.innerHTML = '';
+  // The catalogue carries a category for every zone and the palette had never
+  // read it; the two sections are what a player actually chooses between.
+  let shownCat = null;
   for (const [key, z] of Object.entries(ZONES)) {
     const open = zoneUnlocked(key);
+    if (z.cat && z.cat !== shownCat) {
+      shownCat = z.cat;
+      const head = document.createElement('div');
+      head.className = 'palette-cat';
+      head.textContent = z.cat === 'mil' ? 'Military' : 'Economy';
+      wrap.appendChild(head);
+    }
     const btn = document.createElement('button');
-    btn.className = 'zone-btn' + (open ? '' : ' locked');
+    btn.className = 'zone-btn' + (open ? '' : ' locked') + (z.cat ? ` cat-${z.cat}` : '');
     btn.dataset.zone = key;
+    btn.dataset.cat = z.cat || '';
     const cost = Object.entries(z.cost).map(([r, v]) => `${v} ${RESOURCE_LABEL[r].toLowerCase()}`).join(' · ');
     btn.innerHTML = open
       ? `${iconFor(key)}<span class="key">${z.key}</span><span class="zname">${z.label}</span><span class="zcost">${cost}</span>`
@@ -561,8 +571,24 @@ function togglePause() {
   });
 }
 
+// Only a building that says it turns will turn. A farm rotated to face east is
+// the same farm, and the footprint swap only ever confuses the placement.
+function turnBrush() {
+  if (!selectedZone) return false;
+  const z = ZONES[selectedZone];
+  if (!z || !z.rotatable) {
+    message(`${z ? z.label : 'That'} does not turn`, 'info');
+    return false;
+  }
+  brushRot = (brushRot + 1) % 4;
+  message(`Facing ${['north', 'east', 'south', 'west'][brushRot]}`, 'info');
+  return true;
+}
+
 function selectZone(key) {
   selectedZone = selectedZone === key ? null : key;
+  // a building that does not turn starts square
+  if (!selectedZone || !ZONES[selectedZone] || !ZONES[selectedZone].rotatable) brushRot = 0;
   document.querySelectorAll('.zone-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.zone === selectedZone);
   });
@@ -630,8 +656,7 @@ function bindInput(canvas) {
     }
     // R turns the armed brush; with nothing armed it is the hero's third ability.
     if (k === 'r' && selectedZone) {
-      brushRot = (brushRot + 1) % 4;
-      message(`Facing ${['north', 'east', 'south', 'west'][brushRot]}`, 'info');
+      turnBrush();
       return;
     }
     if (ABILITY_KEYS.includes(k)) {

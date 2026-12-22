@@ -190,6 +190,31 @@ async function main() {
     check('every palette entry has an icon', icons.buttons > 0 && icons.withIcon === icons.buttons,
       `${icons.withIcon} of ${icons.buttons}`);
 
+    const palette = await page.evaluate(() => {
+      const btns = [...document.querySelectorAll('#palette .zone-btn')];
+      const cats = [...document.querySelectorAll('#palette .palette-cat')].map((h) => h.textContent);
+      const missing = btns.filter((b) => !b.dataset.cat).length;
+      return { cats, missing, buttons: btns.length };
+    });
+    check('the palette is split by category', palette.cats.length === 2, palette.cats.join(' / '));
+    check('every palette entry knows its category', palette.missing === 0,
+      `${palette.buttons - palette.missing} of ${palette.buttons}`);
+
+    const turn = await page.evaluate(() => {
+      const V = window.__veldra;
+      document.querySelector('#palette .zone-btn[data-zone="farm"]').click();
+      const before = V.getBrushRot ? V.getBrushRot() : 0;
+      document.querySelector('#brush-rot').click();
+      const after = V.getBrushRot ? V.getBrushRot() : 0;
+      document.querySelector('#palette .zone-btn[data-zone="wall"]').click();
+      document.querySelector('#brush-rot').click();
+      const wall = V.getBrushRot ? V.getBrushRot() : 0;
+      document.querySelector('#palette .zone-btn[data-zone="wall"]').click();
+      return { before, after, wall };
+    });
+    check('a farm does not turn', turn.after === turn.before);
+    check('a wall does', turn.wall !== turn.before);
+
     const budget = await page.evaluate(async () => {
       const V = window.__veldra;
       V.setRendering(true);
