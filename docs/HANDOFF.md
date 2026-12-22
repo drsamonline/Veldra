@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `v0.8.1 · 2026-12-21`, shown bottom left in game |
-| Checks | 183, all passing — 120 in the browser suite, run by CI, and 63 headless, run in the sandbox |
+| Checks | 186, all passing — 120 in the browser suite, run by CI, and 66 headless, run in the sandbox |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -47,10 +47,11 @@ start of a fresh session.
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
 | `tools/test.mjs` | 120 browser checks |
-| `tools/headless-checks.mjs` | 63 simulation checks, no browser |
+| `tools/headless-checks.mjs` | 66 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `docs/PLAYTEST.md` | Campaign results, tier comparison, findings |
+| `docs/TEXTURES.md` | The texture pack, what was taken, and why the rest was not |
 | `play/src/world.js` — `buildHairCap` | Hair, cut from the skull, because the kit has none |
 | `docs/PLAYTEST.md` | The campaign as played, per tier |
 | `docs/BACKLOG.md` | open work ranked by severity and effort |

@@ -8,6 +8,8 @@ import { GRID, NODE_DENSITY, MAP } from './config.js';
 
 export const state = {
   clips: new Map(),
+  fxTex: new Map(),          // effect sprites, from assets/textures/fx
+  snow: null,
   scene: null, camera: null, renderer: null, sun: null, hemi: null,
   clock: new THREE.Clock(),
   models: new Map(),
@@ -109,6 +111,7 @@ export async function initWorld(canvas, opts = {}) {
   });
 
   await loadModels();
+  await loadFxTextures();
   setupCameraControls(canvas);
   updateCamera();
   return state;
@@ -201,6 +204,82 @@ function buildGrid(scene) {
   grid.name = 'buildGrid';
   state.buildGrid = grid;
   scene.add(grid);
+}
+
+// The effect sprites. A missing one is not an error: the effects fall back to
+// the geometry they used before, so a broken texture costs a look, not a run.
+export const FX_TEXTURES = [
+  'ring_soft', 'ring_feather', 'glow', 'impact_star', 'impact_splat',
+  'spark_ring', 'ember_ring', 'flake_a', 'flake_b', 'flake_c',
+];
+
+async function loadFxTextures() {
+  const loader = new THREE.TextureLoader();
+  await Promise.all(FX_TEXTURES.map((name) => new Promise((resolve) => {
+    loader.load(`assets/textures/fx/${name}.png`, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      state.fxTex.set(name, tex);
+      resolve();
+    }, undefined, () => resolve());
+  })));
+}
+
+// Snow is a single Points cloud that follows the camera target: one draw call
+// for the whole sky, and nothing to update when the weather clears.
+export function startSnow(count = 420) {
+  if (state.snow || !state.scene) return state.snow;
+  const rnd = makeRng(0x5eed);
+  const pos = new Float32Array(count * 3);
+  const fall = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = (rnd() - 0.5) * 150;
+    pos[i * 3 + 1] = rnd() * 46 + 2;
+    pos[i * 3 + 2] = (rnd() - 0.5) * 150;
+    fall[i] = 2.2 + rnd() * 2.6;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    size: 1.5, map: state.fxTex.get('flake_a') || null, transparent: true,
+    depthWrite: false, opacity: 0.85, sizeAttenuation: true,
+  });
+  if (mat.color) mat.color.setHex(0xffffff);
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  pts.name = 'snow';
+  pts.visible = false;
+  state.scene.add(pts);
+  state.snow = { pts, fall, count };
+  return state.snow;
+}
+
+export function setSnow(on) {
+  if (!state.scene) return;
+  if (on) {
+    startSnow();
+    if (state.snow) state.snow.pts.visible = true;
+  } else if (state.snow) {
+    state.snow.pts.visible = false;
+  }
+}
+
+export function stepSnow(dt) {
+  const snow = state.snow;
+  if (!snow || !snow.pts.visible) return;
+  const p = snow.pts.geometry.attributes.position;
+  const cx = state.cameraTarget.x;
+  const cz = state.cameraTarget.z;
+  for (let i = 0; i < snow.count; i++) {
+    let y = p.getY(i) - snow.fall[i] * dt;
+    let x = p.getX(i) + Math.sin((y + i) * 0.6) * dt * 0.7;
+    let z = p.getZ(i);
+    if (y < 0) { y += 48; }
+    // keep the field over the town, not over the ground it started on
+    if (x - cx > 75) x -= 150; else if (cx - x > 75) x += 150;
+    if (z - cz > 75) z -= 150; else if (cz - z > 75) z += 150;
+    p.setXYZ(i, x, y, z);
+  }
+  p.needsUpdate = true;
 }
 
 async function loadModels() {

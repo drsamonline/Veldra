@@ -664,7 +664,32 @@ simMod.initSim({ seed: 151, biome: MAP.biomes.temperate });
     && turns.every((k) => ZONES[k].footprint[0] !== ZONES[k].footprint[1]), turns.join(', '));
 }
 
-// 23. the dawn repair is smaller than the damage a night can do, and a hold is
+// 23. the effect sprites are in the repo, small, and every one the loader asks
+// for is present
+{
+  const { readFile, stat } = await import('node:fs/promises');
+  const worldSrc = await readFile(new URL('../play/src/world.js', import.meta.url), 'utf8');
+  const listed = [...worldSrc.matchAll(/'([a-z_]+)'/g)]
+    .map((m) => m[1])
+    .filter((n) => /^(ring_|glow|impact_|spark_|ember_|flake_)/.test(n));
+  const names = [...new Set(listed)];
+  check('the loader lists its effect sprites', names.length >= 8, `${names.length} names`);
+  const missing = [];
+  let bytes = 0;
+  for (const n of names) {
+    const p = new URL(`../play/assets/textures/fx/${n}.png`, import.meta.url);
+    try {
+      const st = await stat(p);
+      bytes += st.size;
+      if (st.size > 120_000) missing.push(`${n} is ${Math.round(st.size / 1024)} KB`);
+    } catch { missing.push(n); }
+  }
+  check('every listed sprite is in the repo', missing.length === 0, missing.join(', '));
+  check('the sprite set stays under half a megabyte', bytes < 512_000,
+    `${Math.round(bytes / 1024)} KB`);
+}
+
+// 24. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

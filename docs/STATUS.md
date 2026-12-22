@@ -444,6 +444,11 @@ Last updated: 3 December 2026.
 | 334 | `rotatable` was the other unread field: R turned anything, including a farm, whose footprint then swapped under the ghost. Only a building that says it turns will turn, a new selection starts square, and the refusal says so | Done | `play/src/main.js` | pushed |
 | 335 | Six checks: the palette is split in two, every entry knows its category, a farm does not turn and a wall does; and headless, every zone declares a category and only a long footprint may turn. 120 in the browser, 63 headless | Done | `tools/test.mjs`, `tools/headless-checks.mjs` | pushed |
 
+| 336 | The texture pack unpacked and catalogued: eight 7z volumes joined and extracted, 1982 images in four categories, 827 MB. Ten sprites were taken into the repository at 270 KB total, each resized to 256 pixels or less, and the rest are catalogued with the reason each was left out | Done | `docs/TEXTURES.md`, `play/assets/textures/fx/` | pushed |
+| 337 | The effect layer draws from the pack: ability rings are additive sprites, one per hero class; a hit is a star, a death a splat. Every sprite is optional and the geometry fallback is still there, so a missing texture costs a look rather than a run | Done | `play/src/fx.js`, `play/src/world.js`, `play/src/hero.js`, `play/src/sim.js` | pushed |
+| 338 | Winter has a picture: one Points cloud of 420 flakes that follows the camera and falls while the season is winter, and hides when it is not | Done | `play/src/world.js`, `play/src/sim.js` | pushed |
+| 339 | Three checks: the loader's sprite list is complete, every listed sprite is in the repository, and the set stays under half a megabyte. Sixty-six headless checks | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

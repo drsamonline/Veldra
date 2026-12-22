@@ -13,7 +13,34 @@ const UP = new THREE.Vector3(0, 1, 0);
 const AIM = new THREE.Vector3();
 const Q = new THREE.Quaternion();
 
-export function spawnRing(x, z, radius = 4, colour = 0xd89a4e, life = 0.45) {
+// A flat sprite on the ground, drawn from the effect textures when they are
+// loaded and from the plain ring when they are not. `additive` is what makes a
+// ring read as light rather than as paint.
+const planeGeo = new THREE.PlaneGeometry(1, 1);
+
+function sprite(name, x, z, size, colour, life, opts = {}) {
+  const tex = state.fxTex ? state.fxTex.get(name) : null;
+  if (!tex) return null;
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex, color: colour, transparent: true, opacity: opts.opacity ?? 0.9,
+    depthWrite: false, side: THREE.DoubleSide,
+    blending: opts.additive === false ? THREE.NormalBlending : THREE.AdditiveBlending,
+  });
+  const mesh = new THREE.Mesh(planeGeo, mat);
+  mesh.position.set(x, terrainHeight(x, z) + (opts.lift ?? 0.22), z);
+  if (opts.upright) mesh.rotation.y = opts.facing || 0;
+  else mesh.rotation.x = -Math.PI / 2;
+  mesh.scale.setScalar(size);
+  state.scene.add(mesh);
+  live.push({
+    mesh, mat, t: 0, life, radius: size, sprite: true,
+    grow: opts.grow ?? 1.4, lift: opts.rise ?? 0, base: mat.opacity,
+  });
+  return mesh;
+}
+
+export function spawnRing(x, z, radius = 4, colour = 0xd89a4e, life = 0.45, name = 'ring_soft') {
+  if (sprite(name, x, z, radius * 1.6, colour, life, { grow: 1.5 })) return;
   const mat = new THREE.MeshBasicMaterial({
     color: colour, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false,
   });
@@ -25,7 +52,9 @@ export function spawnRing(x, z, radius = 4, colour = 0xd89a4e, life = 0.45) {
   live.push({ mesh, mat, t: 0, life, radius });
 }
 
-export function spawnBurst(x, z, colour = 0xd4645a) {
+export function spawnBurst(x, z, colour = 0xd4645a, name = 'impact_star') {
+  // A billboard star where the hit lands, upright so it faces the camera plane.
+  if (sprite(name, x, z, 2.6, colour, 0.32, { upright: true, lift: 1.0, grow: 1.9 })) return;
   const mat = new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.9, depthWrite: false });
   const mesh = new THREE.Mesh(burstGeo, mat);
   mesh.position.set(x, terrainHeight(x, z) + 0.9, z);
@@ -63,6 +92,12 @@ export function stepFx(dt) {
       state.scene.remove(f.mesh);
       f.mat.dispose();
       live.splice(i, 1);
+      continue;
+    }
+    if (f.sprite) {
+      f.mesh.scale.setScalar(f.radius * (1 + k * (f.grow - 1)));
+      if (f.lift) f.mesh.position.y += dt * f.lift;
+      f.mat.opacity = f.base * (1 - k);
       continue;
     }
     if (f.bolt) {

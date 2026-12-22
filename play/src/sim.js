@@ -5,7 +5,7 @@ import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
   RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES, DIFFICULTY, ACT_PRESSURE, HARVEST, WEATHER, LAIRS,
 } from './config.js';
-import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell, hideNode, nodesNear } from './world.js';
+import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell, hideNode, nodesNear, setSnow, stepSnow } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 import { checkObjective, actFor } from './missions.js';
 import { rollEvent, openEvent } from './events.js';
@@ -1198,7 +1198,7 @@ function stepCombat(dt) {
     if (!e.dead && e.hp <= 0) {
       e.dead = true;
       if (e.animator) e.animator.once('Death01');
-      spawnBurst(e.x, e.z);
+      spawnBurst(e.x, e.z, 0xd4645a, 'impact_splat');
       sim.kills = (sim.kills || 0) + 1;
       if (e.mesh) sim.corpses.push({ mesh: e.mesh, anim: e.animator, t: 0, fall: e.key === 'brute' ? 1.2 : 0.8 });
       addXp(28);
@@ -1361,6 +1361,8 @@ export function updateSim(dt) {
   sim.heroLevel = hero.level;
   stepPeople(scaled, sim);
   stepFx(scaled);
+  stepSnow(scaled);
+  setSnow(isWinter());
 
   if (sim.phase !== 'night') {
     stepBuildQueue(scaled);

@@ -50,6 +50,7 @@ You are not the town. You are the one person in it who can fight.
 | **Units** | Every unit **hops and sways** while moving rather than sliding — a bob driven by its own speed, plus a roll that reads as a gait |
 | **Horde** | Budget of **22 × 1.5^(n−1)** — 3 raiders on the first night, 26 by the eighth · the town centre mends 12% at every dawn spent across five unit types with per-night unlocks · one wave per night from a random map edge · **BFS flow-field pathing** to the town centre, rebuilt when walls change |
 | **Defence** | Soldiers and archers raised from barracks and ranges, capped by tier, **refilling during the night** · towers fire on their own · walls block pathing, carry hit points and break · **enemies fight soldiers in reach** rather than walking past · each dead soldier costs one population |
+| **Sprites** | Ten effect sprites from a texture pack — rings, hit stars, splats, snowflakes — drawn additively, and every one optional with a geometry fallback |
 | **Effects** | Every ability cast throws a ring on the ground, coloured by kind — green heals, blue wards, amber damage · defeated units burst before they topple |
 | **Hero** | **One unit you drive.** Three classes — Warden (ranged control), Bastion (holds a breach), Ember (area denial) — each with **four abilities** on `Q E R F` · auto-attacks the nearest enemy in reach · levels from kills, +12 HP and +2 damage a level · **pulled aggro**: enemies within 13 m break off the town and come for you · revived at dawn |
 | **Campaign** | **Fifteen missions**, each with a briefing and an epilogue, and one objective — survive, reach a population, raise walls, hold the centre, stockpile food, kill a quota, level the hero, reach an age · six of them ask the town to **hold** its objective for a number of nights · clearing one unlocks the next, progress kept in the browser · a pressure step per act, so act four is a siege at any setting · **Free play** for endless survival |
@@ -97,10 +98,10 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 
 ### Tests
 
-One hundred and eighty-three checks cover what has broken before. A hundred and sixteen
+One hundred and eighty-six checks cover what has broken before. A hundred and sixteen
 drive the game in a browser: clip and audio loading, zone placement, unlock gating, walls
 finishing, the save round trip including the kill count, every mission objective type,
-villagers staying out of buildings, the event panel, the palette's two sections, and the hero walking to a tap. Sixty-three
+villagers staying out of buildings, the event panel, the palette's two sections, and the hero walking to a tap. Sixty-six
 step the simulation directly in Node: seed reproduction, horde scaling per difficulty tier, the
 price of a zone, a restore that is not charged twice, arrows in the air, a save that
 carries its difficulty, and a hair cap on both grafted heads. They run on every push.
@@ -108,7 +109,7 @@ carries its difficulty, and a hair cap on both grafted heads. They run on every 
 | Command | Runs |
 |---|---|
 | `npm ci` then `npm test` | The browser suite |
-| `npm run check` | The sixty-three simulation checks, about a second |
+| `npm run check` | The sixty-six simulation checks, about a second |
 | `npm run missions` | A scripted player through all fifteen missions |
 
 `CHROMIUM_PATH` points the browser suite at a browser binary; CI installs one through
