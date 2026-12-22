@@ -259,6 +259,19 @@ export const ARCHER = {
 
 // Weather and seasons. A season is four days; winter costs more food. Rain is
 // rolled at dawn, seeded, and shortens what a tower and an archer can see.
+// The speed each locomotion clip was authored for, in metres per second. A clip
+// played at rate 1 moves the feet as if the unit were doing this speed; play it
+// faster or slower and the feet slide. One table, read by every caller, so a
+// unit's animation rate is its speed over its clip's stride.
+export const CLIP_SPEED = {
+  Jog_Fwd_Loop: 2.4,
+  Sprint_Loop: 3.4,
+  Idle_Loop: 1,
+  Interact: 1,
+};
+export const CLIP_RATE_MIN = 0.5;
+export const CLIP_RATE_MAX = 2.2;
+
 export const WEATHER = {
   seasonDays: 4,
   seasons: [

@@ -44,8 +44,9 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
-| 1 | Foot-slide at extremes | Playback rate clamped 0.6 to 1.8; fast and slow units still slide | **Low** | S |
-| 2 | 1 | Repo weight | 78 MB against a 60 MB gate, down from 93. Textures are done and the JSON is minified; what is left is geometry — 99 glTF files carry base64 buffers, and Draco would cut the meshes | **Medium** | M |
+| 1 | Villager work has no output | A villager standing at a lumber camp is scenery: the camp produces whether anyone is there or not | **Medium** | L |
+| 2 | Events beyond four | The dawn events are a fixed set of four; a caravan that arrives twice is the same caravan | **Low** | M |
+| 3 | Repo weight | 78 MB, down from 93. The gate is relaxed by decision, so this is a preference rather than a blocker: textures are done and the JSON is minified, and what is left is geometry — 99 glTF files carry base64 buffers, and Draco would cut the meshes | **Low** | M |
 
 ### Closed in this pass
 
@@ -69,21 +70,21 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Migration | Done: an unhappy town loses people to the road |
 | Storage quota | Done: a failed save says so |
 | Weather and seasons | Done: four-day seasons, winter food, rain over sight and night length |
+| Foot-slide | Done: one clip-rate table, every unit's rate is its speed over its clip's stride |
 | Beast lairs | Done: three nests, one per act, each adding to the night until the hero clears it |
 
 ## 4. Order of work
 
 | Step | Item | Why here |
 |---|---|---|
-| 1 | Campaign comfort | The largest remaining balance question, and the one a player feels |
-| 2 | Market decision | The last system that would make the economy finite |
-| 1 | Repo weight | The last release gate: 93 MB against 60 |
-| 2 | Foot-slide | One animation clamp |
+| 1 | Villager work has no output | The last system where the town's people are decoration rather than the economy |
+| 2 | Events beyond four | Depth in the one system a player meets every other dawn |
+| 3 | Repo weight | A preference, not a gate |
 
 ## 5. Constraints
 
 | Constraint | Effect |
 |---|---|
 | The working sandbox runs software GL at about one frame a second | Booting the game and rendering a frame exceeds its memory and time limits; screen verification happens on the user's machine. The simulation, the economy and the campaign can still be played headlessly through `tools/missions.mjs` |
-| The release gate fails above 60 MB | Every asset addition is weighed against it |
+| The release gate was 60 MB | Relaxed by decision; additions are still weighed against it |
 | Browser storage only | Saves are local, exported by hand |

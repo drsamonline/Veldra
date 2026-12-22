@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { state, model, terrainHeight, fitCharacter, worldToCell, makeRng } from './world.js';
-import { makeAnimator } from './anim.js';
+import { makeAnimator, clipRate } from './anim.js';
 
 const MAX_VILLAGERS = 34;
 const ANIM_RADIUS = 42;   // inside this a villager animates every step
@@ -257,7 +257,7 @@ export function stepPeople(dt, sim) {
       const working = !v.child && v.job && !moving;
       const clip = working ? 'Interact' : moving ? 'Jog_Fwd_Loop' : 'Idle_Loop';
       if (near || animate) {
-        v.anim.play(clip, 0.18, Math.min(1.6, Math.max(0.6, v.speed / 1.7)));
+        v.anim.play(clip, 0.18, clipRate(v.speed, clip));
         v.anim.update(near ? dt : animDt);
       }
     }

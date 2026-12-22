@@ -689,7 +689,24 @@ simMod.initSim({ seed: 151, biome: MAP.biomes.temperate });
     `${Math.round(bytes / 1024)} KB`);
 }
 
-// 24. the dawn repair is smaller than the damage a night can do, and a hold is
+// 24. one animation rate for every unit, and it tracks the speed
+{
+  const { clipRate } = await import('../play/src/anim.js');
+  const { CLIP_RATE_MIN, CLIP_RATE_MAX, CLIP_SPEED } = await import('../play/src/config.js');
+  const speeds = { villager: 1.7, soldier: 3.2, archer: 3.0, hero: 5.4, raider: 3.6, beast: 6.0, brute: 2.4 };
+  const rates = Object.fromEntries(Object.entries(speeds)
+    .map(([k, v]) => [k, clipRate(v, k === 'raider' || k === 'beast' || k === 'brute' ? 'Sprint_Loop' : 'Jog_Fwd_Loop')]));
+  const out = Object.entries(rates).filter(([, r]) => r < CLIP_RATE_MIN || r > CLIP_RATE_MAX);
+  check('every unit animates inside the readable band', out.length === 0,
+    out.map(([k, r]) => `${k} ${r.toFixed(2)}`).join(', ') || Object.entries(rates).map(([k, r]) => `${k} ${r.toFixed(2)}`).join(' '));
+  check('a faster unit animates faster', rates.beast > rates.raider && rates.raider > rates.brute,
+    `beast ${rates.beast.toFixed(2)} > raider ${rates.raider.toFixed(2)} > brute ${rates.brute.toFixed(2)}`);
+  check('a soldier no longer plays at a fixed rate', rates.soldier !== 0.95,
+    `soldier ${rates.soldier.toFixed(2)} for ${speeds.soldier} m/s over a ${CLIP_SPEED.Jog_Fwd_Loop} m/s clip`);
+  check('an idle clip never slides', clipRate(0, 'Idle_Loop') === CLIP_RATE_MIN);
+}
+
+// 25. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

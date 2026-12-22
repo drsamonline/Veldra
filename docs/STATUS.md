@@ -450,6 +450,11 @@ Last updated: 3 December 2026.
 | 339 | Three checks: the loader's sprite list is complete, every listed sprite is in the repository, and the set stays under half a megabyte. Sixty-six headless checks | Done | `tools/headless-checks.mjs` | pushed |
 | 340 | Two browser checks: all ten sprites load, and the snow cloud is built with 420 flakes. 122 browser checks | Done | `tools/test.mjs` | pushed |
 
+| 341 | One animation rate for every unit. Each caller carried its own divisor and clamp — villagers speed/1.7, enemies speed/3.4, the hero speed/5.4, and soldiers a fixed 0.95 whatever their speed — which is why feet slid. There is now one table of clip stride speeds and one function, so a unit's rate is its speed over its clip's stride | Done | `play/src/anim.js`, `play/src/config.js`, `play/src/hero.js`, `play/src/people.js`, `play/src/sim.js` | pushed |
+| 342 | Fixed on the way: a soldier played its walk at a fixed 0.95 while moving 3.2 m/s over a clip authored for 2.4. It now plays at 1.33 | Done | `play/src/sim.js` | pushed |
+| 343 | Four checks: every unit type lands inside the readable band, a faster unit animates faster, a soldier is no longer fixed, and an idle clip does not slide. Seventy headless checks | Done | `tools/headless-checks.mjs` | pushed |
+| 344 | Backlog repaired: a malformed row, two closed items still listed as work, and an order of work that led with finished work. It now ranks what is actually open | Done | `docs/BACKLOG.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

@@ -10,7 +10,7 @@ import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './her
 import { checkObjective, actFor } from './missions.js';
 import { rollEvent, openEvent } from './events.js';
 import { initPeople, stepPeople, seedPeople } from './people.js';
-import { makeAnimator } from './anim.js';
+import { makeAnimator, clipRate } from './anim.js';
 import { spawnRing, spawnBurst, spawnBolt, stepFx } from './fx.js';
 import { addTrauma, addHitStop } from './world.js';
 
@@ -1065,7 +1065,7 @@ function stepCombat(dt) {
         e.z += (dz / len) * e.speed * dt;
       }
       if (e.mesh) {
-        if (e.animator) { e.animator.play('Sprint_Loop', 0.15, Math.min(1.8, Math.max(0.6, e.speed / 3.4))); e.animator.update(dt); }
+        if (e.animator) { e.animator.play('Sprint_Loop', 0.15, clipRate(e.speed, 'Sprint_Loop')); e.animator.update(dt); }
         e.phase += dt * (4 + e.speed);
         const hop = Math.abs(Math.sin(e.phase)) * 0.16;
         e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + hop + (e.flying ? 2.6 : 0), e.z);
@@ -1100,7 +1100,7 @@ function stepCombat(dt) {
     e.x += (dx / len) * e.speed * dt;
     e.z += (dz / len) * e.speed * dt;
     if (e.mesh) {
-      if (e.animator) { e.animator.play('Sprint_Loop', 0.15, Math.min(1.8, Math.max(0.6, e.speed / 3.4))); e.animator.update(dt); }
+      if (e.animator) { e.animator.play('Sprint_Loop', 0.15, clipRate(e.speed, 'Sprint_Loop')); e.animator.update(dt); }
       e.phase += dt * (4 + e.speed);
       const hop = Math.abs(Math.sin(e.phase)) * 0.16;
       e.mesh.position.set(e.x, terrainHeight(e.x, e.z) + hop + (e.flying ? 2.6 : 0), e.z);
@@ -1156,7 +1156,7 @@ function stepCombat(dt) {
     }
     if (s.mesh) {
       if (s.animator) {
-        s.animator.play(best ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, best ? 0.95 : 1);
+        s.animator.play(best ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, clipRate(best ? s.speed : 0, best ? 'Jog_Fwd_Loop' : 'Idle_Loop'));
         s.animator.update(dt);
       }
       s.phase += dt * 7;

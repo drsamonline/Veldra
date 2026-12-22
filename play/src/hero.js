@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { HERO, SITE_COUNT, GRID } from './config.js';
 import { state, model, audio, terrainHeight, fitCharacter } from './world.js';
-import { makeAnimator } from './anim.js';
+import { makeAnimator, clipRate } from './anim.js';
 import { spawnRing } from './fx.js';
 
 export const hero = {
@@ -178,7 +178,7 @@ export function stepHero(dt, enemies, soldiers) {
   }
   if (hero.animator) {
     const moving = dx !== 0 || dz !== 0 || !!hero.moveTarget;
-    hero.animator.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, Math.min(1.5, Math.max(0.7, hero.speed / 5.4)));
+    hero.animator.play(moving ? 'Jog_Fwd_Loop' : 'Idle_Loop', 0.18, clipRate(hero.speed, 'Jog_Fwd_Loop'));
     hero.animator.update(dt);
   }
 }

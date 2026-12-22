@@ -2,6 +2,16 @@
 
 import * as THREE from 'three';
 import { state } from './world.js';
+import { CLIP_SPEED, CLIP_RATE_MIN, CLIP_RATE_MAX } from './config.js';
+
+// How fast to play a locomotion clip so the feet keep up with the ground. The
+// rate is the unit's speed over the clip's own stride speed, clamped to a band
+// where the clip still reads as a walk or a run rather than as a flicker.
+export function clipRate(speed, clip = 'Jog_Fwd_Loop') {
+  const stride = CLIP_SPEED[clip] || CLIP_SPEED.Jog_Fwd_Loop;
+  const raw = (Number.isFinite(speed) ? speed : 0) / stride;
+  return Math.max(CLIP_RATE_MIN, Math.min(CLIP_RATE_MAX, raw));
+}
 
 export function makeAnimator(obj) {
   if (!obj || !state.clips || state.clips.size === 0) return null;

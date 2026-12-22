@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `v0.8.1 · 2026-12-21`, shown bottom left in game |
-| Checks | 188, all passing — 122 in the browser suite, run by CI, and 66 headless, run in the sandbox |
+| Checks | 192, all passing — 122 in the browser suite, run by CI, and 70 headless, run in the sandbox |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -27,7 +27,7 @@ start of a fresh session.
 | Campaign | 15 missions, 4 acts |
 | Music | 5 tracks by mood |
 | Audio library | 1382 files, 59.5 MB, Ogg Vorbis |
-| Assets | 78 MB, release gate 60 MB |
+| Assets | 78 MB; the 60 MB gate is relaxed by decision |
 | Difficulty | Three tiers — easy, normal, hard |
 | Campaign playthrough | 15 of 15 at Easy and Normal, 14 of 15 at Hard |
 | Lairs | Three nests, opened one per act |
@@ -47,7 +47,7 @@ start of a fresh session.
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
 | `tools/test.mjs` | 122 browser checks |
-| `tools/headless-checks.mjs` | 66 simulation checks, no browser |
+| `tools/headless-checks.mjs` | 70 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `docs/PLAYTEST.md` | Campaign results, tier comparison, findings |
