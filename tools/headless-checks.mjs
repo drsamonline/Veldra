@@ -900,7 +900,28 @@ simMod.initSim({ seed: 181, biome: MAP.biomes.temperate });
     !/emissiveIntensity = 0\.35/.test(heroSrc), 'no flat class wash');
 }
 
-// 33. the dawn repair is smaller than the damage a night can do, and a hold is
+// 33. the hero spawns on clear ground and cannot walk into a building
+freshWorld();
+simMod.initSim({ seed: 191, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const t = sim.townCentre;
+  const c = simMod.cellCentre(t.cx + t.w / 2 - 0.5, t.cz + t.h / 2 - 0.5);
+  check('the centre of the town centre is blocked', simMod.blockedAt(c.x, c.z),
+    `${c.x.toFixed(1)}, ${c.z.toFixed(1)}`);
+  const home = simMod.freeSpotNear(c.x, c.z + t.h * 2 * 0.5 + 3);
+  check('the hero is spawned on a free cell', !simMod.blockedAt(home.x, home.z),
+    `${home.x.toFixed(1)}, ${home.z.toFixed(1)}`);
+  const far = simMod.freeSpotNear(c.x + 400, c.z + 400);
+  check('a spot outside the map still returns a point', Number.isFinite(far.x) && Number.isFinite(far.z));
+  // a hero standing in something must be able to walk out, not be pinned there
+  const { readFile } = await import('node:fs/promises');
+  const heroSrc = await readFile(new URL('../play/src/hero.js', import.meta.url), 'utf8');
+  check('a hero inside a building can walk out',
+    /if \(blockedAt\(hero\.x, hero\.z\)\) \{ hero\.x = nx; hero\.z = nz; \}/.test(heroSrc));
+}
+
+// 34. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { HERO, SITE_COUNT, GRID } from './config.js';
+import { blockedAt } from './sim.js';
 import { state, model, audio, terrainHeight, fitCharacter } from './world.js';
 import { makeAnimator, clipRate } from './anim.js';
 import { spawnRing } from './fx.js';
@@ -67,7 +68,7 @@ export function initHero(classId, spawn) {
   const m = model(def0.model || 'Male_Ranger');
   if (m) {
     const lift = fitCharacter(m, 2.0);
-    hero.lift = lift;
+    hero.lift = Number.isFinite(lift) ? lift : 0;
     // The adventurer keeps its own textures. Painting the whole body in the
     // class colour turned a knight into an orange doll; the class is shown by a
     // ring at the feet and by the bar, not by a flat wash.
@@ -157,8 +158,15 @@ export function stepHero(dt, enemies, soldiers) {
   if (keys.has('d')) dx += 1;
   if (dx || dz) {
     const { x: mx, z: mz } = moveVector(state.cameraYaw, dx, dz);
-    hero.x += mx * hero.speed * dt;
-    hero.z += mz * hero.speed * dt;
+    // A unit does not walk through a building. Each axis is tried on its own, so
+    // a wall stops one direction and the other still slides along it. A unit
+    // already standing inside something is never trapped: it walks out.
+    const nx = hero.x + mx * hero.speed * dt;
+    const nz = hero.z + mz * hero.speed * dt;
+    if (blockedAt(hero.x, hero.z)) { hero.x = nx; hero.z = nz; }
+    else if (!blockedAt(nx, nz)) { hero.x = nx; hero.z = nz; }
+    else if (!blockedAt(nx, hero.z)) hero.x = nx;
+    else if (!blockedAt(hero.x, nz)) hero.z = nz;
     hero.facing = Math.atan2(mx, mz);
     hero.moveTarget = null;
     hero.moving = true;

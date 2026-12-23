@@ -28,7 +28,7 @@ import {
   sim, initSim, placeZone, placeAtCell, canPlace, updateSim, phaseLength,
   message, cellCentre, worldToCell, builders, setPhase, zoneDims, zoneUnlocked, unlockText, nextAgeCost,
   takeCard, canAdvanceAge, advanceAge, mods, setDifficulty, difficulty, season, isWinter, sight,
-  snapWall,
+  snapWall, freeSpotNear,
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld, moveHeroTo } from './hero.js';
 import { iconFor } from './icons.js';
@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.5 · 2026-12-23';
+const BUILD = 'v0.8.6 · 2026-12-23';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -488,7 +488,10 @@ function renderClassPicker() {
   wrap.querySelectorAll('.rcard').forEach((b) => {
     b.addEventListener('click', () => {
       const t = sim.townCentre;
-      const home = t ? cellCentre(t.cx + t.w / 2 - 0.5, t.cz + t.h / 2 - 0.5) : { x: 0, z: 0 };
+      // Outside the town centre, not inside it: a hero spawned on the building's
+      // own cell stands in the middle of a solid block.
+      const c = t ? cellCentre(t.cx + t.w / 2 - 0.5, t.cz + t.h / 2 - 0.5) : { x: 0, z: 0 };
+      const home = freeSpotNear(c.x, c.z + (t ? t.h * GRID.cellSize * 0.5 + 3 : 0));
       initHero(b.dataset.cls, home);
       el('pickclass').classList.remove('shown');
       el('hero-bar').classList.add('shown');

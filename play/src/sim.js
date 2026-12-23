@@ -490,6 +490,31 @@ export function needsMet(type, cx, cz) {
   return nodesNear(p.x, p.z, HARVEST.radius, kind).length > 0;
 }
 
+// The nearest cell a unit can stand on. A hero spawned at the centre of the town
+// centre stands inside it, which is why the first thing a player saw was a
+// helmet poking out of a building.
+export function freeSpotNear(x, z, maxCells = 16) {
+  const c = worldToCell(x, z);
+  for (let r = 0; r <= maxCells; r++) {
+    for (let dz = -r; dz <= r; dz++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+        const cx = c.cx + dx;
+        const cz = c.cz + dz;
+        if (cx < 1 || cz < 1 || cx >= N - 1 || cz >= N - 1) continue;
+        if (!sim.blocked[cellIndex(cx, cz)]) return cellCentre(cx, cz);
+      }
+    }
+  }
+  return { x, z };
+}
+
+export function blockedAt(x, z) {
+  const c = worldToCell(x, z);
+  if (c.cx < 0 || c.cz < 0 || c.cx >= N || c.cz >= N) return true;
+  return !!sim.blocked[cellIndex(c.cx, c.cz)];
+}
+
 export function canPlace(type, cx, cz, rot = 0) {
   const z = ZONES[type];
   if (!z) return false;

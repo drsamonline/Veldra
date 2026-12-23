@@ -481,6 +481,10 @@ Last updated: 3 December 2026.
 | 363 | Fixed: the villagers stood in a T-pose. Telling the two rigs apart by a bone named `root` was wrong — the outfit rigs carry one too — so every villager was handed KayKit clips, which move nothing on their skeleton. The hand slots (`handslot.l`, `handslot.r`) exist only on the KayKit rig and are the discriminator now | Done | `play/src/anim.js` | pushed |
 | 364 | Three checks on the discriminator, using the real bone lists of both rigs, and one that records why the root cannot be the test: both rigs carry one | Done | `tools/headless-checks.mjs` | pushed |
 
+| 365 | Fixed: the hero spawned on the town centre's own cell, which is a solid building — the first thing a player saw was a helmet poking out of a wall. The spawn walks out to the nearest free cell, and the hero's own cell is never a spawn point | Done | `play/src/sim.js`, `play/src/main.js` | pushed |
+| 366 | A unit no longer walks through a building: each axis is tried on its own, so a wall stops one direction and the other slides along it. A unit already standing inside something is never trapped — it walks out | Done | `play/src/hero.js` | pushed |
+| 367 | Four checks: the centre of the town centre is blocked, the spawn lands on a free cell, a spot outside the map still returns a point, and a hero inside a building can walk out | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
