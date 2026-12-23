@@ -85,7 +85,7 @@ export const MISSIONS = [
     brief: 'The last night. A third age, and a centre still standing.',
     // The finale opens on a town that has already been built once: the stores
     // are the ones a campaign would have carried this far.
-    start: { wood: 600, stone: 500, gold: 400, food: 400, population: 24 },
+    start: { wood: 700, stone: 600, gold: 500, food: 600, population: 26 },
     objective: { type: 'age', value: 3 } },
 ];
 

@@ -20,7 +20,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Research | 24 unlocks, dawn draft, Charter guaranteed once the centre is ready, every effect live |
 | Ages | Three ages, timber to stone to castle, every mesh refreshed on advance |
 | Campaign | Fifteen missions, four acts with title cards, eight objective types, Free play; the finale asks for the third age; a pressure step per act; all fifteen replayed on three tiers, `docs/PLAYTEST.md` |
-| Events | Four dawn events — refugees, an envoy, a trader, a market day — seeded, sharing the draft panel |
+| Events | Seven dawn events — refugees, an envoy, a trader, a market day, a fever, a fighter, iron in the riverbed — seeded, sharing the draft panel |
 | Saves | Autosave, manual save, export to JSON, import back, exact restore |
 | Characters | Real faces grafted by bone weight, hair built from the skull, 68 clips, rigs held at their own bind pose |
 | Townsfolk | Up to 34 villagers, seeded day wander, night shelter, obstacle avoidance, real jobs that staff the zones they work at |
@@ -44,8 +44,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
-| 1 | Events beyond four | The dawn events are a fixed set of four; a caravan that arrives twice is the same caravan | **Low** | M |
-| 2 | Repo weight | 78 MB, down from 93. The gate is relaxed by decision, so this is a preference rather than a blocker: textures are done and the JSON is minified, and what is left is geometry — 99 glTF files carry base64 buffers, and Draco would cut the meshes | **Low** | M |
+| 1 | Repo weight | 78 MB, down from 93. The gate is relaxed by decision, so this is a preference rather than a blocker: textures are done and the JSON is minified, and what is left is geometry — 99 glTF files carry base64 buffers, and Draco would cut the meshes | **Low** | M |
 
 ### Closed in this pass
 
@@ -71,6 +70,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Weather and seasons | Done: four-day seasons, winter food, rain over sight and night length |
 | Foot-slide | Done: one clip-rate table, every unit's rate is its speed over its clip's stride |
 | Villager work | Done: a zone runs at full rate only while one of its workers stands at it |
+| Events beyond four | Done: seven events, each with a choice that costs something |
 | Beast lairs | Done: three nests, one per act, each adding to the night until the hero clears it |
 
 ## 4. Order of work
@@ -79,7 +79,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 |---|---|---|
 | 1 | Villager work has no output | The last system where the town's people are decoration rather than the economy |
 | 1 | Events beyond four | Depth in the one system a player meets every other dawn |
-| 2 | Repo weight | A preference, not a gate |
+| 1 | Repo weight | A preference, not a gate |
 
 ## 5. Constraints
 

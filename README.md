@@ -57,7 +57,7 @@ You are not the town. You are the one person in it who can fight.
 | **Boss** | **Every fifth night** a knight that went over leads the horde — 420 hit points, outside the night's budget · Siege Bolts triples tower damage against it and against a brute |
 | **Lairs** | **Three beast nests** out on the map, opened one per act, each adding six of horde budget to every night until the hero walks over it · clearing one pays experience |
 | **Weather** | **Four-day seasons**, spring to winter · winter costs half again as much food · **rain** on three dawns in ten, one in eight in winter, and while it falls towers and archers see four fifths of their range and the night is a tenth shorter |
-| **Events** | Four dawns that are not a research card — a **refugee caravan** that trades food for people, an **envoy** that trades a share of the stock for a smaller night, a **trader** who swaps stone or gold, and a **market day** once a market stands · seeded, and the clock waits for the answer |
+| **Events** | Seven dawns that are not a research card — a **refugee caravan** that trades food for people, an **envoy** that trades a share of the stock for a smaller night, a **trader** who swaps stone or gold, a **market day** once a market stands, a **fever**, a **fighter on the road** and **iron in the riverbed** · seeded, and the clock waits for the answer |
 | **Saves** | **One slot in browser storage, and a file.** Export any run to JSON and import it anywhere · no account, no server, no telemetry · Autosaves at every dawn, plus a 💾 button for a manual save · reload and the run resumes exactly — seed, settlement, every building and its tier, research, population, hero · **New run** discards it |
 | **Input** | Mouse and keyboard, or **touch**: one finger pans, two fingers pinch and twist to rotate the camera, tap places; on-screen ↺ ↻ rotate the camera and ⟳ turns the zone · on a phone the panels start collapsed behind a `☰` toggle · zoom runs 12 m to 260 m |
 | **Map** | **Every run is a new map.** A seed picks the biome — Temperate, Boreal, Arid oasis, Blighted or Meadow — and the biome sets tree density, ground colour, sky and every yield · three settlement sites offered, each with its own surroundings · `?seed=1234` reproduces a map exactly |
@@ -98,10 +98,10 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 
 ### Tests
 
-One hundred and ninety-five checks cover what has broken before. A hundred and sixteen
+One hundred and ninety-eight checks cover what has broken before. A hundred and sixteen
 drive the game in a browser: clip and audio loading, zone placement, unlock gating, walls
 finishing, the save round trip including the kill count, every mission objective type,
-villagers staying out of buildings, the event panel, the palette's two sections, and the hero walking to a tap. Seventy-three
+villagers staying out of buildings, the event panel, the palette's two sections, and the hero walking to a tap. Seventy-six
 step the simulation directly in Node: seed reproduction, horde scaling per difficulty tier, the
 price of a zone, a restore that is not charged twice, arrows in the air, a save that
 carries its difficulty, and a hair cap on both grafted heads. They run on every push.
@@ -109,7 +109,7 @@ carries its difficulty, and a hair cap on both grafted heads. They run on every 
 | Command | Runs |
 |---|---|
 | `npm ci` then `npm test` | The browser suite |
-| `npm run check` | The seventy-three simulation checks, about a second |
+| `npm run check` | The seventy-six simulation checks, about a second |
 | `npm run missions` | A scripted player through all fifteen missions |
 
 `CHROMIUM_PATH` points the browser suite at a browser binary; CI installs one through

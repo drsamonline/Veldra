@@ -459,6 +459,10 @@ Last updated: 3 December 2026.
 | 346 | The staffed rate is only applied where a crowd exists: a headless run has no villagers at all, which is not the same as an unstaffed town, so the multiplier is skipped when the crowd is empty | Done | `play/src/sim.js` | pushed |
 | 347 | Three checks: a staffed zone produces in full, a worker who has walked away does not staff it, and an unstaffed zone still runs at half. Seventy-three headless checks | Done | `tools/headless-checks.mjs` | pushed |
 
+| 348 | Three more dawn events, taking the table to seven: a fever in the lower street (feed the sick or close the street), a fighter on the road (gold for a hero level, or food and goodwill), and iron in the riverbed (160 iron for a day's work and a little mood) | Done | `play/src/events.js` | pushed |
+| 349 | The finale opens on a larger town — 700 wood, 600 stone, 500 gold, 600 food, 26 people — because the new events cost a resource the last mission could not spare. Fifteen of fifteen at all three tiers again | Done | `play/src/missions.js` | pushed |
+| 350 | Three checks: no duplicate event id, every event offers a choice and does something with it, and answering every event in the table leaves the run alive. Seventy-six headless checks | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

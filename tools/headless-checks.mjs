@@ -752,7 +752,31 @@ simMod.initSim({ seed: 161, biome: MAP.biomes.temperate });
   people.villagers.length = 0;
 }
 
-// 26. the dawn repair is smaller than the damage a night can do, and a hold is
+// 26. every event in the table can be answered, and each one moves the run
+{
+  const ev = eventsMod.EVENTS;
+  const ids = ev.map((e) => e.id);
+  check('the event table has no duplicate id', new Set(ids).size === ids.length, ids.join(', '));
+  const bare = ev.filter((e) => !e.options || e.options.length < 2 || typeof e.apply !== 'function');
+  check('every event offers a choice and does something with it', bare.length === 0,
+    bare.map((e) => e.id).join(', ') || `${ev.length} events`);
+
+  freshWorld();
+  simMod.initSim({ seed: 171, biome: MAP.biomes.temperate });
+  const sim = simMod.sim;
+  sim.dayNumber = 6;
+  sim.resources.food = 900; sim.resources.gold = 400; sim.resources.iron = 0;
+  const before = { pop: sim.population, food: sim.resources.food, gold: sim.resources.gold };
+  for (const e of ev) {
+    eventsMod.openEvent(e);
+    eventsMod.resolveEvent(e.options[0].id);
+  }
+  check('answering every event leaves the run alive',
+    sim.population > 0 && sim.running === true && sim.event === null,
+    `pop ${Math.round(sim.population)}, food ${Math.round(sim.resources.food)}, gold ${Math.round(sim.resources.gold)}`);
+}
+
+// 27. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

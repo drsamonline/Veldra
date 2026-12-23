@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `v0.8.1 · 2026-12-21`, shown bottom left in game |
-| Checks | 195, all passing — 122 in the browser suite, run by CI, and 73 headless, run in the sandbox |
+| Checks | 198, all passing — 122 in the browser suite, run by CI, and 76 headless, run in the sandbox |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -41,13 +41,13 @@ start of a fresh session.
 | `play/src/world.js` | MODEL_NAMES, model loading, head grafting, audio object, camera |
 | `play/src/sim.js` | economy, build queue, horde, combat, ages, storage |
 | `play/src/people.js` | villager roles, targets, sheltering |
-| `play/src/events.js` | the four dawn events and what each choice does |
+| `play/src/events.js` | the seven dawn events and what each choice does |
 | `play/src/world.js` — `nodesNear`, `hideNode` | the finite trees and rocks |
 | `play/src/hero.js` | classes, exploration sites |
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
 | `tools/test.mjs` | 122 browser checks |
-| `tools/headless-checks.mjs` | 73 simulation checks, no browser |
+| `tools/headless-checks.mjs` | 76 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `docs/PLAYTEST.md` | Campaign results, tier comparison, findings |

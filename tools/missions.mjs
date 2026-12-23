@@ -303,6 +303,9 @@ function answerEvent(sim) {
       if ((sim.resources.gold || 0) > 200 && (sim.resources.stone || 0) < 200) return 'buyStone';
       return 'pass';
     }
+    if (event.id === 'sickness') return (sim.resources.food || 0) >= 200 ? 'tend' : 'isolate';
+    if (event.id === 'wanderer') return (sim.resources.gold || 0) >= 220 ? 'hire' : 'feed';
+    if (event.id === 'scrap') return 'dig';
     if (event.id === 'trader') {
       if ((sim.resources.wood || 0) >= 400 && (sim.resources.stone || 0) < 200) return 'buy';
       if ((sim.resources.iron || 0) >= 120) return 'sell';

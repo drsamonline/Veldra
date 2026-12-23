@@ -5,6 +5,7 @@
 // simulation stays the only place that changes state.
 
 import { sim, message } from './sim.js';
+import { addXp } from './hero.js';
 import { RESOURCES, RESOURCE_LABEL } from './config.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -133,6 +134,70 @@ export const EVENTS = [
         message('Bought 200 stone for 120 gold', 'good');
       } else {
         message('The carts roll on', 'info');
+      }
+    },
+  },
+  {
+    id: 'sickness',
+    title: 'Fever in the lower street',
+    body: 'Three houses are coughing. The well is clean and the water is not the cause.',
+    options: [
+      { id: 'tend', label: 'Tend them', desc: 'Costs 100 food. Nobody is lost' },
+      { id: 'isolate', label: 'Close the street', desc: 'Four people leave, and it stops there' },
+    ],
+    apply(choice) {
+      if (choice === 'tend') {
+        if (stock('food') < 100) {
+          sim.population = Math.max(1, sim.population - 4);
+          message('No food to tend the sick: four are lost', 'bad');
+          return;
+        }
+        take('food', 100);
+        message('The fever passes. Nobody is lost', 'good');
+      } else {
+        sim.population = Math.max(1, sim.population - 4);
+        sim.happiness = clamp(sim.happiness - 4, 0, 100);
+        message('The street is closed: four leave the town', 'warn');
+      }
+    },
+  },
+  {
+    id: 'wanderer',
+    title: 'A fighter on the road',
+    body: 'One traveller, a good blade, and no questions about where it came from.',
+    options: [
+      { id: 'hire', label: 'Take the blade', desc: '80 gold. The hero gains a level' },
+      { id: 'feed', label: 'Feed and send on', desc: '60 food. The town thinks better of itself' },
+    ],
+    apply(choice) {
+      if (choice === 'hire') {
+        if (stock('gold') < 80) { message('Not enough gold to hire', 'warn'); return; }
+        take('gold', 80);
+        const before = sim.heroLevel || 1;
+        addXp(400);
+        message(`A fighter joins: hero ${before} to ${sim.heroLevel || 1}`, 'good');
+      } else {
+        take('food', 60);
+        sim.happiness = clamp(sim.happiness + 5, 0, 100);
+        message('The traveller moves on, and the town is warmer for it', 'good');
+      }
+    },
+  },
+  {
+    id: 'scrap',
+    title: 'Iron in the riverbed',
+    body: 'The water is low and something in the silt is not stone.',
+    options: [
+      { id: 'dig', label: 'Dig it out', desc: '160 iron, and nobody works today' },
+      { id: 'leave', label: 'Leave it', desc: 'Nothing changes' },
+    ],
+    apply(choice) {
+      if (choice === 'dig') {
+        give('iron', 160);
+        sim.happiness = clamp(sim.happiness - 2, 0, 100);
+        message('160 iron out of the riverbed', 'good');
+      } else {
+        message('The water comes back up over it', 'info');
       }
     },
   },
