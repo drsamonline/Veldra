@@ -706,7 +706,53 @@ simMod.initSim({ seed: 151, biome: MAP.biomes.temperate });
   check('an idle clip never slides', clipRate(0, 'Idle_Loop') === CLIP_RATE_MIN);
 }
 
-// 25. the dawn repair is smaller than the damage a night can do, and a hold is
+// 25. a zone is worked by the people standing at it
+freshWorld();
+simMod.initSim({ seed: 161, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const { people } = await import('../play/src/people.js');
+  const t = sim.townCentre;
+  sim.resources.wood = 900; sim.resources.stone = 900;
+  let zone = null;
+  for (let dx = 8; dx <= 30 && !zone; dx += 2) {
+    for (let dz = 8; dz <= 30 && !zone; dz += 2) {
+      if (simMod.canPlace('farm', t.cx + dx, t.cz + dz, 0)) zone = simMod.placeAtCell('farm', t.cx + dx, t.cz + dz, 0);
+    }
+  }
+  for (const b of sim.buildings) { b.built = true; b.progress = 1; }
+  const farm = sim.buildings.find((b) => b.type === 'farm');
+  const p = simMod.cellCentre(farm.cx + farm.w / 2 - 0.5, farm.cz + farm.h / 2 - 0.5);
+
+  const measure = (setup) => {
+    people.villagers.length = 0;
+    sim.resources.food = 0;
+    sim.storage.food = 100000;
+    setup();
+    for (let i = 0; i < 20 * 10; i++) { sim.phase = 'day'; sim.running = true; simMod.updateSim(1 / 20); }
+    return sim.resources.food;
+  };
+
+  // a villager needs a mesh to stand on, even when nothing is drawn
+  const fake = (extra) => ({
+    visible: true, sheltered: false, jobAt: null, x: 0, z: 0, tx: 0, tz: 0,
+    wait: 99, speed: 1.7, bob: 0, child: false, job: null, workFor: 0, anim: null,
+    mesh: { visible: true, position: { set() {} }, rotation: { y: 0, z: 0 } },
+    ...extra,
+  });
+  const unstaffed = measure(() => people.villagers.push(fake({})));
+  const staffed = measure(() => people.villagers.push(fake({ jobAt: farm, x: p.x + 2, z: p.z + 2 })));
+  const away = measure(() => people.villagers.push(fake({ jobAt: farm, x: p.x + 60, z: p.z + 60 })));
+  check('a staffed zone produces in full', staffed > unstaffed * 1.5,
+    `${staffed.toFixed(2)} food staffed, ${unstaffed.toFixed(2)} unstaffed`);
+  check('a worker who has walked away does not staff it', Math.abs(away - unstaffed) < 0.2,
+    `${away.toFixed(2)} away, ${unstaffed.toFixed(2)} unstaffed`);
+  check('an unstaffed zone still runs, at half', unstaffed > 0.1 && unstaffed < staffed,
+    `${unstaffed.toFixed(2)} of ${staffed.toFixed(2)}`);
+  people.villagers.length = 0;
+}
+
+// 26. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

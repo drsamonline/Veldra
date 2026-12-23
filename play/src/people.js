@@ -27,7 +27,7 @@ export function seedPeople(seed) {
     v.speed = (v.child ? WALK * 1.5 : WALK) * (0.85 + rng() * 0.3);
     v.bob = rng() * 6.28;
     v.x = 0; v.z = 0; v.tx = 0; v.tz = 0;
-    v.visible = false; v.sheltered = false; v.job = null; v.workFor = 0;
+    v.visible = false; v.sheltered = false; v.job = null; v.jobAt = null; v.workFor = 0;
     if (v.mesh) v.mesh.visible = false;
   }
 }
@@ -127,6 +127,7 @@ export function pickTarget(v, sim, night) {
   // Children play near the centre and never take a job.
   if (v.child) {
     v.job = null;
+    v.jobAt = null;
     const a = rng() * Math.PI * 2;
     const r = 3 + rng() * 9;
     v.tx = cx + Math.cos(a) * r;
@@ -141,6 +142,7 @@ export function pickTarget(v, sim, night) {
   if (military.length && underStrength && rng() < 0.35) {
     const b = military[Math.floor(rng() * military.length)];
     v.job = 'train';
+    v.jobAt = b;
     const spot = jobSpot(b);
     v.tx = spot.x;
     v.tz = spot.z;
@@ -151,6 +153,7 @@ export function pickTarget(v, sim, night) {
   if (workplaces.length) {
     const b = workplaces[Math.floor(rng() * workplaces.length)];
     v.job = b.type;
+    v.jobAt = b;      // the building this villager actually stands at
     const spot = jobSpot(b);
     v.tx = spot.x;
     v.tz = spot.z;
@@ -160,6 +163,7 @@ export function pickTarget(v, sim, night) {
 
   // Nothing built to work at: wander, which is the only option left.
   v.job = null;
+  v.jobAt = null;
   const a = rng() * Math.PI * 2;
   const r = 4 + rng() * 16;
   v.tx = cx + Math.cos(a) * r;

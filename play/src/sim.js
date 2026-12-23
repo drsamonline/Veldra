@@ -9,7 +9,7 @@ import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter,
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 import { checkObjective, actFor } from './missions.js';
 import { rollEvent, openEvent } from './events.js';
-import { initPeople, stepPeople, seedPeople } from './people.js';
+import { people, initPeople, stepPeople, seedPeople } from './people.js';
 import { makeAnimator, clipRate } from './anim.js';
 import { spawnRing, spawnBurst, spawnBolt, stepFx } from './fx.js';
 import { addTrauma, addHitStop } from './world.js';
@@ -661,6 +661,26 @@ function harvestFactor(b, dt = 0) {
   return b.yield;
 }
 
+// A zone is worked by the people standing at it. A villager who has taken a job
+// carries the building it took, so the town's output depends on its crowd rather
+// than on the buildings alone. An unstaffed zone still runs at half: a player
+// losing a worker to the road should feel it, not lose the run.
+const WORKED = new Set(['lumber', 'quarry', 'ironmine', 'goldmine', 'farm', 'mill', 'forge', 'market']);
+
+function staffing(b) {
+  const list = people.villagers;
+  // A headless run has no crowd at all; that is not an unstaffed town.
+  if (!list.length) return 1;
+  if (!WORKED.has(b.type)) return 1;
+  const p = cellCentre(b.cx + b.w / 2 - 0.5, b.cz + b.h / 2 - 0.5);
+  const reach = Math.max(6, Math.max(b.w, b.h) * GRID.cellSize * 0.75);
+  for (const v of list) {
+    if (!v.visible || v.sheltered || v.jobAt !== b) continue;
+    if (Math.hypot(v.x - p.x, v.z - p.z) <= reach) return 1;
+  }
+  return 0.5;
+}
+
 // Working the ground takes a node every so often. The nearest one goes first,
 // so a camp eats its way outward and the map shows it.
 function drainNodes(b, dt) {
@@ -697,7 +717,9 @@ function stepProduction(dt) {
     if (!z) continue;
     const harvest = harvestFactor(b, dt);
     if (harvest <= 0) continue;
-    const mult = (ECON.tierOutput[b.tier] || 1) * outputMultiplier(b.type, m) * harvest;
+    const staffed = staffing(b);
+    b.staffed = staffed;
+    const mult = (ECON.tierOutput[b.tier] || 1) * outputMultiplier(b.type, m) * harvest * staffed;
     b.yield = harvest;
     drainNodes(b, dt);
     const bio = sim.biome || MAP.biomes.temperate;

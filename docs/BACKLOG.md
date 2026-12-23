@@ -23,7 +23,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Events | Four dawn events — refugees, an envoy, a trader, a market day — seeded, sharing the draft panel |
 | Saves | Autosave, manual save, export to JSON, import back, exact restore |
 | Characters | Real faces grafted by bone weight, hair built from the skull, 68 clips, rigs held at their own bind pose |
-| Townsfolk | Up to 34 villagers, seeded day wander, night shelter, obstacle avoidance, real jobs |
+| Townsfolk | Up to 34 villagers, seeded day wander, night shelter, obstacle avoidance, real jobs that staff the zones they work at |
 | Audio | Ogg Vorbis throughout, positional panning, ambience, hero voice, five music tracks by mood |
 | Effects | Ability rings, hit stars, death splats, arrow and bolt tracers, snow — sprites from the texture pack, each optional |
 | Interface | HUD, palette grouped by category with icons, queue, hero bar, research panel, responsive, touch controls |
@@ -44,9 +44,8 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
-| 1 | Villager work has no output | A villager standing at a lumber camp is scenery: the camp produces whether anyone is there or not | **Medium** | L |
-| 2 | Events beyond four | The dawn events are a fixed set of four; a caravan that arrives twice is the same caravan | **Low** | M |
-| 3 | Repo weight | 78 MB, down from 93. The gate is relaxed by decision, so this is a preference rather than a blocker: textures are done and the JSON is minified, and what is left is geometry — 99 glTF files carry base64 buffers, and Draco would cut the meshes | **Low** | M |
+| 1 | Events beyond four | The dawn events are a fixed set of four; a caravan that arrives twice is the same caravan | **Low** | M |
+| 2 | Repo weight | 78 MB, down from 93. The gate is relaxed by decision, so this is a preference rather than a blocker: textures are done and the JSON is minified, and what is left is geometry — 99 glTF files carry base64 buffers, and Draco would cut the meshes | **Low** | M |
 
 ### Closed in this pass
 
@@ -71,6 +70,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Storage quota | Done: a failed save says so |
 | Weather and seasons | Done: four-day seasons, winter food, rain over sight and night length |
 | Foot-slide | Done: one clip-rate table, every unit's rate is its speed over its clip's stride |
+| Villager work | Done: a zone runs at full rate only while one of its workers stands at it |
 | Beast lairs | Done: three nests, one per act, each adding to the night until the hero clears it |
 
 ## 4. Order of work
@@ -78,8 +78,8 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Step | Item | Why here |
 |---|---|---|
 | 1 | Villager work has no output | The last system where the town's people are decoration rather than the economy |
-| 2 | Events beyond four | Depth in the one system a player meets every other dawn |
-| 3 | Repo weight | A preference, not a gate |
+| 1 | Events beyond four | Depth in the one system a player meets every other dawn |
+| 2 | Repo weight | A preference, not a gate |
 
 ## 5. Constraints
 

@@ -455,6 +455,10 @@ Last updated: 3 December 2026.
 | 343 | Four checks: every unit type lands inside the readable band, a faster unit animates faster, a soldier is no longer fixed, and an idle clip does not slide. Seventy headless checks | Done | `tools/headless-checks.mjs` | pushed |
 | 344 | Backlog repaired: a malformed row, two closed items still listed as work, and an order of work that led with finished work. It now ranks what is actually open | Done | `docs/BACKLOG.md` | pushed |
 
+| 345 | A zone is worked by the people standing at it. A villager who takes a job now carries the building it took, and a producing zone runs at full rate only while one of its workers is within reach. An unstaffed zone runs at half rather than stopping, so losing a worker to the road is felt without ending a run | Done | `play/src/people.js`, `play/src/sim.js` | pushed |
+| 346 | The staffed rate is only applied where a crowd exists: a headless run has no villagers at all, which is not the same as an unstaffed town, so the multiplier is skipped when the crowd is empty | Done | `play/src/sim.js` | pushed |
+| 347 | Three checks: a staffed zone produces in full, a worker who has walked away does not staff it, and an unstaffed zone still runs at half. Seventy-three headless checks | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
