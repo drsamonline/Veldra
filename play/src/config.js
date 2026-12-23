@@ -130,6 +130,9 @@ export const ZONES = {
   },
   wall: {
     label: 'Wall', key: '9', footprint: [1, 2], colour: 0x9d9d9d, heightCap: 3, rotatable: true,
+    // The kit authors a wall running along X; the plot is long in Z. Without
+    // this the green plot stood one way and the wall went down the other.
+    modelYaw: Math.PI / 2,
     cost: { stone: 8, wood: 3 }, output: {}, cat: 'mil',
     models: ['Wall_FirstAge', 'WallTowers_FirstAge', 'WallTowers_FirstAge'],
     modelsAge2: ['Wall_SecondAge', 'WallTowers_SecondAge', 'WallTowers_SecondAge'],
@@ -382,7 +385,7 @@ export const HERO = {
       abilities: [
         { id: 'volley', name: 'Volley', key: 'Q', cooldown: 9, damage: 22, radius: 7, targets: 3, desc: 'Hits three enemies within 7 m' },
         { id: 'snare', name: 'Snare', key: 'E', cooldown: 12, root: 3, radius: 6, desc: 'Roots enemies for 3 s' },
-        { id: 'mark', name: 'Mark', key: 'R', cooldown: 14, mark: 6, desc: 'Target takes +50% damage for 6 s' },
+        { id: 'mark', name: 'Mark', key: 'C', cooldown: 14, mark: 6, desc: 'Target takes +50% damage for 6 s' },
         { id: 'evade', name: 'Evade', key: 'F', cooldown: 7, dash: 9, desc: 'Dash 9 m toward the cursor' },
       ],
     },
@@ -392,7 +395,7 @@ export const HERO = {
       abilities: [
         { id: 'shield', name: 'Shield Wall', key: 'Q', cooldown: 13, block: 0.6, seconds: 4, desc: 'Blocks 60% of damage for 4 s' },
         { id: 'cleave', name: 'Cleave', key: 'E', cooldown: 8, damage: 26, radius: 4.5, desc: 'Hits everything within 4.5 m' },
-        { id: 'rally', name: 'Rally', key: 'R', cooldown: 18, buff: 0.3, seconds: 8, desc: 'Nearby soldiers deal +30% damage' },
+        { id: 'rally', name: 'Rally', key: 'C', cooldown: 18, buff: 0.3, seconds: 8, desc: 'Nearby soldiers deal +30% damage' },
         { id: 'laststand', name: 'Last Stand', key: 'F', cooldown: 30, heal: 0.45, desc: 'Heal 45% of maximum' },
       ],
     },
@@ -402,7 +405,7 @@ export const HERO = {
       abilities: [
         { id: 'blast', name: 'Emberblast', key: 'Q', cooldown: 8, damage: 30, radius: 5, desc: 'Burst for 30 within 5 m' },
         { id: 'ward', name: 'Ward', key: 'E', cooldown: 15, armour: 0.2, seconds: 6, desc: 'Allies take 20% less for 6 s' },
-        { id: 'kindle', name: 'Kindle', key: 'R', cooldown: 12, heal: 40, radius: 6, desc: 'Heal yourself and nearby soldiers 40' },
+        { id: 'kindle', name: 'Kindle', key: 'C', cooldown: 12, heal: 40, radius: 6, desc: 'Heal yourself and nearby soldiers 40' },
         { id: 'dawnfire', name: 'Dawnfire', key: 'F', cooldown: 20, burn: 15, seconds: 5, radius: 6, desc: 'Burns everything within 6 m for 5 s' },
       ],
     },

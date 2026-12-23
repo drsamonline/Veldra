@@ -378,7 +378,9 @@ function placeBuildingMesh(b, modelName) {
   const s = Math.max(0.2, Math.min(plot / widest, cap / Math.max(size.y, 0.01)));
   m.scale.setScalar(s);
   m.position.y = terrainHeight(pos.x, pos.z) - box.min.y * s;
-  if (b.rot) m.rotation.y = (b.rot % 4) * (Math.PI / 2);
+  // A zone may carry a base yaw: the kit does not author every building facing
+  // the way its plot is drawn.
+  m.rotation.y = (zt && zt.modelYaw ? zt.modelYaw : 0) + ((b.rot || 0) % 4) * (Math.PI / 2);
   state.scene.add(m);
   b.mesh = m;
   b.modelName = modelName;
@@ -439,6 +441,38 @@ export function zoneDims(type, rot = 0) {
   if (!z) return [1, 1];
   const [w, h] = z.footprint;
   return rot % 2 ? [h, w] : [w, h];
+}
+
+// A wall placed beside another wall continues it. The segment snaps to the
+// nearest neighbour's line, takes that neighbour's facing, and starts exactly
+// where the neighbour ends, so a run of segments has no gap in it.
+export function snapWall(type, cx, cz, rot) {
+  const z = ZONES[type];
+  if (!z || type !== 'wall') return { cx, cz, rot };
+  let best = null;
+  let bestD = Infinity;
+  for (const b of sim.buildings) {
+    if (b.type !== 'wall' && b.type !== 'gate') continue;
+    const bx = b.cx + b.w / 2;
+    const bz = b.cz + b.h / 2;
+    const d = Math.hypot(bx - (cx + 0.5), bz - (cz + 0.5));
+    if (d <= 3.5 && d < bestD) { bestD = d; best = b; }
+  }
+  if (!best) return { cx, cz, rot };
+
+  // The plot is [1, 2] at rot 0, which is long in Z, so a wall running along X
+  // is the odd rotation. Take the neighbour's long axis and pick the rotation
+  // that draws the same one.
+  const alongX = best.w >= best.h;
+  const axis = alongX ? 0 : 1;
+  const nrot = alongX ? 1 : 0;
+  const [w, h] = zoneDims(type, nrot);
+  if (axis === 0) {
+    const right = (cx + w / 2) >= (best.cx + best.w / 2);
+    return { cx: right ? best.cx + best.w : best.cx - w, cz: best.cz, rot: nrot };
+  }
+  const down = (cz + h / 2) >= (best.cz + best.h / 2);
+  return { cx: best.cx, cz: down ? best.cz + best.h : best.cz - h, rot: nrot };
 }
 
 // A zone that names what it needs needs that thing in reach. The catalogue has

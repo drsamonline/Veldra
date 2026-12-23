@@ -1,7 +1,7 @@
 // Every binding in the game, in one place. A key may appear once: the check in
 // tools/test.mjs fails if two actions claim the same key, which is how the
 // watchtower lost its hotkey and how R stopped rotating walls.
-export const ABILITY_KEYS = ['q', 'e', 'r', 'f'];
+export const ABILITY_KEYS = ['q', 'e', 'c', 'f'];
 
 export const CONTROLS = [
   { id: 'escape', keys: ['escape'], label: 'Cancel the armed zone' },
@@ -25,9 +25,10 @@ import * as THREE from 'three';
 import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL, HERO, MAP, RESEARCH, DIFFICULTY, DIFFICULTY_ORDER } from './config.js';
 import { initWorld, state, pickGround, panCamera, audio, updateCamera, zoomBy, scatterResources, terrainHeight, followTarget, makeRng, showCandidates, rotateBy } from './world.js';
 import {
-  sim, initSim, placeZone, canPlace, updateSim, phaseLength,
+  sim, initSim, placeZone, placeAtCell, canPlace, updateSim, phaseLength,
   message, cellCentre, worldToCell, builders, setPhase, zoneDims, zoneUnlocked, unlockText, nextAgeCost,
   takeCard, canAdvanceAge, advanceAge, mods, setDifficulty, difficulty, season, isWinter, sight,
+  snapWall,
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld, moveHeroTo } from './hero.js';
 import { iconFor } from './icons.js';
@@ -580,16 +581,26 @@ function togglePause() {
 
 // Only a building that says it turns will turn. A farm rotated to face east is
 // the same farm, and the footprint swap only ever confuses the placement.
-function turnBrush() {
+// R turns a building that turns, Shift+R turns it back. A wall also turns
+// itself when it snaps to a neighbour, so a run never has to be lined up by hand.
+function turnBrush(step = 1) {
   if (!selectedZone) return false;
   const z = ZONES[selectedZone];
   if (!z || !z.rotatable) {
     message(`${z ? z.label : 'That'} does not turn`, 'info');
     return false;
   }
-  brushRot = (brushRot + 1) % 4;
+  brushRot = (brushRot + (step > 0 ? 1 : 3)) % 4;
   message(`Facing ${['north', 'east', 'south', 'west'][brushRot]}`, 'info');
   return true;
+}
+
+// Placement goes through the snap, so a wall run stays a run.
+function placeZoneAt(type, worldX, worldZ, rot) {
+  const [w, h] = zoneDims(type, rot);
+  const c = worldToCell(worldX, worldZ);
+  const snapped = snapWall(type, c.cx - Math.floor(w / 2), c.cz - Math.floor(h / 2), rot);
+  return placeAtCell(type, snapped.cx, snapped.cz, snapped.rot);
 }
 
 function selectZone(key) {
@@ -648,12 +659,16 @@ function bindInput(canvas) {
     if ((state.panMoved || 0) > 12) { state.panMoved = 0; return; }
     const p = pickGround(e.clientX, e.clientY);
     if (!p) return;
-    placeZone(selectedZone, p.x, p.z, brushRot);
+    placeZoneAt(selectedZone, p.x, p.z, brushRot);
   });
 
+  // Right-click turns the armed building, and cancels when nothing is armed:
+  // one button for the thing a player does most while placing.
   canvas.addEventListener('contextmenu', (e) => {
     e.preventDefault();
-    if (selectedZone) selectZone(selectedZone);
+    if (!selectedZone) return;
+    if (ZONES[selectedZone] && ZONES[selectedZone].rotatable) turnBrush(-1);
+    else selectZone(selectedZone);
   });
 
   window.addEventListener('keydown', (e) => {
@@ -662,8 +677,10 @@ function bindInput(canvas) {
       if (z.key === k) { selectZone(key); return; }
     }
     // R turns the armed brush; with nothing armed it is the hero's third ability.
-    if (k === 'r' && selectedZone) {
-      turnBrush();
+    // R turns the armed building; with nothing armed it is free, because the
+    // hero's third ability moved to C.
+    if (k === 'r') {
+      if (selectedZone) turnBrush(e.shiftKey ? -1 : 1);
       return;
     }
     if (ABILITY_KEYS.includes(k)) {

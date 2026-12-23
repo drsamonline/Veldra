@@ -52,7 +52,7 @@ You are not the town. You are the one person in it who can fight.
 | **Defence** | Soldiers and archers raised from barracks and ranges, capped by tier, **refilling during the night** · towers fire on their own · walls block pathing, carry hit points and break · **enemies fight soldiers in reach** rather than walking past · each dead soldier costs one population |
 | **Sprites** | Ten effect sprites from a texture pack — rings, hit stars, splats, snowflakes — drawn additively, and every one optional with a geometry fallback |
 | **Effects** | Every ability cast throws a ring on the ground, coloured by kind — green heals, blue wards, amber damage · defeated units burst before they topple |
-| **Hero** | **One unit you drive.** Three classes — Warden (ranged control), Bastion (holds a breach), Ember (area denial) — each with **four abilities** on `Q E R F` · auto-attacks the nearest enemy in reach · levels from kills, +12 HP and +2 damage a level · **pulled aggro**: enemies within 13 m break off the town and come for you · revived at dawn |
+| **Hero** | **One unit you drive.** Three classes — Warden (ranged control), Bastion (holds a breach), Ember (area denial) — each with **four abilities** on `Q E C F` · auto-attacks the nearest enemy in reach · levels from kills, +12 HP and +2 damage a level · **pulled aggro**: enemies within 13 m break off the town and come for you · revived at dawn |
 | **Campaign** | **Fifteen missions**, each with a briefing and an epilogue, and one objective — survive, reach a population, raise walls, hold the centre, stockpile food, kill a quota, level the hero, reach an age · six of them ask the town to **hold** its objective for a number of nights · clearing one unlocks the next, progress kept in the browser · a pressure step per act, so act four is a siege at any setting · **Free play** for endless survival |
 | **Boss** | **Every fifth night** a knight that went over leads the horde — 420 hit points, outside the night's budget · Siege Bolts triples tower damage against it and against a brute |
 | **Lairs** | **Three beast nests** out on the map, opened one per act, each adding six of horde budget to every night until the hero walks over it · clearing one pays experience |
@@ -126,13 +126,18 @@ Five seeds, five moods. The ground map is near-white so each biome's own colour 
 
 ## Controls
 
-Every key is claimed once. A check fails if two actions ask for the same one.
+Every key is claimed once. A check fails if two actions ask for the same one, and a second check fails if a hero ability and a control share a key — which is how `R` came to mean both rotate and Mark.
 
 | Action | Input | Action | Input |
 | --- | --- | --- | --- |
 | Select zone | Click the palette, or its hotkey | Place zone | Click the ground |
-| Zone hotkeys | `1` Lumber · `2` Quarry · `3` Farm · `4` Housing · `5` Warehouse · `6` Market · `7` Barracks · `8` Archery · `9` Wall · `0` Gold mine · `M` Mill · `T` Temple · `G` Gate · `O` Tower · `K` Wonder | Rotate the brush | `R` while a zone is armed |
-| Move the hero | `W A S D`, or tap the ground | Hero abilities | `Q` `E` `R` `F` |
+| Zone hotkeys | `1` Lumber · `2` Quarry · `3` Farm · `4` Housing · `5` Warehouse · `6` Market · `7` Barracks · `8` Archery · `9` Wall · `0` Gold mine · `M` Mill · `I` Iron mine · `V` Forge · `U` Well · `K` Wonder · `T` Temple · `G` Gate · `O` Tower | Rotate the brush | `R` clockwise, `Shift+R` the other way, or right-click, while a zone that turns is armed |
+| Move the hero | `W A S D`, or tap the ground | Hero abilities | `Q` `E` `C` `F` |
+| Cancel the armed zone | `Esc` | Pause | `Space` |
+| Demolish | `X`, then click a building | Speed | `,` or `-` slower, `.` or `=` faster |
+| Turn the view | `[` `]`, or drag | Zoom | The wheel |
+
+A wall snaps to the wall beside it: it takes that wall's facing and starts where it ends, so a run of segments has no gap. A wall carries a base yaw of ninety degrees, because the kit authors it running along X while its plot is long in Z — without it the green plot stood one way and the wall went down the other.
 | Pan the camera | Arrow keys, or drag | Turn the view | `[` `]`, or ↺ ↻ |
 | Zoom | Wheel, pinch, or ＋ − | Pause | `Space` |
 | Speed | `,` `.`, or the 1× 2× 3× buttons | Demolish | `X`, then click a building |

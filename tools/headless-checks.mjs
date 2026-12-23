@@ -19,7 +19,7 @@ const THREE = await import('three');
 const world = await import('../play/src/world.js');
 const simMod = await import('../play/src/sim.js');
 const { people, pickTarget } = await import('../play/src/people.js');
-const { MAP, HORDE, DIFFICULTY, ZONES, ACT_PRESSURE } = await import('../play/src/config.js');
+const { MAP, HORDE, DIFFICULTY, ZONES, ACT_PRESSURE, HERO } = await import('../play/src/config.js');
 const { MISSIONS } = await import('../play/src/missions.js');
 
 const results = [];
@@ -799,7 +799,57 @@ simMod.initSim({ seed: 161, biome: MAP.biomes.temperate });
   check('the GLB list is not empty', listed.size > 100, `${listed.size} packed models`);
 }
 
-// 28. the dawn repair is smaller than the damage a night can do, and a hold is
+// 28. a wall snaps to the wall beside it, and the controls do not collide
+{
+  const main = await import('../play/src/main.js').catch(() => null);
+  // main.js needs a document, so the control tables are read from source
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../play/src/main.js', import.meta.url), 'utf8');
+  const quoted = (text) => [...text.matchAll(/'([^']*)'/g)].map((m) => m[1]).filter(Boolean);
+  const controls = [...src.slice(src.indexOf('export const CONTROLS'))
+    .split('];')[0].matchAll(/keys: \[([^\]]*)\]/g)]
+    .flatMap((m) => quoted(m[1]));
+  const abilities = quoted((src.match(/ABILITY_KEYS = \[([^\]]*)\]/) || [, ''])[1]);
+  const zoneKeys = Object.values(ZONES).map((z) => z.key);
+  const all = [...controls, ...abilities, ...zoneKeys];
+  const dupes = all.filter((k, i) => all.indexOf(k) !== i);
+  check('no key is bound twice', dupes.length === 0, dupes.join(', ') || `${all.length} keys`);
+
+  const perClass = Object.entries(HERO.classes)
+    .map(([id, c]) => `${id}:${c.abilities.map((a) => a.key.toLowerCase()).join('')}`);
+  check('every hero class uses the same four bound keys',
+    perClass.every((p) => p.endsWith(abilities.join(''))), perClass.join(' '));
+  check('the rotate key is not an ability key', !abilities.includes('r'),
+    `abilities ${abilities.join(', ')}`);
+  check('a wall carries a base yaw and a plot long in Z',
+    Number.isFinite(ZONES.wall.modelYaw) && ZONES.wall.footprint[0] < ZONES.wall.footprint[1],
+    `yaw ${(ZONES.wall.modelYaw * 180 / Math.PI).toFixed(0)}°, plot ${ZONES.wall.footprint.join('x')}`);
+}
+
+// 29. a run of walls has no gap in it
+freshWorld();
+simMod.initSim({ seed: 181, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const t = sim.townCentre;
+  sim.resources.stone = 2000; sim.resources.wood = 2000;
+  sim.population = 40; sim.dayNumber = 5;
+  const first = simMod.placeAtCell('wall', t.cx + 10, t.cz + 10, 0);
+  const one = sim.buildings.find((b) => b.type === 'wall');
+  const snapped = simMod.snapWall('wall', one.cx + one.w, one.cz, 1);
+  const [sw, sh] = simMod.zoneDims('wall', snapped.rot);
+  check('a wall beside a wall takes its facing',
+    (sw >= sh) === (one.w >= one.h), `snapped ${sw}x${sh} against ${one.w}x${one.h}`);
+  const abut = snapped.cx === one.cx + one.w || snapped.cx + sw === one.cx
+    || snapped.cz === one.cz + one.h || snapped.cz + sh === one.cz;
+  check('a wall beside a wall starts where it ends', abut,
+    `${snapped.cx},${snapped.cz} ${sw}x${sh} against ${one.cx},${one.cz} ${one.w}x${one.h}`);
+  const second = simMod.placeAtCell('wall', snapped.cx, snapped.cz, snapped.rot);
+  check('the second segment stands', !!first && !!second,
+    `${sim.buildings.filter((b) => b.type === 'wall').length} walls`);
+}
+
+// 30. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',
