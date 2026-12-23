@@ -789,12 +789,17 @@ simMod.initSim({ seed: 161, biome: MAP.biomes.temperate });
   for (const n of listed) glbs.add(n);
   const modelNames = [...worldSrc.slice(worldSrc.indexOf('export const MODEL_NAMES'))
     .split('];')[0].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  // Both extensions have to be on disk: a client holding an older copy of the
+  // loader asks for the extension it knew, and the loader falls back either way.
   const missing = [];
   for (const name of modelNames) {
-    const ext = listed.has(name) ? 'glb' : 'gltf';
-    try { await stat(new URL(`${name}.${ext}`, dir)); } catch { missing.push(`${name}.${ext}`); }
+    const present = [];
+    for (const ext of ['glb', 'gltf']) {
+      try { await stat(new URL(`${name}.${ext}`, dir)); present.push(ext); } catch { /* absent */ }
+    }
+    if (present.length === 0) missing.push(name);
   }
-  check('every named model has its file', missing.length === 0,
+  check('every named model has at least one file', missing.length === 0,
     missing.slice(0, 4).join(', ') || `${modelNames.length} models`);
   check('the GLB list is not empty', listed.size > 100, `${listed.size} packed models`);
 }

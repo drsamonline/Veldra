@@ -315,8 +315,19 @@ export const GLB_MODELS = new Set([
 async function loadModels() {
   const loader = new GLTFLoader();
 
+  // A model is looked for at its packed extension first and at the other one
+  // second. A client holding an older copy of this file asks for the extension
+  // it knew about, so both have to be on disk and either has to be enough.
+  const loadModel = async (name) => {
+    const order = GLB_MODELS.has(name) ? ['glb', 'gltf'] : ['gltf', 'glb'];
+    let last = null;
+    for (const ext of order) {
+      try { return await loader.loadAsync(`assets/models/${name}.${ext}`); } catch (e) { last = e; }
+    }
+    throw last || new Error(`no file for ${name}`);
+  };
   const jobs = MODEL_NAMES.map((name) =>
-    loader.loadAsync(`assets/models/${name}.${GLB_MODELS.has(name) ? 'glb' : 'gltf'}`).then((g) => {
+    loadModel(name).then((g) => {
       const root = g.scene;
       root.traverse((o) => {
         if (o.isMesh) {
