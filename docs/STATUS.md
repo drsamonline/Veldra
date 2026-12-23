@@ -463,6 +463,10 @@ Last updated: 3 December 2026.
 | 349 | The finale opens on a larger town — 700 wood, 600 stone, 500 gold, 600 food, 26 people — because the new events cost a resource the last mission could not spare. Fifteen of fifteen at all three tiers again | Done | `play/src/missions.js` | pushed |
 | 350 | Three checks: no duplicate event id, every event offers a choice and does something with it, and answering every event in the table leaves the run alive. Seventy-six headless checks | Done | `tools/headless-checks.mjs` | pushed |
 
+| 351 | Ninety-nine models carried their buffer as a base64 data URI — four characters for every three bytes. `tools/glb.py` packs each into a GLB: the same JSON and the same bytes with no encoding. The models directory falls from 65 MB to 56 MB and the repository from 78 MB to 70 MB | Done | `tools/glb.py`, `play/assets/models/`, `play/src/world.js` | pushed |
+| 352 | Every packed file was parsed back with three.js before the sources were removed, and the browser suite then loaded all 136 models from the new files | Verified | `tools/test.mjs` | pushed |
+| 353 | A check holds the loader's GLB list to the directory: every name the game declares must have a file at the extension the loader will ask for, so a model cannot go missing silently. Seventy-eight headless checks | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

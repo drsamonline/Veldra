@@ -44,7 +44,6 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
-| 1 | Repo weight | 78 MB, down from 93. The gate is relaxed by decision, so this is a preference rather than a blocker: textures are done and the JSON is minified, and what is left is geometry — 99 glTF files carry base64 buffers, and Draco would cut the meshes | **Low** | M |
 
 ### Closed in this pass
 
@@ -71,6 +70,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Foot-slide | Done: one clip-rate table, every unit's rate is its speed over its clip's stride |
 | Villager work | Done: a zone runs at full rate only while one of its workers stands at it |
 | Events beyond four | Done: seven events, each with a choice that costs something |
+| Repo weight | Done for now: 70 MB, down from 93 — textures as JPEG, JSON minified, 99 models packed into GLB |
 | Beast lairs | Done: three nests, one per act, each adding to the night until the hero clears it |
 
 ## 4. Order of work
@@ -79,7 +79,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 |---|---|---|
 | 1 | Villager work has no output | The last system where the town's people are decoration rather than the economy |
 | 1 | Events beyond four | Depth in the one system a player meets every other dawn |
-| 1 | Repo weight | A preference, not a gate |
+| 1 | Draco, if the weight ever matters again | The last lever: the meshes themselves, at the cost of a decoder in the vendor tree |
 
 ## 5. Constraints
 
