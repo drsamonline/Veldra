@@ -478,6 +478,9 @@ Last updated: 3 December 2026.
 | 361 | Build stamp moved to `v0.8.2`, so a screenshot says which build is on screen | Done | `play/src/main.js` | pushed |
 | 362 | The model check now requires at least one file per model rather than a named extension, because both are legitimate | Done | `tools/headless-checks.mjs` | pushed |
 
+| 363 | Fixed: the villagers stood in a T-pose. Telling the two rigs apart by a bone named `root` was wrong — the outfit rigs carry one too — so every villager was handed KayKit clips, which move nothing on their skeleton. The hand slots (`handslot.l`, `handslot.r`) exist only on the KayKit rig and are the discriminator now | Done | `play/src/anim.js` | pushed |
+| 364 | Three checks on the discriminator, using the real bone lists of both rigs, and one that records why the root cannot be the test: both rigs carry one | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

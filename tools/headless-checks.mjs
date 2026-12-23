@@ -875,7 +875,19 @@ simMod.initSim({ seed: 181, biome: MAP.biomes.temperate });
     `W ${w90.x.toFixed(2)},${w90.z.toFixed(2)} · D ${d90.x.toFixed(2)},${d90.z.toFixed(2)}`);
 }
 
-// 31. a character stands on the ground it is placed on
+// 31. the two rigs are told apart by their hand slots, not their root
+{
+  const { rigKind } = await import('../play/src/anim.js');
+  // the real bone lists, trimmed to the ones that matter
+  const kaykit = ['root', 'hips', 'chest', 'head', 'hand.l', 'hand.r', 'handslot.l', 'handslot.r', 'foot.l'];
+  const mixamo = ['root', 'Head', 'neck_01', 'clavicle_l', 'hand_l', 'index_01_l', 'ball_leaf_l', 'foot_l'];
+  check('a KayKit rig is recognised', rigKind(kaykit) === 'kaykit');
+  check('an outfit rig is not', rigKind(mixamo) === 'mixamo');
+  check('both rigs carry a root bone, so the root decides nothing',
+    kaykit.includes('root') && mixamo.includes('root'));
+}
+
+// 32. a character stands on the ground it is placed on
 {
   const { readFile } = await import('node:fs/promises');
   const src = await readFile(new URL('../play/src/world.js', import.meta.url), 'utf8');
@@ -888,7 +900,7 @@ simMod.initSim({ seed: 181, biome: MAP.biomes.temperate });
     !/emissiveIntensity = 0\.35/.test(heroSrc), 'no flat class wash');
 }
 
-// 32. the dawn repair is smaller than the damage a night can do, and a hold is
+// 33. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

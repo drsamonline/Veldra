@@ -13,6 +13,16 @@ export function clipRate(speed, clip = 'Jog_Fwd_Loop') {
   return Math.max(CLIP_RATE_MIN, Math.min(CLIP_RATE_MAX, raw));
 }
 
+// Two skeletons, two clip sets, and the two do not interchange: a Mixamo clip
+// played on a KayKit rig moves nothing at all. Both rigs carry a bone called
+// `root`, so the root is no guide — the hand slots are, and only KayKit has them.
+export function rigKind(boneNames) {
+  for (const n of boneNames) {
+    if (n === 'handslot.l' || n === 'handslot.r') return 'kaykit';
+  }
+  return 'mixamo';
+}
+
 export function makeAnimator(obj) {
   if (!obj || !state.clips || state.clips.size === 0) return null;
   const mixer = new THREE.AnimationMixer(obj);
@@ -20,15 +30,13 @@ export function makeAnimator(obj) {
   // a quarter turn for another. Remember what it is before any clip touches it.
   let rootBone = null;
   let rootBind = null;
-  let kaykit = false;
+  const bones = [];
   obj.traverse((o) => {
     if (!o.isBone) return;
-    // The KayKit rig names its root bone `root`; the outfit rigs do not. The two
-    // skeletons want different clips, and a Mixamo clip on a KayKit rig moves
-    // nothing at all, so the rig decides which set is asked for.
-    if (o.name === 'root') kaykit = true;
+    bones.push(o.name);
     if (o.name === 'root' && !rootBone) { rootBone = o; rootBind = o.quaternion.clone(); }
   });
+  const rig = rigKind(bones);
   let current = null;
   let currentName = '';
 
@@ -42,7 +50,7 @@ export function makeAnimator(obj) {
       const kkName = KK[name] ? `kk:${KK[name]}` : null;
       const plain = state.clips.get(name) || null;
       const kaykitClip = kkName ? state.clips.get(kkName) : null;
-      const clip = kaykit ? (kaykitClip || plain) : (plain || kaykitClip);
+      const clip = rig === 'kaykit' ? (kaykitClip || plain) : (plain || kaykitClip);
       if (!clip) return;
       if (currentName === name) {
         if (current) current.setEffectiveTimeScale(rate);
