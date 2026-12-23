@@ -473,6 +473,11 @@ Last updated: 3 December 2026.
 | 357 | Every key in the game is audited: the control table, the four ability keys and the eighteen zone hotkeys are read and compared, and a duplicate fails the suite. Thirty keys, none twice | Done | `tools/headless-checks.mjs` | pushed |
 | 358 | Five checks in all: no key bound twice, every hero class on the same four keys, the rotate key is not an ability, the wall carries its yaw with a plot long in Z, and a wall beside a wall takes its facing and starts where it ends. Plus a browser check that a placed wall is drawn at the yaw its plot implies | Done | `tools/headless-checks.mjs`, `tools/test.mjs` | pushed |
 
+| 359 | The models disappeared on screen: the build stamp read `v0.8.0`, so that browser was running the previous loader, which asks for `Wolf.gltf` — and packing the models into GLB had deleted those files. Every model 404'd, the town centre fell back to its placeholder box, and the trees, buildings and villagers went with them | Fixed | `play/assets/models/` | pushed |
+| 360 | Both extensions ship: the loader looks for its packed file first and the other second, so a client holding either build finds a model. The models directory carries the glTF and the GLB, and the repository is 93 MB again | Done | `play/src/world.js` | pushed |
+| 361 | Build stamp moved to `v0.8.2`, so a screenshot says which build is on screen | Done | `play/src/main.js` | pushed |
+| 362 | The model check now requires at least one file per model rather than a named extension, because both are legitimate | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

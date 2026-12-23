@@ -27,7 +27,7 @@ start of a fresh session.
 | Campaign | 15 missions, 4 acts |
 | Music | 5 tracks by mood |
 | Audio library | 1382 files, 59.5 MB, Ogg Vorbis |
-| Assets | 70 MB; the 60 MB gate is relaxed by decision |
+| Assets | 93 MB; the 60 MB gate is relaxed by decision |
 | Difficulty | Three tiers — easy, normal, hard |
 | Campaign playthrough | 15 of 15 at Easy and Normal, 14 of 15 at Hard |
 | Lairs | Three nests, opened one per act |
@@ -81,6 +81,7 @@ start of a fresh session.
 | A price that is displayed but never charged | Every zone was free; placement is the only moment a cost can be taken |
 | A reset that lists fields by hand | A second run inherited the first one's kills and research |
 | A model whose authored axis disagrees with its plot | The wall stood across its own plot until the zone carried a base yaw |
+| Deleting an asset a deployed client still asks for | Packing the models into GLB deleted the glTF files, and every browser holding the previous build lost every model. Both ship now |
 | Assuming an art kit has hair | No model in this kit does; the base character is a bald skull with brows. Every human was bald until a cap was cut from the head geometry |
 | Chromium left behind by a killed run | Nine of them took the pod's load average to 18 and every command began to time out |
 

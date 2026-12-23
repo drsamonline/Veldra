@@ -70,7 +70,7 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | Foot-slide | Done: one clip-rate table, every unit's rate is its speed over its clip's stride |
 | Villager work | Done: a zone runs at full rate only while one of its workers stands at it |
 | Events beyond four | Done: seven events, each with a choice that costs something |
-| Repo weight | Done for now: 70 MB, down from 93 — textures as JPEG, JSON minified, 99 models packed into GLB |
+| Repo weight | 93 MB. The GLB packing is in place but both files ship, because deleting the glTF broke every client holding the previous build. The glTF copy can go once clients have cycled — not before |
 | Beast lairs | Done: three nests, one per act, each adding to the night until the hero clears it |
 
 ## 4. Order of work
