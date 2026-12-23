@@ -873,6 +873,31 @@ async function main() {
     });
     check('a mission fails when the nights run out', overrun.failed && overrun.over, `day ${overrun.day}`);
 
+    const wallYaw = await page.evaluate(() => {
+      const V = window.__veldra; const s = V.sim;
+      const t = s.townCentre;
+      s.resources.stone = 900; s.resources.wood = 900;
+      s.population = 30; s.dayNumber = 5;
+      let placed = null;
+      for (let dx = 10; dx <= 26 && !placed; dx += 1) {
+        for (let dz = 10; dz <= 26 && !placed; dz += 1) {
+          if (V.placeZone('wall', ...window.__at(dx * 2, dz * 2))) {
+            placed = s.buildings.filter((b) => b.type === 'wall').pop();
+          }
+        }
+      }
+      if (!placed) return { placed: false };
+      return {
+        placed: true,
+        rot: placed.rot,
+        yaw: placed.mesh ? +placed.mesh.rotation.y.toFixed(3) : null,
+        footprint: [placed.w, placed.h],
+      };
+    });
+    check('a wall is drawn the way its plot is drawn',
+      wallYaw.placed && wallYaw.yaw === +(Math.PI / 2).toFixed(3),
+      `rot ${wallYaw.rot}, plot ${wallYaw.footprint && wallYaw.footprint.join('x')}, yaw ${wallYaw.yaw}`);
+
     const event = await page.evaluate(async () => {
       const V = window.__veldra; const s = V.sim;
       const E = await import('./src/events.js');
