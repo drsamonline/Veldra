@@ -404,8 +404,13 @@ export function fitCharacter(obj, targetHeight) {
   const box = new THREE.Box3().setFromObject(obj);
   const boxH = Math.max(box.max.y - box.min.y, 0.01);
   const h = boxH > bones * 1.25 ? boxH : bones;
-  obj.scale.setScalar(targetHeight / Math.max(h, 0.01));
-  return obj;
+  const scale = targetHeight / Math.max(h, 0.01);
+  obj.scale.setScalar(scale);
+  // A kit's origin is not always at its feet. The KayKit adventurers sit with
+  // their origin inside the chest, so a model placed at ground level is buried
+  // to the waist. Return how far to lift it so its lowest point stands on the
+  // ground it is placed on.
+  return -box.min.y * scale;
 }
 
 // The peasant outfits in this kit ship without a head: the head belongs to the

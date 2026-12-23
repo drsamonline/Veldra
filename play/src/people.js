@@ -44,7 +44,7 @@ function makeVillager(i) {
   const m = model(name);
   if (!m) return null;
   const child = i % 4 === 3;
-  fitCharacter(m, child ? 1.25 : 2.1);
+  const lift = fitCharacter(m, child ? 1.25 : 2.1);
   const cloth = CLOTH[i % CLOTH.length];
   const hair = HAIR[i % HAIR.length];
   m.traverse((o) => {
@@ -265,7 +265,7 @@ export function stepPeople(dt, sim) {
         v.anim.update(near ? dt : animDt);
       }
     }
-    v.mesh.position.set(v.x, terrainHeight(v.x, v.z), v.z);
+    v.mesh.position.set(v.x, terrainHeight(v.x, v.z) + (v.lift || 0), v.z);
     v.mesh.rotation.z = 0;
   }
 }

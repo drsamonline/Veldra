@@ -854,7 +854,41 @@ simMod.initSim({ seed: 181, biome: MAP.biomes.temperate });
     `${sim.buildings.filter((b) => b.type === 'wall').length} walls`);
 }
 
-// 30. the dawn repair is smaller than the damage a night can do, and a hold is
+// 30. the hero walks where the keys say, relative to the camera
+{
+  const { moveVector } = await import('../play/src/hero.js');
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  const w0 = moveVector(0, 0, -1);      // yaw 0: the camera sits on +Z
+  const s0 = moveVector(0, 0, 1);
+  const a0 = moveVector(0, -1, 0);
+  const d0 = moveVector(0, 1, 0);
+  check('W walks away from the camera', near(w0.x, 0) && near(w0.z, -1), `${w0.x.toFixed(2)}, ${w0.z.toFixed(2)}`);
+  check('S walks toward the camera', near(s0.z, 1), `${s0.x.toFixed(2)}, ${s0.z.toFixed(2)}`);
+  check('A walks left on screen', near(a0.x, -1), `${a0.x.toFixed(2)}, ${a0.z.toFixed(2)}`);
+  check('D walks right on screen', near(d0.x, 1), `${d0.x.toFixed(2)}, ${d0.z.toFixed(2)}`);
+
+  // a quarter turn of the camera turns the keys with it
+  const w90 = moveVector(Math.PI / 2, 0, -1);
+  const d90 = moveVector(Math.PI / 2, 1, 0);
+  check('a turned camera turns the keys with it',
+    near(w90.x, -1) && near(d90.z, -1),
+    `W ${w90.x.toFixed(2)},${w90.z.toFixed(2)} · D ${d90.x.toFixed(2)},${d90.z.toFixed(2)}`);
+}
+
+// 31. a character stands on the ground it is placed on
+{
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../play/src/world.js', import.meta.url), 'utf8');
+  check('fitCharacter reports how far to lift a model',
+    /return -box\.min\.y \* scale;/.test(src), 'lift returned');
+  const heroSrc = await readFile(new URL('../play/src/hero.js', import.meta.url), 'utf8');
+  check('the hero is placed on the lift',
+    /hero\.mesh\.position\.set\(hero\.x, terrainHeight\(hero\.x, hero\.z\) \+ \(hero\.lift \|\| 0\)/.test(heroSrc));
+  check('the hero keeps its own materials',
+    !/emissiveIntensity = 0\.35/.test(heroSrc), 'no flat class wash');
+}
+
+// 32. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

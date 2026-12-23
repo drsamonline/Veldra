@@ -28,6 +28,15 @@ let mouseWorld = { x: 0, z: 0 };
 export function heroKeys() { return keys; }
 export function setMouseWorld(p) { if (p) mouseWorld = p; }
 
+// The movement a key asks for, relative to the camera. W is up the screen, which
+// is away from a camera that sits on the +sin/+cos side of the town.
+export function moveVector(yaw, dx, dz) {
+  const len = Math.hypot(dx, dz) || 1;
+  const fwd = { x: -Math.sin(yaw), z: -Math.cos(yaw) };
+  const right = { x: Math.cos(yaw), z: -Math.sin(yaw) };
+  return { x: (fwd.x * -dz + right.x * dx) / len, z: (fwd.z * -dz + right.z * dx) / len };
+}
+
 export function moveHeroTo(p) {
   if (!hero.cls || !hero.alive || !p) return;
   hero.moveTarget = { x: p.x, z: p.z };
@@ -57,20 +66,36 @@ export function initHero(classId, spawn) {
   const def0 = HERO.classes[hero.cls] || {};
   const m = model(def0.model || 'Male_Ranger');
   if (m) {
-    fitCharacter(m, 2.0);
+    const lift = fitCharacter(m, 2.0);
+    hero.lift = lift;
+    // The adventurer keeps its own textures. Painting the whole body in the
+    // class colour turned a knight into an orange doll; the class is shown by a
+    // ring at the feet and by the bar, not by a flat wash.
     m.traverse((o) => {
-      if (o.isMesh && o.material) {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      o.receiveShadow = true;
+      if (o.material) {
         o.material = o.material.clone();
-        o.material.color.setHex(def.colour);
-        o.material.emissive = new THREE.Color(def.colour);
-        o.material.emissiveIntensity = 0.35;
+        o.material.metalness = 0;
+        o.material.roughness = 0.85;
       }
     });
-    m.position.set(hero.x, terrainHeight(hero.x, hero.z), hero.z);
+    m.position.set(hero.x, terrainHeight(hero.x, hero.z) + lift, hero.z);
     state.scene.add(m);
     hero.mesh = m;
     hero.animator = makeAnimator(m);
   }
+  // A ring on the ground under the hero: the one cue that survives a crowd.
+  const ringGeo = new THREE.RingGeometry(0.75, 1.05, 24);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: def.colour, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false,
+  });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(hero.x, terrainHeight(hero.x, hero.z) + 0.06, hero.z);
+  state.scene.add(ring);
+  hero.ring = ring;
   return def;
 }
 
@@ -131,12 +156,7 @@ export function stepHero(dt, enemies, soldiers) {
   if (keys.has('a')) dx -= 1;
   if (keys.has('d')) dx += 1;
   if (dx || dz) {
-    const len = Math.hypot(dx, dz);
-    const yaw = state.cameraYaw;
-    const fwd = { x: Math.sin(yaw), z: Math.cos(yaw) };
-    const right = { x: Math.cos(yaw), z: -Math.sin(yaw) };
-    const mx = (fwd.x * -dz + right.x * dx) / len;
-    const mz = (fwd.z * -dz + right.z * dx) / len;
+    const { x: mx, z: mz } = moveVector(state.cameraYaw, dx, dz);
     hero.x += mx * hero.speed * dt;
     hero.z += mz * hero.speed * dt;
     hero.facing = Math.atan2(mx, mz);
@@ -173,8 +193,12 @@ export function stepHero(dt, enemies, soldiers) {
   }
 
   if (hero.mesh) {
-    hero.mesh.position.set(hero.x, terrainHeight(hero.x, hero.z), hero.z);
+    hero.mesh.position.set(hero.x, terrainHeight(hero.x, hero.z) + (hero.lift || 0), hero.z);
     hero.mesh.rotation.y = hero.facing;
+  }
+  if (hero.ring) {
+    hero.ring.position.set(hero.x, terrainHeight(hero.x, hero.z) + 0.06, hero.z);
+    hero.ring.visible = hero.alive;
   }
   if (hero.animator) {
     const moving = dx !== 0 || dz !== 0 || !!hero.moveTarget;

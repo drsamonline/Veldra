@@ -990,8 +990,8 @@ function makeEnemy(key, u, x, z) {
   let animator = null;
   const m = model(u.model);
   if (m) {
-    fitCharacter(m, u.height || 1.9);
-    m.position.set(x, terrainHeight(x, z), z);
+    const lift = fitCharacter(m, u.height || 1.9);
+    m.position.set(x, terrainHeight(x, z) + lift, z);
     animator = makeAnimator(m);
     m.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(u.colour); } });
     state.scene.add(m);
@@ -1014,8 +1014,8 @@ function makeSoldier(kind, x, z) {
     : { ...base, hp: base.hp * (1 + m.soldierHp), damage: base.damage * (1 + m.soldierDamage) };
   const mesh = model(def.model);
   if (mesh) {
-    fitCharacter(mesh, def.height || 1.9);
-    mesh.position.set(x, terrainHeight(x, z), z);
+    const lift = fitCharacter(mesh, def.height || 1.9);
+    mesh.position.set(x, terrainHeight(x, z) + lift, z);
     animator = makeAnimator(mesh);
     mesh.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(def.colour); } });
     state.scene.add(mesh);

@@ -20,7 +20,15 @@ export function makeAnimator(obj) {
   // a quarter turn for another. Remember what it is before any clip touches it.
   let rootBone = null;
   let rootBind = null;
-  obj.traverse((o) => { if (o.isBone && o.name === 'root' && !rootBone) { rootBone = o; rootBind = o.quaternion.clone(); } });
+  let kaykit = false;
+  obj.traverse((o) => {
+    if (!o.isBone) return;
+    // The KayKit rig names its root bone `root`; the outfit rigs do not. The two
+    // skeletons want different clips, and a Mixamo clip on a KayKit rig moves
+    // nothing at all, so the rig decides which set is asked for.
+    if (o.name === 'root') kaykit = true;
+    if (o.name === 'root' && !rootBone) { rootBone = o; rootBind = o.quaternion.clone(); }
+  });
   let current = null;
   let currentName = '';
 
@@ -31,8 +39,10 @@ export function makeAnimator(obj) {
       // KayKit characters bring a different clip vocabulary; fall back to it.
       const KK = { Jog_Fwd_Loop: 'Walking_A', Sprint_Loop: 'Running_A',
         Idle_Loop: 'Idle_A', Interact: 'Interact', Death01: 'Death_A', Hit01: 'Hit_A' };
-      const clip = state.clips.get(name)
-        || (KK[name] ? state.clips.get(`kk:${KK[name]}`) : null);
+      const kkName = KK[name] ? `kk:${KK[name]}` : null;
+      const plain = state.clips.get(name) || null;
+      const kaykitClip = kkName ? state.clips.get(kkName) : null;
+      const clip = kaykit ? (kaykitClip || plain) : (plain || kaykitClip);
       if (!clip) return;
       if (currentName === name) {
         if (current) current.setEffectiveTimeScale(rate);
