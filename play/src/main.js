@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.2 · 2026-12-23';
+const BUILD = 'v0.8.3 · 2026-12-23';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -65,12 +65,13 @@ async function boot() {
 
   const params = new URLSearchParams(location.search);
   const campaign = loadCampaign();
-  const forced = Number(params.get('mission'));
-  const mission = params.get('free') ? null
-    : (forced ? MISSIONS.find((x) => x.id === forced) || null : await askMission(campaign));
-
+  // The difficulty is decided before the mission picker, because the cards show
+  // the kill quota for the tier in force.
   const tier = DIFFICULTY[params.get('diff')] ? params.get('diff')
     : (DIFFICULTY[loadSettings().difficulty] ? loadSettings().difficulty : 'normal');
+  const forced = Number(params.get('mission'));
+  const mission = params.get('free') ? null
+    : (forced ? MISSIONS.find((x) => x.id === forced) || null : await askMission(campaign, tier));
   const seed = mission
     ? 7000 + mission.id * 31
     : (Number(params.get('seed')) || Math.floor(Math.random() * 1e9));
@@ -155,7 +156,7 @@ function demolishAt(p) {
   return true;
 }
 
-function askMission(campaign) {
+function askMission(campaign, tier = 'normal') {
   return new Promise((resolve) => {
     const wrap = el('mission-cards');
     const cards = MISSIONS.map((mi) => {
