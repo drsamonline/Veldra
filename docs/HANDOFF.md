@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `v0.8.1 · 2026-12-21`, shown bottom left in game |
-| Checks | 200, all passing — 122 in the browser suite, run by CI, and 78 headless, run in the sandbox |
+| Checks | 206 — 123 in the browser suite, 83 headless. The headless suite was run at this head; the browser suite is run by CI |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -46,8 +46,8 @@ start of a fresh session.
 | `play/src/hero.js` | classes, exploration sites |
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
-| `tools/test.mjs` | 122 browser checks |
-| `tools/headless-checks.mjs` | 78 simulation checks, no browser |
+| `tools/test.mjs` | 123 browser checks |
+| `tools/headless-checks.mjs` | 83 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `tools/glb.py` | Packs a base64 glTF into a GLB, and verifies what it wrote |
@@ -80,6 +80,7 @@ start of a fresh session.
 | A HUD that re-applies state every frame | Undoes any test that sets that state |
 | A price that is displayed but never charged | Every zone was free; placement is the only moment a cost can be taken |
 | A reset that lists fields by hand | A second run inherited the first one's kills and research |
+| A model whose authored axis disagrees with its plot | The wall stood across its own plot until the zone carried a base yaw |
 | Assuming an art kit has hair | No model in this kit does; the base character is a bald skull with brows. Every human was bald until a cap was cut from the head geometry |
 | Chromium left behind by a killed run | Nine of them took the pod's load average to 18 and every command began to time out |
 

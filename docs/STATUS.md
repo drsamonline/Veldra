@@ -467,6 +467,12 @@ Last updated: 3 December 2026.
 | 352 | Every packed file was parsed back with three.js before the sources were removed, and the browser suite then loaded all 136 models from the new files | Verified | `tools/test.mjs` | pushed |
 | 353 | A check holds the loader's GLB list to the directory: every name the game declares must have a file at the extension the loader will ask for, so a model cannot go missing silently. Seventy-eight headless checks | Done | `tools/headless-checks.mjs` | pushed |
 
+| 354 | Fixed: a wall stood across its own plot. The kit authors `Wall_FirstAge` running along X — 1.35 m wide and 0.06 m deep — while the wall's plot is [1, 2], long in Z, so the green plot showed one way and the wall went down the other. The wall zone carries a base yaw of ninety degrees, applied to every wall model at every tier | Done | `play/src/config.js`, `play/src/sim.js` | pushed |
+| 355 | A wall placed beside another wall snaps to it: it takes the neighbour's facing and starts exactly where the neighbour ends, so a run of segments has no gap. Measured: a segment at 43,43 snaps its neighbour to 43,45, both 1×2 | Done | `play/src/sim.js`, `play/src/main.js` | pushed |
+| 356 | Rotation had one control and it collided: `R` turned the brush and also cast the hero's third ability. The abilities moved to `Q E C F`, and rotation now has three controls — `R` clockwise, `Shift+R` back, right-click — beside the existing button | Done | `play/src/config.js`, `play/src/main.js`, `play/index.html` | pushed |
+| 357 | Every key in the game is audited: the control table, the four ability keys and the eighteen zone hotkeys are read and compared, and a duplicate fails the suite. Thirty keys, none twice | Done | `tools/headless-checks.mjs` | pushed |
+| 358 | Five checks in all: no key bound twice, every hero class on the same four keys, the rotate key is not an ability, the wall carries its yaw with a plot long in Z, and a wall beside a wall takes its facing and starts where it ends. Plus a browser check that a placed wall is drawn at the yaw its plot implies | Done | `tools/headless-checks.mjs`, `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
