@@ -282,14 +282,41 @@ export function stepSnow(dt) {
   p.needsUpdate = true;
 }
 
+// Every model that ships as a GLB. A GLB is one file, so a model that carries
+// its own buffer costs a third less than the glTF that encodes it as base64;
+// the rest keep their .gltf and their separate .bin.
+export const GLB_MODELS = new Set([
+  'Archery_FirstAge_Level1', 'Archery_FirstAge_Level2', 'Archery_FirstAge_Level3', 'Archery_SecondAge_Level1', 'Archery_SecondAge_Level2',
+  'Archery_SecondAge_Level3', 'Barracks_FirstAge_Level1', 'Barracks_FirstAge_Level2', 'Barracks_FirstAge_Level3', 'Barracks_SecondAge_Level1',
+  'Barracks_SecondAge_Level2', 'Barracks_SecondAge_Level3', 'Barrel', 'Bull', 'Crate',
+  'Crate_Stack1', 'Enemy_Small', 'Farm_FirstAge_Level1_Wheat', 'Farm_FirstAge_Level2_Wheat', 'Farm_FirstAge_Level3_Wheat',
+  'Farm_SecondAge_Level1', 'Farm_SecondAge_Level2', 'Farm_SecondAge_Level3', 'Fox', 'Houses_FirstAge_1_Level1',
+  'Houses_FirstAge_1_Level2', 'Houses_FirstAge_1_Level3', 'Houses_FirstAge_2_Level1', 'Houses_FirstAge_2_Level2', 'Houses_FirstAge_2_Level3',
+  'Houses_FirstAge_3_Level1', 'Houses_FirstAge_3_Level2', 'Houses_FirstAge_3_Level3', 'Houses_SecondAge_1_Level1', 'Houses_SecondAge_1_Level2',
+  'Houses_SecondAge_1_Level3', 'Houses_SecondAge_2_Level1', 'Houses_SecondAge_2_Level2', 'Houses_SecondAge_2_Level3', 'Houses_SecondAge_3_Level1',
+  'Houses_SecondAge_3_Level2', 'Houses_SecondAge_3_Level3', 'Husky', 'Knight', 'Mage',
+  'Market_FirstAge_Level1', 'Market_FirstAge_Level2', 'Market_FirstAge_Level3', 'Market_SecondAge_Level1', 'Market_SecondAge_Level2',
+  'Market_SecondAge_Level3', 'Mine', 'MountainLarge_Single', 'Mountain_Single', 'Ranger',
+  'Resource_Gold_1', 'Resource_Rock_1', 'Resource_Rock_2', 'Resource_Tree1', 'Resource_Tree2',
+  'Resource_Tree_Group', 'Rig_Medium_General', 'Rig_Medium_MovementBasic', 'Rock', 'Rock_Group',
+  'Rogue', 'Skeleton_Mage', 'Skeleton_Warrior', 'Storage_FirstAge_Leve3', 'Storage_FirstAge_Level1',
+  'Storage_FirstAge_Level2', 'Storage_SecondAge_Level1', 'Storage_SecondAge_Level2', 'Storage_SecondAge_Level3', 'Temple_FirstAge_Level1',
+  'Temple_FirstAge_Level2', 'Temple_FirstAge_Level3', 'Temple_SecondAge_Level1', 'Temple_SecondAge_Level2', 'Temple_SecondAge_Level3',
+  'TowerHouse_FirstAge', 'TowerHouse_SecondAge', 'TownCenter_FirstAge_Level1', 'TownCenter_FirstAge_Level2', 'TownCenter_FirstAge_Level3',
+  'TownCenter_SecondAge_Level1', 'TownCenter_SecondAge_Level2', 'TownCenter_SecondAge_Level3', 'UAL1_Standard', 'WallTowers_FirstAge',
+  'WallTowers_SecondAge', 'Wall_FirstAge', 'Wall_SecondAge', 'WatchTower_FirstAge_Level1', 'WatchTower_FirstAge_Level2',
+  'WatchTower_FirstAge_Level3', 'WatchTower_SecondAge_Level1', 'WatchTower_SecondAge_Level2', 'WatchTower_SecondAge_Level3', 'Windmill_FirstAge',
+  'Windmill_SecondAge', 'Wolf', 'Wonder_FirstAge_Level1', 'Wonder_FirstAge_Level2', 'Wonder_FirstAge_Level3',
+  'Wonder_SecondAge_Level1', 'Wonder_SecondAge_Level2', 'Wonder_SecondAge_Level3', 'gate', 'metal-gate',
+  'tower-base', 'tower-square', 'tower-square-mid-door', 'tower-square-top-roof-high', 'wall',
+  'wall-corner', 'wall-half',
+]);
+
 async function loadModels() {
   const loader = new GLTFLoader();
-  const GLB = new Set(['Knight', 'Mage', 'Ranger', 'Rogue',
-  'tower-square-top-roof-high', 'tower-square', 'tower-square-mid-door', 'tower-base',
-  'wall', 'wall-half', 'wall-corner', 'gate', 'metal-gate',
-    'Skeleton_Mage', 'Skeleton_Warrior']);
+
   const jobs = MODEL_NAMES.map((name) =>
-    loader.loadAsync(`assets/models/${name}.${GLB.has(name) ? 'glb' : 'gltf'}`).then((g) => {
+    loader.loadAsync(`assets/models/${name}.${GLB_MODELS.has(name) ? 'glb' : 'gltf'}`).then((g) => {
       const root = g.scene;
       root.traverse((o) => {
         if (o.isMesh) {

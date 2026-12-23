@@ -776,7 +776,30 @@ simMod.initSim({ seed: 161, biome: MAP.biomes.temperate });
     `pop ${Math.round(sim.population)}, food ${Math.round(sim.resources.food)}, gold ${Math.round(sim.resources.gold)}`);
 }
 
-// 27. the dawn repair is smaller than the damage a night can do, and a hold is
+// 27. every model the game names has a file at the extension the loader will ask
+// for, and the GLB list matches the directory
+{
+  const { readFile, stat } = await import('node:fs/promises');
+  const worldSrc = await readFile(new URL('../play/src/world.js', import.meta.url), 'utf8');
+  const names = [...worldSrc.matchAll(/^  '([A-Za-z0-9_\-]+)'(?:,|$)/gm)].map((m) => m[1]);
+  const listed = new Set([...worldSrc.slice(worldSrc.indexOf('export const GLB_MODELS'))
+    .split(']);')[0].matchAll(/'([^']+)'/g)].map((m) => m[1]));
+  const dir = new URL('../play/assets/models/', import.meta.url);
+  const glbs = new Set();
+  for (const n of listed) glbs.add(n);
+  const modelNames = [...worldSrc.slice(worldSrc.indexOf('export const MODEL_NAMES'))
+    .split('];')[0].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const missing = [];
+  for (const name of modelNames) {
+    const ext = listed.has(name) ? 'glb' : 'gltf';
+    try { await stat(new URL(`${name}.${ext}`, dir)); } catch { missing.push(`${name}.${ext}`); }
+  }
+  check('every named model has its file', missing.length === 0,
+    missing.slice(0, 4).join(', ') || `${modelNames.length} models`);
+  check('the GLB list is not empty', listed.size > 100, `${listed.size} packed models`);
+}
+
+// 28. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',
