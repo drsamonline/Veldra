@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { HERO, SITE_COUNT, GRID } from './config.js';
 import { blockedAt } from './sim.js';
-import { state, model, audio, terrainHeight, fitCharacter } from './world.js';
+import { state, model, audio, terrainHeight, fitCharacter, ownMaterial, disposeObject } from './world.js';
 import { makeAnimator, clipRate } from './anim.js';
 import { spawnRing } from './fx.js';
 
@@ -77,7 +77,7 @@ export function initHero(classId, spawn) {
       o.castShadow = true;
       o.receiveShadow = true;
       if (o.material) {
-        o.material = o.material.clone();
+        ownMaterial(o);
         o.material.metalness = 0;
         o.material.roughness = 0.85;
       }
@@ -113,6 +113,8 @@ export function heroAbilities() {
 
 export function bindHeroKeys() {
   window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
     const k = e.key.toLowerCase();
     if (['w', 'a', 's', 'd'].includes(k)) keys.add(k);
   });
@@ -195,7 +197,7 @@ export function stepHero(dt, enemies, soldiers) {
     if (Math.hypot(s.x - hero.x, s.z - hero.z) < HERO.pickupRadius) {
       s.taken = true;
       hero.collected += 1;
-      if (s.mesh) state.scene.remove(s.mesh);
+      if (s.mesh) { state.scene.remove(s.mesh); disposeObject(s.mesh); }
       s.onTake();
     }
   }
@@ -332,7 +334,7 @@ export function placeSites(rng, onTake) {
       fitCharacter(body, kind === 'ruin' ? 3.4 : 2.0);
       body.traverse((o) => {
         if (o.isMesh && o.material) {
-          o.material = o.material.clone();
+          ownMaterial(o);
           o.material.emissive = new THREE.Color(SITE_TINT[kind]);
           o.material.emissiveIntensity = 0.25;
         }

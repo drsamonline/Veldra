@@ -23,7 +23,7 @@ export const CONTROL_BY_KEY = (() => {
 
 import * as THREE from 'three';
 import { GRID, ZONES, RESOURCES, RESOURCE_LABEL, CLOCK, BRANCH_LABEL, HERO, MAP, RESEARCH, DIFFICULTY, DIFFICULTY_ORDER } from './config.js';
-import { initWorld, state, pickGround, panCamera, audio, updateCamera, zoomBy, scatterResources, terrainHeight, followTarget, makeRng, showCandidates, rotateBy } from './world.js';
+import { initWorld, state, pickGround, panCamera, audio, updateCamera, zoomBy, scatterResources, terrainHeight, followTarget, makeRng, showCandidates, rotateBy, disposeObject } from './world.js';
 import {
   sim, initSim, placeZone, placeAtCell, canPlace, updateSim, phaseLength,
   message, cellCentre, worldToCell, builders, setPhase, zoneDims, zoneUnlocked, unlockText, nextAgeCost,
@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.7 · 2026-12-25';
+const BUILD = 'v0.8.8 · 2026-12-25';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -142,7 +142,7 @@ function demolishAt(p) {
   for (const [res, amt] of Object.entries(z.cost)) {
     sim.resources[res] = Math.min(sim.storage[res] || 300, (sim.resources[res] || 0) + amt * 0.5);
   }
-  if (hit.mesh) state.scene.remove(hit.mesh);
+  if (hit.mesh) { state.scene.remove(hit.mesh); disposeObject(hit.mesh); }
   for (let zz = hit.cz; zz < hit.cz + hit.h; zz++) {
     for (let xx = hit.cx; xx < hit.cx + hit.w; xx++) {
       if (xx >= 0 && zz >= 0 && xx < GRID.cells && zz < GRID.cells) sim.blocked[zz * GRID.cells + xx] = 0;
@@ -676,6 +676,9 @@ function bindInput(canvas) {
   });
 
   window.addEventListener('keydown', (e) => {
+    // A key pressed inside a control is that control's, not the game's.
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
     const k = e.key.toLowerCase();
     for (const [key, z] of Object.entries(ZONES)) {
       if (z.key === k) { selectZone(key); return; }

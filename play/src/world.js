@@ -76,6 +76,18 @@ export async function initWorld(canvas, opts = {}) {
 
   const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.5, 700);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+
+  // A lost WebGL context is normal on a phone or after a long session. Nothing
+  // here can rebuild the GPU resources in place, so the page says what happened
+  // and reloads when the browser hands the context back.
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    const hint = document.getElementById('hint');
+    if (hint) hint.textContent = 'The graphics context was lost. The town reloads when the browser restores it.';
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    location.reload();
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
@@ -334,7 +346,7 @@ async function loadModels() {
           o.castShadow = true;
           o.receiveShadow = true;
           if (o.material) {
-            o.material = o.material.clone();
+            ownMaterial(o);
             // These kits ship metalness 1 with no environment map, and a metal
             // with nothing to reflect renders black. They are stylised flat-shaded
             // assets; nothing here is meant to be metal.
@@ -393,6 +405,25 @@ export function characterHeight(obj) {
   if (bones > 2 && maxY > minY) return maxY - minY;
   const box = new THREE.Box3().setFromObject(obj);
   return Math.max(box.max.y - box.min.y, 0.01);
+}
+
+// A material that belongs to one instance — cloned so it can be tinted — is that
+// instance's to free. Everything else (geometry, textures, the model's own
+// materials) is shared by every copy and must never be disposed from here.
+export function ownMaterial(o) {
+  if (!o.isMesh || !o.material) return null;
+  o.material = o.material.clone();
+  o.material.userData = { ...(o.material.userData || {}), owned: true };
+  return o.material;
+}
+
+export function disposeObject(obj) {
+  if (!obj) return;
+  obj.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) if (m && m.userData && m.userData.owned) m.dispose();
+  });
 }
 
 export function fitCharacter(obj, targetHeight) {
@@ -580,7 +611,7 @@ function graftHead(character, sourceName) {
     // only facial detail the base character has
     if (!o.isSkinnedMesh && o.isMesh) {
       if (!/face|eye|brow|hair/i.test(o.name)) return;
-      const mat = o.material ? o.material.clone() : null;
+      const mat = ownMaterial(o);
       if (mat && mat.color) { mat.color.setHex(0xffffff); if (mat.emissive) mat.emissive.setHex(0x000000); }
       const detail = new THREE.Mesh(o.geometry, mat);
       detail.name = 'GraftedHead';
@@ -598,7 +629,7 @@ function graftHead(character, sourceName) {
     if (!geometry) return;
     // the base character's material is near-white; warm it to a skin tone so the
     // face does not read as a mask
-    const mat = o.material ? o.material.clone() : null;
+    const mat = ownMaterial(o);
     if (mat && mat.color) {
       const isHair = /hair/i.test(o.name);
       const isDetail = /face|eye|brow|hair/i.test(o.name);

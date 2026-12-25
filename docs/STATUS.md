@@ -490,6 +490,12 @@ Last updated: 3 December 2026.
 | 370 | Fixed: the lift that grounds a walker pulled the flier down to the grass — its model is authored 1.38 m in the air. A flying unit keeps its own height | Done | `play/src/sim.js` | pushed |
 | 371 | Every character model's real bounds were read with its node transforms applied: walkers sit on their origin to within 3 cm, the wraith dips 0.33 m, and the flier is the one model authored in the air | Verified | — | pushed |
 
+| 372 | Audit finding, fixed: nothing was ever disposed. Every enemy killed, building demolished, corpse cleared and villager spawned left its cloned material on the GPU for the life of the page. A material a unit clones is now marked as its own and freed when the unit leaves the scene; shared geometry and the model's own materials are never touched | Done | `play/src/world.js`, `play/src/sim.js`, `play/src/hero.js`, `play/src/people.js`, `play/src/main.js` | pushed |
+| 373 | Audit finding, fixed: no WebGL context-loss handler. A phone that drops the context after a long session sat on a dead canvas. The page now says what happened and reloads when the browser restores the context | Done | `play/src/world.js` | pushed |
+| 374 | Audit finding, fixed: a key pressed while a select or button had focus went to the game as well. Both key handlers skip form controls now | Done | `play/src/main.js`, `play/src/hero.js` | pushed |
+| 375 | Audited and clean: frame delta clamped to 0.1 s, save and load wrapped in try/catch with a quota message, no TODO or stray console output, no per-frame allocation in the camera or snow paths, one renderer per canvas | Verified | — | pushed |
+| 376 | Three checks on the disposal: a cloned material is freed with its unit, a shared one is never freed with a unit, and the clone is marked as the unit's own. One hundred and five headless checks | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

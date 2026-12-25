@@ -1,7 +1,7 @@
 // Veldra — townsfolk. Villagers walk the town by day and shelter by night.
 
 import * as THREE from 'three';
-import { state, model, terrainHeight, fitCharacter, worldToCell, makeRng } from './world.js';
+import { state, model, terrainHeight, fitCharacter, worldToCell, makeRng, ownMaterial, disposeObject } from './world.js';
 import { makeAnimator, clipRate } from './anim.js';
 
 const MAX_VILLAGERS = 34;
@@ -53,7 +53,7 @@ function makeVillager(i) {
     o.receiveShadow = true;
     if (o.name === 'GraftedHead') return;      // the face keeps its own materials
     if (o.name === 'HairCap') {
-      o.material = o.material.clone();
+      ownMaterial(o);
       o.material.color.setHex(hair);
       o.material.metalness = 0;
       o.material.roughness = 0.9;
@@ -61,7 +61,7 @@ function makeVillager(i) {
       return;
     }
     if (o.material) {
-      o.material = o.material.clone();
+      ownMaterial(o);
       // The outfit textures are correct; keep them and tint lightly for variety.
       o.material.color.setHex(cloth);
       o.material.metalness = 0;

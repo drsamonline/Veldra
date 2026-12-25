@@ -5,7 +5,7 @@ import {
   GRID, CLOCK, ZONES, TOWN_CENTRE, ECON, HORDE, SOLDIER, ARCHER,
   RESEARCH, AGE2, AGE3, MAP, UNLOCKS, RESOURCES, DIFFICULTY, ACT_PRESSURE, HARVEST, WEATHER, LAIRS,
 } from './config.js';
-import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell, hideNode, nodesNear, setSnow, stepSnow } from './world.js';
+import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter, cellCentre, worldToCell, hideNode, nodesNear, setSnow, stepSnow, ownMaterial, disposeObject } from './world.js';
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 import { checkObjective, actFor } from './missions.js';
 import { rollEvent, openEvent } from './events.js';
@@ -339,14 +339,14 @@ function occupy(b, v) {
 
 function placeBuildingMesh(b, modelName) {
   const pos = cellCentre(b.cx + b.w / 2 - 0.5, b.cz + b.h / 2 - 0.5);
-  if (b.mesh) state.scene.remove(b.mesh);
+  if (b.mesh) { state.scene.remove(b.mesh); disposeObject(b.mesh); }
   let m = model(modelName);
   // The castle kit ships in a bright faction blue; stone is what the town needs.
   const zt = ZONES[b.type];
   if (m && zt && zt.tint && sim.age >= 3) {
     m.traverse((o) => {
       if (o.isMesh && o.material && o.material.color) {
-        o.material = o.material.clone();
+        ownMaterial(o);
         o.material.color.setHex(zt.tint);
       }
     });
@@ -354,7 +354,7 @@ function placeBuildingMesh(b, modelName) {
   if (m && b.type === 'gate') {
     m.traverse((o) => {
       if (o.isMesh && o.material) {
-        o.material = o.material.clone();
+        ownMaterial(o);
         o.material.color.setHex(0xb08a2e);
       }
     });
@@ -1020,7 +1020,7 @@ function makeEnemy(key, u, x, z) {
     const lift = fitCharacter(m, u.height || 1.9);
     m.position.set(x, terrainHeight(x, z) + (u.flying ? 0 : lift), z);
     animator = makeAnimator(m);
-    m.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(u.colour); } });
+    m.traverse((o) => { if (ownMaterial(o)) o.material.color.setHex(u.colour); });
     state.scene.add(m);
   }
   const power = (1 + HORDE.powerPerNight * Math.max(0, sim.waveNumber - 1)) * difficulty().power;
@@ -1044,7 +1044,7 @@ function makeSoldier(kind, x, z) {
     const lift = fitCharacter(mesh, def.height || 1.9);
     mesh.position.set(x, terrainHeight(x, z) + lift, z);
     animator = makeAnimator(mesh);
-    mesh.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(def.colour); } });
+    mesh.traverse((o) => { if (ownMaterial(o)) o.material.color.setHex(def.colour); });
     state.scene.add(mesh);
   }
   return {
@@ -1126,7 +1126,7 @@ function stepCombat(dt) {
       if (m.ashWard) e.hp -= m.ashWard * dt;
       if (wall.hp <= 0) {
         wall.built = false;
-        if (wall.mesh) { state.scene.remove(wall.mesh); wall.mesh = null; }
+        if (wall.mesh) { state.scene.remove(wall.mesh); disposeObject(wall.mesh); wall.mesh = null; }
         occupy(wall, 0);
         sim.flowDirty = true;
         addTrauma(0.34);
@@ -1304,7 +1304,7 @@ function stepCombat(dt) {
     if (c.mesh) {
       c.mesh.rotation.x = -k * Math.PI * 0.42;
       if (c.t > c.fall) c.mesh.position.y -= dt * 1.6;
-      if (c.t > c.fall + 0.5) { state.scene.remove(c.mesh); sim.corpses.splice(i, 1); }
+      if (c.t > c.fall + 0.5) { state.scene.remove(c.mesh); disposeObject(c.mesh); sim.corpses.splice(i, 1); }
     } else {
       sim.corpses.splice(i, 1);
     }
@@ -1363,9 +1363,9 @@ export function setPhase(p) {
     if (season().id !== before) message(`${season().name}. ${season().note}`, 'info');
     rollWeather();
     sim.lastNightLosses = Math.round(sim.lastNightLosses * 0.5);
-    sim.enemies.forEach((e) => { if (e.mesh) state.scene.remove(e.mesh); });
+    sim.enemies.forEach((e) => { if (e.mesh) { state.scene.remove(e.mesh); disposeObject(e.mesh); } });
     sim.enemies = [];
-    for (const c of sim.corpses) if (c.mesh) state.scene.remove(c.mesh);
+    for (const c of sim.corpses) if (c.mesh) { state.scene.remove(c.mesh); disposeObject(c.mesh); }
     sim.corpses = [];
     // The objective is read before anything is repaired. A hold that asks for
     // 1500 hit points has to be a statement about the night, not about the

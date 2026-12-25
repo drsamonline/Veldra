@@ -932,7 +932,24 @@ simMod.initSim({ seed: 191, biome: MAP.biomes.temperate });
   check('the horde has a flier to protect', fliers.length > 0, fliers.join(', '));
 }
 
-// 35. the dawn repair is smaller than the damage a night can do, and a hold is
+// 35. a unit's own material is freed with it, a shared one is never touched
+{
+  const THREE = await import('three');
+  const { ownMaterial, disposeObject } = await import('../play/src/world.js');
+  const shared = new THREE.MeshBasicMaterial();
+  let sharedDisposed = 0;
+  shared.dispose = () => { sharedDisposed += 1; };
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(), shared);
+  const owned = ownMaterial(mesh);
+  let ownedDisposed = 0;
+  owned.dispose = () => { ownedDisposed += 1; };
+  disposeObject(mesh);
+  check('a cloned material is freed with its unit', ownedDisposed === 1, `${ownedDisposed} disposed`);
+  check('a shared material is never freed with a unit', sharedDisposed === 0, `${sharedDisposed} disposed`);
+  check('the clone is marked as the unit\'s own', owned.userData.owned === true);
+}
+
+// 36. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

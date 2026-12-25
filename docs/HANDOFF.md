@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `v0.8.1 · 2026-12-21`, shown bottom left in game |
-| Checks | 227 — 123 in the browser suite, 102 headless. The headless suite was run at this head; the browser suite is run by CI |
+| Checks | 230 — 123 in the browser suite, 105 headless. The headless suite was run at this head; the browser suite is run by CI |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -47,7 +47,7 @@ start of a fresh session.
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
 | `tools/test.mjs` | 123 browser checks |
-| `tools/headless-checks.mjs` | 102 simulation checks, no browser |
+| `tools/headless-checks.mjs` | 105 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |
 | `tools/glb.py` | Packs a base64 glTF into a GLB, and verifies what it wrote |
@@ -80,6 +80,7 @@ start of a fresh session.
 | A HUD that re-applies state every frame | Undoes any test that sets that state |
 | A price that is displayed but never charged | Every zone was free; placement is the only moment a cost can be taken |
 | A reset that lists fields by hand | A second run inherited the first one's kills and research |
+| A cloned material never freed | Every dead enemy left a material on the GPU; `ownMaterial` marks it and `disposeObject` frees it |
 | A model whose authored axis disagrees with its plot | The wall stood across its own plot until the zone carried a base yaw |
 | Telling two rigs apart by a bone they share | Both the KayKit and the outfit rigs carry a bone called `root`; keying off it put every villager in a T-pose |
 | Deleting an asset a deployed client still asks for | Packing the models into GLB deleted the glTF files, and every browser holding the previous build lost every model. Both ship now |
