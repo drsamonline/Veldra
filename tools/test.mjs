@@ -1281,19 +1281,17 @@ async function main() {
   }
 
   // The rest of the suite boots with ?free=1, so the mission picker — the first
-  // screen a player sees — was never loaded by a check. It is loaded here.
+  // screen a player sees — was never loaded by a check. The same page is sent
+  // there: a second WebGL page beside this one runs the runner out of memory and
+  // the browser closes under the suite.
   {
-    const picker = await browser.newPage();
-    await picker.setViewport({ width: 900, height: 600 });
-    const pickerErrors = [];
-    picker.on('pageerror', (e) => pickerErrors.push(e.message));
-    await picker.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch { /* blocked */ } });
-    await picker.goto(`http://127.0.0.1:${port}/play/`, { waitUntil: 'domcontentloaded', timeout: 90000 });
-    await picker.waitForFunction(
+    await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch { /* blocked */ } });
+    await page.goto(`http://127.0.0.1:${port}/play/`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.waitForFunction(
       () => document.querySelectorAll('#mission-cards .rcard').length > 0,
       { timeout: 90000 },
     ).catch(() => {});
-    const state = await picker.evaluate(() => {
+    const state = await page.evaluate(() => {
       const cards = [...document.querySelectorAll('#mission-cards .rcard')];
       return {
         cards: cards.length,
@@ -1304,8 +1302,7 @@ async function main() {
     check('the mission picker opens with no query', state.cards >= 15, `${state.cards} cards`);
     check('every mission card states its objective', state.first.length > 3, state.first);
     check('the picker offers free play', state.free);
-    check('the mission picker raises no error', pickerErrors.length === 0, pickerErrors[0] || 'clean');
-    await picker.close();
+    check('the mission picker raises no error', errors.length === 0, errors[0] || 'clean');
   }
 
   const failed = results.filter((r) => !r.ok);
