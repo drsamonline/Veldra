@@ -485,6 +485,11 @@ Last updated: 3 December 2026.
 | 366 | A unit no longer walks through a building: each axis is tried on its own, so a wall stops one direction and the other slides along it. A unit already standing inside something is never trapped — it walks out | Done | `play/src/hero.js` | pushed |
 | 367 | Four checks: the centre of the town centre is blocked, the spawn lands on a free cell, a spot outside the map still returns a point, and a hero inside a building can walk out | Done | `tools/headless-checks.mjs` | pushed |
 
+| 368 | Fixed: the mission-picker check crashed the suite. It opened a second WebGL page beside the first and the browser closed under the runner — "Protocol error: Connection closed". It now sends the suite's own page to the picker, inside the try, before the page is closed | Done | `tools/test.mjs` | pushed |
+| 369 | Fixed: the wonder output check read whichever farm a villager happened to stand near, because a zone is worked by the villagers at it. The crowd is lifted out for the length of the measurement and put back | Done | `tools/test.mjs` | pushed |
+| 370 | Fixed: the lift that grounds a walker pulled the flier down to the grass — its model is authored 1.38 m in the air. A flying unit keeps its own height | Done | `play/src/sim.js` | pushed |
+| 371 | Every character model's real bounds were read with its node transforms applied: walkers sit on their origin to within 3 cm, the wraith dips 0.33 m, and the flier is the one model authored in the air | Verified | — | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

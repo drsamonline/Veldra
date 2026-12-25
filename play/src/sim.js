@@ -1015,8 +1015,10 @@ function makeEnemy(key, u, x, z) {
   let animator = null;
   const m = model(u.model);
   if (m) {
+    // A flier is authored in the air and stays there; the lift that grounds a
+    // walker would pull it down to the grass.
     const lift = fitCharacter(m, u.height || 1.9);
-    m.position.set(x, terrainHeight(x, z) + lift, z);
+    m.position.set(x, terrainHeight(x, z) + (u.flying ? 0 : lift), z);
     animator = makeAnimator(m);
     m.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.setHex(u.colour); } });
     state.scene.add(m);

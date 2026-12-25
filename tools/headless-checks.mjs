@@ -921,7 +921,18 @@ simMod.initSim({ seed: 191, biome: MAP.biomes.temperate });
     /if \(blockedAt\(hero\.x, hero\.z\)\) \{ hero\.x = nx; hero\.z = nz; \}/.test(heroSrc));
 }
 
-// 34. the dawn repair is smaller than the damage a night can do, and a hold is
+// 34. a flier keeps its height
+{
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../play/src/sim.js', import.meta.url), 'utf8');
+  check('a flier is not lowered to the ground',
+    /terrainHeight\(x, z\) \+ \(u\.flying \? 0 : lift\)/.test(src));
+  const { HORDE } = await import('../play/src/config.js');
+  const fliers = Object.entries(HORDE.units).filter(([, u]) => u.flying).map(([k]) => k);
+  check('the horde has a flier to protect', fliers.length > 0, fliers.join(', '));
+}
+
+// 35. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',
