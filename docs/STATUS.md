@@ -496,6 +496,9 @@ Last updated: 3 December 2026.
 | 375 | Audited and clean: frame delta clamped to 0.1 s, save and load wrapped in try/catch with a quota message, no TODO or stray console output, no per-frame allocation in the camera or snow paths, one renderer per canvas | Verified | — | pushed |
 | 376 | Three checks on the disposal: a cloned material is freed with its unit, a shared one is never freed with a unit, and the clone is marked as the unit's own. One hundred and five headless checks | Done | `tools/headless-checks.mjs` | pushed |
 
+| 377 | The green plot now shows the wall where it will land, snap included: the ghost and the click read one function, `spotFor`, so the rectangle on the ground is the placement rather than a suggestion. Before this the plot followed the pointer and the wall jumped to the neighbour's line on the click | Done | `play/src/main.js` | pushed |
+| 378 | Audited and clean: a restart reloads the page, so no listener is ever bound twice; `snapWall` reads the building list on pointer move, which is tens of entries | Verified | — | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

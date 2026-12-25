@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.8 · 2026-12-25';
+const BUILD = 'v0.8.9 · 2026-12-25';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -599,12 +599,17 @@ function turnBrush(step = 1) {
   return true;
 }
 
-// Placement goes through the snap, so a wall run stays a run.
-function placeZoneAt(type, worldX, worldZ, rot) {
+// Where a zone would land: the cell under the pointer, snapped if it is a wall.
+// The ghost and the click both read this, so what is drawn is what is placed.
+function spotFor(type, worldX, worldZ, rot) {
   const [w, h] = zoneDims(type, rot);
   const c = worldToCell(worldX, worldZ);
-  const snapped = snapWall(type, c.cx - Math.floor(w / 2), c.cz - Math.floor(h / 2), rot);
-  return placeAtCell(type, snapped.cx, snapped.cz, snapped.rot);
+  return snapWall(type, c.cx - Math.floor(w / 2), c.cz - Math.floor(h / 2), rot);
+}
+
+function placeZoneAt(type, worldX, worldZ, rot) {
+  const spot = spotFor(type, worldX, worldZ, rot);
+  return placeAtCell(type, spot.cx, spot.cz, spot.rot);
 }
 
 function selectZone(key) {
@@ -634,13 +639,14 @@ function bindInput(canvas) {
     const p = pickGround(e.clientX, e.clientY);
     if (!p) { ghost.visible = false; return; }
     ghost.visible = true;
-    const [w, h] = zoneDims(selectedZone, brushRot);
-    const c = worldToCell(p.x, p.z);
-    const cx = c.cx - Math.floor(w / 2), cz = c.cz - Math.floor(h / 2);
-    const centre = cellCentre(cx + w / 2 - 0.5, cz + h / 2 - 0.5);
+    // The plot shows the wall where it will actually go, snap included, so the
+    // green rectangle is the answer and not a suggestion.
+    const spot = spotFor(selectedZone, p.x, p.z, brushRot);
+    const [w, h] = zoneDims(selectedZone, spot.rot);
+    const centre = cellCentre(spot.cx + w / 2 - 0.5, spot.cz + h / 2 - 0.5);
     ghost.position.set(centre.x, terrainHeight(centre.x, centre.z) + 0.12, centre.z);
     ghost.scale.set(w * GRID.cellSize, 1, h * GRID.cellSize);
-    ghost.material.color.setHex(canPlace(selectedZone, cx, cz, brushRot) ? 0x66ddaa : 0xdd6666);
+    ghost.material.color.setHex(canPlace(selectedZone, spot.cx, spot.cz, spot.rot) ? 0x66ddaa : 0xdd6666);
   });
 
   // The brush stays active after a placement, so a wall run or a row of farms is one
