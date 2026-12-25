@@ -1214,12 +1214,18 @@ async function main() {
       s.age = 2;
       const openInAge2 = V.zoneUnlocked('wonder');
       // hold the population still, or growth eats the difference
+      // A zone is worked by the villagers standing at it, so a measurement that
+      // lets the crowd wander reads whichever farm a villager happens to be near.
+      // The crowd is lifted out for the length of the measurement.
+      const ppl = await import('./src/people.js');
       const measure = () => {
         s.phase = 'day'; s.phaseTime = 2; s.enemies = [];
         s.population = 5;
         s.resources.food = 40;
         const f0 = s.resources.food;
+        const crowd = ppl.people.villagers.splice(0);
         for (let i = 0; i < 20 * 20; i++) { s.phase = 'day'; s.population = 5; V.step(1 / 20); }
+        ppl.people.villagers.push(...crowd);
         return (s.resources.food - f0) / 20;
       };
       V.placeZone('farm', cx - 8, cz - 22);
@@ -1269,17 +1275,6 @@ async function main() {
 
     check('no missing assets', missing.length === 0, missing.slice(0, 3).join(', '));
 
-    await page.close();
-  } finally {
-    await browser.close();
-    server.close();
-  }
-
-  if (missing.length) {
-    console.log('\nPaths the page asked for that the server does not have:');
-    for (const m of missing) console.log(`  ${m}`);
-  }
-
   // The rest of the suite boots with ?free=1, so the mission picker — the first
   // screen a player sees — was never loaded by a check. The same page is sent
   // there: a second WebGL page beside this one runs the runner out of memory and
@@ -1303,6 +1298,17 @@ async function main() {
     check('every mission card states its objective', state.first.length > 3, state.first);
     check('the picker offers free play', state.free);
     check('the mission picker raises no error', errors.length === 0, errors[0] || 'clean');
+  }
+
+    await page.close();
+  } finally {
+    await browser.close();
+    server.close();
+  }
+
+  if (missing.length) {
+    console.log('\nPaths the page asked for that the server does not have:');
+    for (const m of missing) console.log(`  ${m}`);
   }
 
   const failed = results.filter((r) => !r.ok);
