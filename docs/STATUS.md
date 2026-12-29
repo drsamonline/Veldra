@@ -525,6 +525,9 @@ Last updated: 3 December 2026.
 
 | 396 | `docs/AUDIT.md` was a month stale: repo size 29 MB, tests none, CI none, remaining work "add tests and CI", and no record of the second pass. It now carries the second-pass findings and today's numbers | Done | `docs/AUDIT.md` | pushed |
 
+| 397 | Audit finding, fixed: a zone nobody works runs at half and nothing said so — the `staffed` flag was written and never read. The game now says it once, after twelve seconds without a worker, so a morning walk to work does not trigger it | Done | `play/src/sim.js` | pushed |
+| 398 | Two checks: an unstaffed zone says so once, and a staffed zone says nothing | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

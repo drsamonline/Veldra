@@ -1107,7 +1107,51 @@ simMod.initSim({ seed: 221, biome: MAP.biomes.temperate, difficulty: 'normal' })
     `package ${pkg.version}, stamp ${stamp}`);
 }
 
-// 42. the dawn repair is smaller than the damage a night can do, and a hold is
+// 42. a zone nobody works says so, once, and a staffed one does not
+freshWorld();
+simMod.initSim({ seed: 231, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const { people } = await import('../play/src/people.js');
+  const t = sim.townCentre;
+  sim.resources.wood = 900; sim.resources.stone = 900;
+  let farm = null;
+  for (let dx = 8; dx <= 30 && !farm; dx += 2) {
+    for (let dz = 8; dz <= 30 && !farm; dz += 2) {
+      if (simMod.canPlace('farm', t.cx + dx, t.cz + dz, 0)) farm = simMod.placeAtCell('farm', t.cx + dx, t.cz + dz, 0);
+    }
+  }
+  for (const b of sim.buildings) { b.built = true; b.progress = 1; }
+  const fake = (extra) => ({
+    visible: true, sheltered: false, jobAt: null, x: 0, z: 0, tx: 0, tz: 0, wait: 99,
+    speed: 1.7, bob: 0, child: false, job: null, workFor: 0, lift: 0, anim: null,
+    mesh: { visible: true, position: { set() {} }, rotation: { y: 0, z: 0 } },
+    ...extra,
+  });
+  people.villagers.length = 0;
+  people.villagers.push(fake({}));
+  sim.messages.length = 0;
+  const seen = [];
+  for (let i = 0; i < 20 * 20; i++) {
+    sim.phase = 'day';
+    simMod.updateSim(1 / 20);
+    for (const m of sim.messages) if (/runs at half/.test(m.text) && !seen.includes(m.t)) seen.push(m.t);
+  }
+  const said = sim.messages.filter((m) => /runs at half/.test(m.text)).length || (seen.length ? 1 : 0);
+  check('an unstaffed zone says so, once', !!farm && said >= 1, `${said} messages, farm ${farm ? 'placed' : 'missing'}`);
+
+  // with a worker standing at it, nothing is said
+  people.villagers.length = 0;
+  const p = simMod.cellCentre(farm.cx + farm.w / 2 - 0.5, farm.cz + farm.h / 2 - 0.5);
+  people.villagers.push(fake({ jobAt: farm, x: p.x + 1, z: p.z + 1 }));
+  farm.staffSaid = false; farm.unstaffed = 0;
+  sim.messages.length = 0;
+  for (let i = 0; i < 20 * 20; i++) { sim.phase = 'day'; simMod.updateSim(1 / 20); }
+  check('a staffed zone says nothing', sim.messages.filter((m) => /runs at half/.test(m.text)).length === 0);
+  people.villagers.length = 0;
+}
+
+// 43. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

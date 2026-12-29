@@ -787,6 +787,19 @@ function stepProduction(dt) {
     if (harvest <= 0) continue;
     const staffed = staffing(b);
     b.staffed = staffed;
+    // A zone with nobody at it runs at half, and a player who is not told why
+    // reads it as a broken building. Say it once, after it has been unstaffed
+    // long enough not to be the morning walk to work.
+    if (staffed < 1) {
+      b.unstaffed = (b.unstaffed || 0) + dt;
+      if (b.unstaffed > 12 && !b.staffSaid) {
+        b.staffSaid = true;
+        message(`No one is working the ${z.label.toLowerCase()}: it runs at half`, 'warn');
+      }
+    } else if (b.unstaffed || b.staffSaid) {
+      b.unstaffed = 0;
+      b.staffSaid = false;
+    }
     const mult = (ECON.tierOutput[b.tier] || 1) * outputMultiplier(b.type, m) * harvest * staffed;
     b.yield = harvest;
     drainNodes(b, dt);
