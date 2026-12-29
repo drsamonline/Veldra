@@ -515,6 +515,11 @@ Last updated: 3 December 2026.
 | 388 | Docs drift fixed: the handoff claimed 14 of 15 at Hard, and an audio library of 1382 files at 59.5 MB. The campaign is 15 of 15 at all three tiers and the audio in the repository is 80 files, 7.2 MB | Done | `docs/HANDOFF.md`, `docs/PLAYTEST.md` | pushed |
 | 389 | CI ran the campaign playthrough at Normal only. Easy and Hard are now run as well, so a balance change that breaks a tier fails the build | Done | `.github/workflows/test.yml` | pushed |
 
+| 390 | Audit finding, fixed: the asset manifest covered 124 of the 400 binary files in the repository — every model, its texture and its buffer was missing, against the manifest's own rule that every binary asset needs an entry. The manifest now carries all 400 | Done | `ASSETS.json`, `tools/assets_manifest.py` | pushed |
+| 391 | Audit finding, fixed: ten entries pointed at texture files that had been re-encoded as JPEG, and 23 entries called a CC0 kit texture the author's own. The renames were followed and the kit files are marked CC0-1.0 with the kit as their source | Done | `ASSETS.json` | pushed |
+| 392 | The ten effect sprites from the texture pack are recorded with their licence as UNVERIFIED, because no licence file accompanied that archive | Done | `ASSETS.json` | pushed |
+| 393 | `tools/assets_manifest.py` reads the files on disk and the entries already written, and either reports the difference or writes the missing entries. Three checks hold it: every binary has an entry, every entry points at a file, and the unverified licence stays marked | Done | `tools/assets_manifest.py`, `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

@@ -1065,7 +1065,39 @@ simMod.initSim({ seed: 221, biome: MAP.biomes.temperate, difficulty: 'normal' })
   check('the day counter moves', sim.dayNumber > 3, `day ${sim.dayNumber}`);
 }
 
-// 40. the dawn repair is smaller than the damage a night can do, and a hold is
+// 40. every binary asset in the repository has a manifest entry, and every entry
+// points at a file that is there
+{
+  const { readdir, readFile, stat } = await import('node:fs/promises');
+  const root = new URL('../', import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL('ASSETS.json', root), 'utf8'));
+  const listed = new Set(manifest.assets.map((a) => a.path));
+  const BIN = ['.png', '.jpg', '.jpeg', '.webp', '.ogg', '.mp3', '.glb', '.gltf', '.bin', '.svg', '.pdf'];
+  const found = [];
+  const walk = async (rel) => {
+    for (const d of await readdir(new URL(rel, root), { withFileTypes: true })) {
+      if (d.name === '.git' || d.name === 'node_modules') continue;
+      const p = rel + d.name + (d.isDirectory() ? '/' : '');
+      if (d.isDirectory()) await walk(p);
+      else if (BIN.includes(d.name.slice(d.name.lastIndexOf('.')).toLowerCase())) found.push(rel + d.name);
+    }
+  };
+  await walk('');
+  const unlisted = found.filter((p) => !listed.has(p));
+  const gone = [];
+  for (const p of listed) {
+    try { await stat(new URL(p, root)); } catch { gone.push(p); }
+  }
+  check('every binary asset has a manifest entry', unlisted.length === 0,
+    unlisted.slice(0, 3).join(', ') || `${found.length} files`);
+  check('every manifest entry points at a file', gone.length === 0,
+    gone.slice(0, 3).join(', ') || `${listed.size} entries`);
+  const unverified = manifest.assets.filter((a) => /UNVERIFIED/i.test(a.licence || '')).length;
+  check('the unverified licence is recorded as unverified', unverified > 0,
+    `${unverified} entries marked UNVERIFIED`);
+}
+
+// 41. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

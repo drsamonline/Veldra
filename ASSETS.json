@@ -79,244 +79,6 @@
       "note": "an icon, screenshot or card this project ships"
     },
     {
-      "path": "play/assets/models/T_Eye_Brown.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/T_Hair_1_BaseColor.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/T_Hair_2_BaseColor.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/T_Peasant_BaseColor.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/T_Ranger_BaseColor.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/T_Regular_Female_Dark_BaseColor.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/T_Regular_Male_Dark_BaseColor.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/T_Superhero_Female_Dark_BaseColor.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/T_Superhero_Male_Dark.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/Textures/colormap.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/Textures/variation-a.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/Textures/variation-b.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/Textures/variation-c.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/Textures/variation-d.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/Textures/variation-e.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/Textures/variation-f.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/Textures/variation-g.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/barbarian_texture.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/hexagons_medieval.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/knight_texture.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/mage_texture.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/mon_Imp_skin.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/mon_Puglin_skin.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/ranger_texture.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/rogue_texture.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/skeleton_texture.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/variation-a.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/variation-b.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/variation-c.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/variation-d.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/variation-e.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/variation-f.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/models/variation-g.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "play/assets/textures/ground.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
       "path": "play/assets/audio/ambience/rain_chimney_01.ogg",
       "source": "own",
       "licence": "own",
@@ -353,6 +115,13 @@
     },
     {
       "path": "play/assets/audio/music/battle.ogg",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/audio/music/defeat.ogg",
       "source": "own",
       "licence": "own",
       "author": "Dr Sohil Momin",
@@ -868,6 +637,2169 @@
       "licence": "own",
       "author": "Dr Sohil Momin",
       "note": "an audio file, icon or screenshot this project ships"
+    },
+    {
+      "path": "play/assets/models/Archery_FirstAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Archery_FirstAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Archery_FirstAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Archery_FirstAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Archery_FirstAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Archery_FirstAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Archery_SecondAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Archery_SecondAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Archery_SecondAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Archery_SecondAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Archery_SecondAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Archery_SecondAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_FirstAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_FirstAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_FirstAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_FirstAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_FirstAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_FirstAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_SecondAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_SecondAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_SecondAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_SecondAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_SecondAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barracks_SecondAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barrel.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Barrel.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Bull.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Bull.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Crate.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Crate.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Crate_Stack1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Crate_Stack1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Enemy_Small.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Enemy_Small.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_FirstAge_Level1_Wheat.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_FirstAge_Level1_Wheat.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_FirstAge_Level2_Wheat.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_FirstAge_Level2_Wheat.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_FirstAge_Level3_Wheat.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_FirstAge_Level3_Wheat.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_SecondAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_SecondAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_SecondAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_SecondAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_SecondAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Farm_SecondAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Female_Peasant.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Female_Peasant.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Female_Ranger.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Female_Ranger.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Fox.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Fox.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_1_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_1_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_1_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_1_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_1_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_1_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_2_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_2_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_2_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_2_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_2_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_2_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_3_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_3_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_3_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_3_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_3_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_FirstAge_3_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_1_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_1_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_1_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_1_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_1_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_1_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_2_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_2_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_2_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_2_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_2_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_2_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_3_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_3_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_3_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_3_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_3_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Houses_SecondAge_3_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Husky.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Husky.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Knight.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Mage.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Male_Peasant.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Male_Peasant.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Male_Ranger.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Male_Ranger.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_FirstAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_FirstAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_FirstAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_FirstAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_FirstAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_FirstAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_SecondAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_SecondAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_SecondAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_SecondAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_SecondAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Market_SecondAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Mine.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Mine.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/MountainLarge_Single.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/MountainLarge_Single.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Mountain_Single.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Mountain_Single.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Ranger.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Gold_1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Gold_1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Rock_1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Rock_1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Rock_2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Rock_2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Tree1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Tree1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Tree2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Tree2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Tree_Group.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Resource_Tree_Group.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Rig_Medium_General.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Rig_Medium_MovementBasic.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Rock.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Rock.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Rock_Group.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Rock_Group.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Rogue.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Skeleton_Mage.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Skeleton_Warrior.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_FirstAge_Leve3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_FirstAge_Leve3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_FirstAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_FirstAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_FirstAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_FirstAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_SecondAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_SecondAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_SecondAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_SecondAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_SecondAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Storage_SecondAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Superhero_Female_FullBody.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Superhero_Female_FullBody.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Superhero_Male_FullBody.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Superhero_Male_FullBody.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/T_Eye_Brown.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/T_Hair_1_BaseColor.jpg",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/T_Hair_2_BaseColor.jpg",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/T_Peasant_BaseColor.jpg",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/T_Ranger_BaseColor.jpg",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/T_Regular_Female_Dark_BaseColor.jpg",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/T_Regular_Male_Dark_BaseColor.jpg",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/T_Superhero_Female_Dark_BaseColor.jpg",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/T_Superhero_Male_Dark.jpg",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_FirstAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_FirstAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_FirstAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_FirstAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_FirstAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_FirstAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_SecondAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_SecondAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_SecondAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_SecondAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_SecondAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Temple_SecondAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Textures/colormap.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-a.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-b.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-c.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-d.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-e.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-f.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Textures/variation-g.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TowerHouse_FirstAge.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TowerHouse_FirstAge.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TowerHouse_SecondAge.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TowerHouse_SecondAge.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_FirstAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_FirstAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_FirstAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_FirstAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_FirstAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_FirstAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_SecondAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_SecondAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_SecondAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_SecondAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_SecondAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/TownCenter_SecondAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/UAL1_Standard.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WallTowers_FirstAge.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WallTowers_FirstAge.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WallTowers_SecondAge.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WallTowers_SecondAge.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wall_FirstAge.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wall_FirstAge.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wall_SecondAge.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wall_SecondAge.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_FirstAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_FirstAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_FirstAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_FirstAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_FirstAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_FirstAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_SecondAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_SecondAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_SecondAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_SecondAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_SecondAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/WatchTower_SecondAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Windmill_FirstAge.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Windmill_FirstAge.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Windmill_SecondAge.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Windmill_SecondAge.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wolf.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wolf.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_FirstAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_FirstAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_FirstAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_FirstAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_FirstAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_FirstAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_SecondAge_Level1.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_SecondAge_Level1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_SecondAge_Level2.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_SecondAge_Level2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_SecondAge_Level3.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/Wonder_SecondAge_Level3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/barbarian_texture.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/building_blacksmith_green.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/building_mine_green.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/building_mine_green.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/building_well_green.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/building_well_green.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/gate.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/hexagons_medieval.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/knight_texture.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/mage_texture.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/metal-gate.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/mon_Imp.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/mon_Imp.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/mon_Imp_skin.jpg",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/mon_Puglin.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/mon_Puglin.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/mon_Puglin_skin.jpg",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/ore_Copper_Ore_Rock.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/ore_Gold_Ore_Rock.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/ore_Iron_Ore_Chunk.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/ore_Iron_Ore_Chunk.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/ore_Large_Cave_Boulder.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/ore_Mining_Shovel.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/ore_Rockfall_Debris_Pile.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/ore_Rockfall_Debris_Pile.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/ranger_texture.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/rogue_texture.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/skeleton_texture.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/tower-base.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/tower-square-mid-door.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/tower-square-top-roof-high.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/tower-square.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/variation-a.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/variation-b.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/variation-c.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/variation-d.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/variation-e.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/variation-f.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/variation-g.png",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Bell_Tower.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Bell_Tower.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Blacksmith.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Blacksmith.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_House_1.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_House_1.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_House_2.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_House_2.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_House_3.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_House_3.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_House_4.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_House_4.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Inn.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Inn.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Mill.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Mill.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Sawmill.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Sawmill.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Stable.bin",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/village_Stable.gltf",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/wall-corner.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/wall-half.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/models/wall.glb",
+      "source": "GAMEASSETS",
+      "licence": "CC0-1.0",
+      "author": "the kit's author",
+      "note": "3D model or its texture, from a CC0 kit in GAMEASSETS"
+    },
+    {
+      "path": "play/assets/textures/fx/ember_ring.png",
+      "source": "texture pack",
+      "licence": "UNVERIFIED",
+      "author": "unknown",
+      "note": "effect sprite from the texture pack; no licence file accompanied the archive"
+    },
+    {
+      "path": "play/assets/textures/fx/flake_a.png",
+      "source": "texture pack",
+      "licence": "UNVERIFIED",
+      "author": "unknown",
+      "note": "effect sprite from the texture pack; no licence file accompanied the archive"
+    },
+    {
+      "path": "play/assets/textures/fx/flake_b.png",
+      "source": "texture pack",
+      "licence": "UNVERIFIED",
+      "author": "unknown",
+      "note": "effect sprite from the texture pack; no licence file accompanied the archive"
+    },
+    {
+      "path": "play/assets/textures/fx/flake_c.png",
+      "source": "texture pack",
+      "licence": "UNVERIFIED",
+      "author": "unknown",
+      "note": "effect sprite from the texture pack; no licence file accompanied the archive"
+    },
+    {
+      "path": "play/assets/textures/fx/glow.png",
+      "source": "texture pack",
+      "licence": "UNVERIFIED",
+      "author": "unknown",
+      "note": "effect sprite from the texture pack; no licence file accompanied the archive"
+    },
+    {
+      "path": "play/assets/textures/fx/impact_splat.png",
+      "source": "texture pack",
+      "licence": "UNVERIFIED",
+      "author": "unknown",
+      "note": "effect sprite from the texture pack; no licence file accompanied the archive"
+    },
+    {
+      "path": "play/assets/textures/fx/impact_star.png",
+      "source": "texture pack",
+      "licence": "UNVERIFIED",
+      "author": "unknown",
+      "note": "effect sprite from the texture pack; no licence file accompanied the archive"
+    },
+    {
+      "path": "play/assets/textures/fx/ring_feather.png",
+      "source": "texture pack",
+      "licence": "UNVERIFIED",
+      "author": "unknown",
+      "note": "effect sprite from the texture pack; no licence file accompanied the archive"
+    },
+    {
+      "path": "play/assets/textures/fx/ring_soft.png",
+      "source": "texture pack",
+      "licence": "UNVERIFIED",
+      "author": "unknown",
+      "note": "effect sprite from the texture pack; no licence file accompanied the archive"
+    },
+    {
+      "path": "play/assets/textures/fx/spark_ring.png",
+      "source": "texture pack",
+      "licence": "UNVERIFIED",
+      "author": "unknown",
+      "note": "effect sprite from the texture pack; no licence file accompanied the archive"
+    },
+    {
+      "path": "play/assets/textures/ground.png",
+      "source": "own",
+      "licence": "own",
+      "author": "Dr Sohil Momin",
+      "note": "an icon, screenshot or card this project ships"
     }
   ]
 }
