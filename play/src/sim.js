@@ -52,7 +52,6 @@ export const sim = {
   ageProgress: 0,
   advancing: false,
   pins: [],
-  spawnEdges: [],
   corpses: [],
   mission: null,
   kills: 0,
@@ -270,7 +269,6 @@ export function initSim(opts = {}) {
   sim.awaitingDraft = false;
   sim.pins.length = 0;
   sim.messages.length = 0;
-  sim.spawnEdges = [];
   sim.corpses.length = 0;
   sim.lastNightLosses = 0;
   sim.heroLevel = 1;
@@ -383,7 +381,6 @@ function placeBuildingMesh(b, modelName) {
   m.rotation.y = (zt && zt.modelYaw ? zt.modelYaw : 0) + ((b.rot || 0) % 4) * (Math.PI / 2);
   state.scene.add(m);
   b.mesh = m;
-  b.modelName = modelName;
 }
 
 // Swap a building's model to match its current type and tier.
@@ -786,7 +783,6 @@ function stepProduction(dt) {
     const harvest = harvestFactor(b, dt);
     if (harvest <= 0) continue;
     const staffed = staffing(b);
-    b.staffed = staffed;
     // A zone with nobody at it runs at half, and a player who is not told why
     // reads it as a broken building. Say it once, after it has been unstaffed
     // long enough not to be the morning walk to work.

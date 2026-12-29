@@ -528,6 +528,9 @@ Last updated: 3 December 2026.
 | 397 | Audit finding, fixed: a zone nobody works runs at half and nothing said so — the `staffed` flag was written and never read. The game now says it once, after twelve seconds without a worker, so a morning walk to work does not trigger it | Done | `play/src/sim.js` | pushed |
 | 398 | Two checks: an unstaffed zone says so once, and a staffed zone says nothing | Done | `tools/headless-checks.mjs` | pushed |
 
+| 399 | Audit finding, fixed: the size of the coming night was computed at dusk, put in a message that scrolls away, and stored in a field nothing read. The clock now carries it — "Day 5 · Summer · ~12 coming" — until the night lands | Done | `play/src/main.js`, `play/src/sim.js` | pushed |
+| 400 | Three fields were written and never read: `sim.spawnEdges`, `b.modelName` and `b.staffed`. Removed, since the staffing message carries what `staffed` was for | Done | `play/src/sim.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

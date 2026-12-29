@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.16 · 2026-12-29';
+const BUILD = 'v0.8.17 · 2026-12-29';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -816,7 +816,11 @@ function updateHud(dt) {
   const remaining = Math.max(0, phaseLength(sim.phase) - sim.phaseTime);
   el('phase').className = 'phase ' + sim.phase + (sim.weather === 'rain' ? ' rain' : '');
   el('timer').textContent = `${Math.ceil(remaining)}s`;
-  el('day').textContent = `Day ${sim.dayNumber} · ${season().name}`;
+  // The dusk message scrolls away; the clock keeps the size of the coming night
+  // in front of the player until it lands.
+  const coming = (sim.phase === 'dusk' || sim.phase === 'night') && sim.incoming > 0
+    ? ` · ~${Math.ceil(sim.incoming / 6)} coming` : '';
+  el('day').textContent = `Day ${sim.dayNumber} · ${season().name}${coming}`;
   el('phase').textContent = `${sim.phase.toUpperCase()}${sim.weather === 'rain' ? ' · RAIN' : ''}`;
 
   const pending = sim.queue.filter((b) => !b.built);
