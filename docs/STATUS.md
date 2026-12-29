@@ -512,6 +512,9 @@ Last updated: 3 December 2026.
 | 386 | Audit check: a long run stays finite. Five in-game days — 24,000 ticks of dawns, waves, drafts, weather and the economy — with the town kept standing so the run does not end early, and every resource, the population and every enemy position checked for a non-finite number each tick | Done | `tools/headless-checks.mjs` | pushed |
 | 387 | Audited and clean: every DOM id the code asks for exists in the page, and the resource bar it fills is built from a template; no missing element | Verified | — | pushed |
 
+| 388 | Docs drift fixed: the handoff claimed 14 of 15 at Hard, and an audio library of 1382 files at 59.5 MB. The campaign is 15 of 15 at all three tiers and the audio in the repository is 80 files, 7.2 MB | Done | `docs/HANDOFF.md`, `docs/PLAYTEST.md` | pushed |
+| 389 | CI ran the campaign playthrough at Normal only. Easy and Hard are now run as well, so a balance change that breaks a tier fails the build | Done | `.github/workflows/test.yml` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

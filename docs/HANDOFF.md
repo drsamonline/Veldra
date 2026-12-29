@@ -26,10 +26,10 @@ start of a fresh session.
 | Ages | 3 — timber, stone, castle |
 | Campaign | 15 missions, 4 acts |
 | Music | 5 tracks by mood |
-| Audio library | 1382 files, 59.5 MB, Ogg Vorbis |
+| Audio library | 80 files, 7.2 MB, Ogg Vorbis |
 | Assets | 93 MB; the 60 MB gate is relaxed by decision |
 | Difficulty | Three tiers — easy, normal, hard |
-| Campaign playthrough | 15 of 15 at Easy and Normal, 14 of 15 at Hard |
+| Campaign playthrough | 15 of 15 at Easy, Normal and Hard |
 | Lairs | Three nests, opened one per act |
 | Character appearance | Confirmed on screen at `v0.8.1`: heads, faces and hair |
 

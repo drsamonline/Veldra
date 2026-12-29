@@ -25,6 +25,11 @@ jobs:
       - name: Campaign playthrough
         run: node tools/missions.mjs
 
+      - name: Campaign playthrough, easy and hard
+        run: |
+          node tools/missions.mjs --diff=easy
+          node tools/missions.mjs --diff=hard
+
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 20
