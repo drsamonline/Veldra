@@ -98,7 +98,7 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 
 ### Tests
 
-Two hundred and forty-one checks cover what has broken before. A hundred and sixteen
+Two hundred and forty-five checks cover what has broken before. A hundred and twenty-eight
 drive the game in a browser: clip and audio loading, zone placement, unlock gating, walls
 finishing, the save round trip including the kill count, every mission objective type,
 villagers staying out of buildings, the event panel, the palette's two sections, the hero walking to a tap, and a wall drawn at the yaw its plot implies. One hundred and seventeen

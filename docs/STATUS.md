@@ -533,6 +533,8 @@ Last updated: 3 December 2026.
 
 | 401 | Browser check for the night indicator: the sim is put at dusk with a budget, and the clock text must carry the count. The browser suite is now 124 checks | Done | `tools/test.mjs` | pushed |
 
+| 402 | Docs drift found by reading the CI log: the browser suite is 128 checks, not 123, and the total is 245, not 240. The counts were behind by the four mission-picker checks, the wall-yaw check and the night indicator | Done | `README.md`, `docs/HANDOFF.md`, `docs/BACKLOG.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
