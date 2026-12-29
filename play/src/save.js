@@ -78,32 +78,9 @@ export function clearSave() {
 // Rebuild a run from a save. Zones are replayed in order, so the building list
 // comes out in the same order it was written.
 export function restore(data) {
-  setChargeBuilds(false);
-  try {
-    for (const z of data.zones || []) {
-      placeAtCell(z.type, z.cx, z.cz, z.rot || 0);
-    }
-  } finally {
-    setChargeBuilds(true);
-  }
-
-  const saved = data.buildings || [];
-  const n = Math.min(saved.length, sim.buildings.length);
-  for (let i = 0; i < n; i++) {
-    const b = sim.buildings[i];
-    const s = saved[i];
-    if (!s || s.type !== b.type) continue;
-    b.tier = s.tier ?? 0;
-    b.built = !!s.built;
-    b.progress = s.progress ?? 1;
-    if (b.built) {
-      b.hp = s.hp ?? b.maxHp;
-      refreshBuildingMesh(b);
-    } else if (!sim.queue.includes(b)) {
-      sim.queue.push(b);
-    }
-  }
-
+  // The scalars come first: an unlock rule reads population, the day, the age
+  // and the buildings already standing, so a zone replayed before them is
+  // refused and the building is lost on reload.
   sim.resources = { ...sim.resources, ...(data.resources || {}) };
   sim.population = data.population ?? sim.population;
   sim.happiness = data.happiness ?? sim.happiness;
@@ -118,6 +95,41 @@ export function restore(data) {
   sim.phaseTime = data.clock?.phaseTime || 0;
   sim.dayNumber = data.clock?.dayNumber || 1;
   sim.speed = data.clock?.speed || 1;
+
+  // Each zone is replayed and its own buildings take the saved state at once,
+  // so a rule that counts standing buildings (a gate after four walls) is met
+  // by the time the next zone is asked for.
+  const saved = data.buildings || [];
+  let next = 0;
+  setChargeBuilds(false);
+  try {
+    for (const z of data.zones || []) {
+      const before = sim.buildings.length;
+      placeAtCell(z.type, z.cx, z.cz, z.rot || 0);
+      for (let i = before; i < sim.buildings.length; i++) {
+        const b = sim.buildings[i];
+        // walk forward to this building's own entry: the town centre has an
+        // entry of its own and no zone to replay it
+        let k = next;
+        while (k < saved.length && saved[k].type !== b.type) k += 1;
+        if (k >= saved.length) continue;
+        const s = saved[k];
+        next = k + 1;
+        b.tier = s.tier ?? 0;
+        b.built = !!s.built;
+        b.progress = s.progress ?? 1;
+        if (b.built) {
+          b.hp = s.hp ?? b.maxHp;
+          refreshBuildingMesh(b);
+        } else if (!sim.queue.includes(b)) {
+          sim.queue.push(b);
+        }
+      }
+    }
+  } finally {
+    setChargeBuilds(true);
+  }
+
   sim.awaitingDraft = false;
   sim.running = true;
 

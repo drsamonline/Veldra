@@ -1189,7 +1189,43 @@ simMod.initSim({ seed: 231, biome: MAP.biomes.temperate });
     !simMod.sim.buildings.some((b) => b.type === 'farm'), `${simMod.sim.buildings.length} buildings`);
 }
 
-// 44. the dawn repair is smaller than the damage a night can do, and a hold is
+// 44. a save with walls, a gate and an archery range comes back whole
+{
+  const save = await import('../play/src/save.js');
+  freshWorld();
+  simMod.initSim({ seed: 251, biome: MAP.biomes.temperate });
+  const a = simMod.sim;
+  a.resources = { wood: 5000, stone: 5000, gold: 5000, food: 5000, iron: 0 };
+  a.population = 40; a.dayNumber = 6;
+  const t = a.townCentre;
+  for (let i = 0; i < 4; i++) simMod.placeAtCell('wall', t.cx + 12 + i * 3, t.cz + 12, 0);
+  for (const b of a.buildings) if (b.type === 'wall') { b.built = true; b.progress = 1; }
+  simMod.placeAtCell('gate', t.cx + 12, t.cz + 18, 0);
+  for (const b of a.buildings) if (b.type === 'gate') { b.built = true; b.progress = 1; }
+  simMod.placeAtCell('archery', t.cx + 20, t.cz + 20, 0);
+  const before = { zones: a.zones.length, walls: a.buildings.filter((b) => b.type === 'wall').length,
+    gate: a.buildings.filter((b) => b.type === 'gate').length,
+    archery: a.buildings.filter((b) => b.type === 'archery').length };
+  const data = save.serialize();
+
+  freshWorld();
+  simMod.initSim({ seed: 251, biome: MAP.biomes.temperate });
+  save.restore(data);
+  const r = simMod.sim;
+  const after = { zones: r.zones.length, walls: r.buildings.filter((b) => b.type === 'wall').length,
+    gate: r.buildings.filter((b) => b.type === 'gate').length,
+    archery: r.buildings.filter((b) => b.type === 'archery').length };
+  check('a gated town comes back from a save',
+    after.zones === before.zones && after.walls === before.walls
+      && after.gate === before.gate && after.archery === before.archery,
+    `zones ${after.zones}/${before.zones} walls ${after.walls}/${before.walls} gate ${after.gate}/${before.gate} archery ${after.archery}/${before.archery}`);
+  check('the walls that stood are still standing',
+    r.buildings.filter((b) => b.type === 'wall' && b.built).length === 4
+      && r.buildings.filter((b) => b.type === 'gate' && b.built).length === 1,
+    `${r.buildings.filter((b) => b.type === 'wall' && b.built).length} walls, ${r.buildings.filter((b) => b.type === 'gate' && b.built).length} gate`);
+}
+
+// 45. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

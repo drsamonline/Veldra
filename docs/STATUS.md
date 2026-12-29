@@ -552,6 +552,10 @@ Last updated: 3 December 2026.
 
 | 413 | `docs/AUDIT.md` still listed "32 audio files ship and are never played" under remaining work; every file is loaded and played now | Done | `docs/AUDIT.md` | pushed |
 
+| 414 | Audit finding, fixed: a save lost its walls, gates and archery range on reload. The zones were replayed before the population, day and age were set, and an unlock rule reads those — so the zone was refused. The scalars come first now | Done | `play/src/save.js` | pushed |
+| 415 | The buildings' saved state is applied zone by zone as the zones are replayed, and matched by type while walking forward, so a rule that counts standing buildings (a gate after four walls) is met by the time the next zone is asked for | Done | `play/src/save.js` | pushed |
+| 416 | Two checks: a gated town comes back from a save with the same counts, and the walls and gate that stood are still standing | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
