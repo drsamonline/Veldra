@@ -1073,7 +1073,8 @@ const VOICE = [
   'voice/hero/melee_hit1', 'voice/hero/melee_hit2', 'voice/hero/melee_death1', 'voice/hero/melee_death2',
   'voice/hero/melee_crit1', 'voice/hero/melee_defend1',
   'voice/hero/cast/v1_fire', 'voice/hero/cast/v2_wind', 'voice/hero/cast/v3_curse',
-  'voice/hero/cast/v1_heal', 'voice/hero/cast/v2_ice', 'voice/hero/cast/v3_damaged1',
+  'voice/hero/cast/v1_heal', 'voice/hero/cast/v2_ice',
+  'voice/hero/cast/v1_damaged1', 'voice/hero/cast/v2_damaged1', 'voice/hero/cast/v3_damaged1',
 ];
 
 export const audio = {

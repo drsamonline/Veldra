@@ -7,6 +7,7 @@
 import { sim, message } from './sim.js';
 import { addXp } from './hero.js';
 import { RESOURCES, RESOURCE_LABEL } from './config.js';
+import { audio } from './world.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -93,11 +94,13 @@ export const EVENTS = [
         if (stock('wood') < 140) { message('Not enough wood to trade', 'warn'); return; }
         take('wood', 140);
         give('stone', 200);
+        audio.play('build/coin', 0.5);
         message('Traded 140 wood for 200 stone', 'good');
       } else if (choice === 'sell') {
         if (stock('iron') < 120) { message('Not enough iron to trade', 'warn'); return; }
         take('iron', 120);
         give('gold', 200);
+        audio.play('build/coin', 0.5);
         message('Traded 120 iron for 200 gold', 'good');
       } else {
         message('The wagon rolls on', 'info');

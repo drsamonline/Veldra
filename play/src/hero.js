@@ -188,7 +188,12 @@ export function stepHero(dt, enemies, soldiers) {
     const mult = 1 + (hero.buffs.mark > 0 ? 0.5 : 0);
     target.hp -= hero.damage * mult * dt;
     hero.attacking = 0.2;
-    if (Math.random() < dt * 2.2) audio.play('voice/hero/melee_attack1', 0.18, 0.95 + Math.random() * 0.2);
+    if (Math.random() < dt * 2.2) {
+      const line = hero.cls === 'bastion' && Math.random() < 0.35
+        ? 'voice/hero/melee_heavyattack1'
+        : (Math.random() < 0.5 ? 'voice/hero/melee_attack1' : 'voice/hero/melee_attack2');
+      audio.play(line, 0.18, 0.95 + Math.random() * 0.2);
+    }
   }
 
   // pick up exploration sites
@@ -229,7 +234,8 @@ export function castAbility(index, enemies, soldiers, effects) {
   const near = enemies.filter((e) => Math.hypot(e.x - hero.x, e.z - hero.z) <= (ab.radius || ab.dash || 8));
   hero.cooldowns[ab.id] = ab.cooldown;
   audio.play('hero/ability_cast', 0.5);
-  const castLine = { warden: 'voice/hero/cast/v2_wind', bastion: 'voice/hero/cast/v3_curse', ember: 'voice/hero/cast/v1_fire' }[hero.cls];
+  const castLine = hero.cls === 'warden' && Math.random() < 0.4 ? 'voice/hero/cast/v2_ice'
+    : { warden: 'voice/hero/cast/v2_wind', bastion: 'voice/hero/cast/v3_curse', ember: 'voice/hero/cast/v1_fire' }[hero.cls];
   if (ab.heal) audio.voice('voice/hero/cast/v1_heal', 0.45);
   else if (castLine) audio.voice(castLine, 0.45);
 
@@ -287,8 +293,17 @@ export function addXp(amount) {
 
 export function damageHero(amount) {
   if (!hero.alive) return;
-  if (Math.random() < 0.12) audio.voice(Math.random() < 0.5 ? 'voice/hero/melee_hit1' : 'voice/hero/melee_hit2', 0.32, { x: hero.x, z: hero.z });
-  const block = hero.buffs.shield > 0 ? 0.6 : 0;
+  const blocking = hero.buffs.shield > 0;
+  if (blocking && Math.random() < 0.25) {
+    audio.play('voice/hero/melee_defend1', 0.3, 0.95 + Math.random() * 0.1, { x: hero.x, z: hero.z });
+  } else if (Math.random() < 0.12) {
+    const hurt = { warden: 'voice/hero/cast/v2_damaged1', bastion: 'voice/hero/cast/v3_damaged1',
+      ember: 'voice/hero/cast/v1_damaged1' }[hero.cls];
+    if (hurt && Math.random() < 0.5) audio.voice(hurt, 0.3, { x: hero.x, z: hero.z });
+    else audio.voice(Math.random() < 0.5 ? 'voice/hero/melee_hit1' : 'voice/hero/melee_hit2', 0.32, { x: hero.x, z: hero.z });
+  }
+  if (amount >= 12 && Math.random() < 0.4) audio.play('voice/hero/melee_crit1', 0.3, 1, { x: hero.x, z: hero.z });
+  const block = blocking ? 0.6 : 0;
   const armour = hero.buffs.ward > 0 ? 0.2 : 0;
   hero.hp -= amount * (1 - block) * (1 - armour);
   if (hero.hp <= 0) {

@@ -535,6 +535,9 @@ Last updated: 3 December 2026.
 
 | 402 | Docs drift found by reading the CI log: the browser suite is 128 checks, not 123, and the total is 245, not 240. The counts were behind by the four mission-picker checks, the wall-yaw check and the night indicator | Done | `README.md`, `docs/HANDOFF.md`, `docs/BACKLOG.md` | pushed |
 
+| 403 | The last nine loaded sounds that nothing played are wired: both melee attack lines, the class's own damaged line on a hit, a block line while the shield holds, a crit line on a heavy hit, the Bastion's heavy swing, the warden's ice cast line, and the coin on a trade | Done | `play/src/hero.js`, `play/src/events.js`, `play/src/world.js` | pushed |
+| 404 | Two damaged lines were on disk and not in the load list; they are loaded now | Done | `play/src/world.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
