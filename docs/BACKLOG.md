@@ -45,6 +45,9 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 | # | Item | Detail | Severity | Effort |
 |---|---|---|---|---|
 
+The list is empty. Every item that was open has been closed or reported; what is left is
+listed under Order of work.
+
 ### Closed in this pass
 
 | Item | Outcome |
@@ -77,9 +80,9 @@ Severity is what a player feels. Ease is how much of the work is already in plac
 
 | Step | Item | Why here |
 |---|---|---|
-| 1 | Villager work has no output | The last system where the town's people are decoration rather than the economy |
-| 1 | Events beyond four | Depth in the one system a player meets every other dawn |
-| 1 | Draco, if the weight ever matters again | The last lever: the meshes themselves, at the cost of a decoder in the vendor tree |
+| 1 | Split `sim.js` | 1473 of 5529 lines; a refactor, not a fix |
+| 2 | Wire the 32 audio files that ship unplayed | A choice about noise, not a defect |
+| 3 | Draco, if the weight ever matters again | The last lever: the meshes themselves, at the cost of a decoder in the vendor tree |
 
 ## 5. Constraints
 
