@@ -544,6 +544,8 @@ Last updated: 3 December 2026.
 | 407 | Every audio file in the repository is now loaded and played — the last 22 were wired or added to a pool: the rest of the voice lines as random alternates, the shield block, an ability coming off cooldown, the growl of a beast and the screech of a flier, the palette hover, a farm's harvest, a trade on market day, a gate closing, an arrow finding its mark, and the hero's own footsteps (stone near a building, grass elsewhere) | Done | `play/src/hero.js`, `play/src/sim.js`, `play/src/events.js`, `play/src/main.js`, `play/src/world.js` | pushed |
 | 408 | A check holds the other direction too: every `.ogg` on disk is in a load list. Eighty files | Done | `tools/headless-checks.mjs` | pushed |
 
+| 409 | Docs drift: the README claimed 25 glTF models and 240 trees, 70 rocks and 18 gold nodes. The game declares 136 models and scatters 150 trees, 55 rocks and 14 gold | Done | `README.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

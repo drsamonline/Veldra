@@ -65,7 +65,7 @@ You are not the town. You are the one person in it who can fight.
 | **Interface** | Resource bar, population, mood, builders, phase and timer · zone palette with costs and hotkeys · build queue with progress bars and **click-to-pin, three pins** · branch-coloured research chips · dawn draft · message feed · game over |
 | **Music** | A slow drone bed built from four oscillators, no file needed — brighter by day, darker and quieter at night, driven by the phase |
 | **Audio** | **39 effects generated from code** in `tools/gen_sfx.py`, plus 5 rain beds and 31 hero voice lines · **34 buffers loaded at runtime** — 16 effects, 3 ambience beds, 15 voice lines · positional: distance attenuation and stereo panning from the camera · looping rain bed per run, skipped in the desert · hero speaks on attack, hit, death and every cast |
-| **Assets** | **25 glTF models** from the GAMEASSETS library · 240 trees, 70 rocks and 18 gold nodes scattered on a seeded layout, normalised to real heights |
+| **Assets** | **136 models** from the GAMEASSETS library · 150 trees, 55 rocks and 14 gold nodes scattered on a seeded layout, normalised to real heights |
 
 ---
 
@@ -154,7 +154,7 @@ A wall snaps to the wall beside it: it takes that wall's facing and starts where
 | Automatic tier upgrades, two ages, tier gating | Fifteen-mission campaign |
 | Day/night clock, horde waves, flow-field pathing | Mill and smelter, iron and gold mines, temple and well |
 | Soldiers, archers, towers, walls, breaches | Instancing for the trees; enemy animation |
-| 24 research unlocks with a dawn draft | Instancing for the 240 trees; enemy animation |
+| 24 research unlocks with a dawn draft | Instancing for the 150 trees; enemy animation |
 | Hero, three classes, twelve abilities, fourteen exploration sites | Save and load; touch input |
 | Seeded maps, five biomes, settlement choice | Fifteen-mission campaign |
 | Save and resume, autosaved at dawn | Cloud or exported saves |
@@ -175,7 +175,7 @@ play/
   src/world.js             terrain, camera, resource scatter, day/night lighting, audio
   src/sim.js               build queue, production, population, upgrades, pathing, combat
   src/main.js              frame loop and interface
-  assets/models/           25 glTF models
+  assets/models/           136 models, glTF and GLB
   assets/audio/            39 effects, 5 ambience beds, 31 voice lines, 7 retro sounds
   vendor/                  three.js r160 + GLTFLoader
 tools/gen_sfx.py           regenerates the effect set from noise and oscillators
