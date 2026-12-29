@@ -1246,7 +1246,23 @@ simMod.initSim({ seed: 231, biome: MAP.biomes.temperate });
   check('the town centre keeps its research hit points', c.maxHp === before.maxHp, `${c.maxHp} for ${before.maxHp}`);
 }
 
-// 46. the dawn repair is smaller than the damage a night can do, and a hold is
+// 46. a cleared lair stays cleared through a save
+{
+  const save = await import('../play/src/save.js');
+  freshWorld();
+  simMod.initSim({ seed: 271, biome: MAP.biomes.temperate });
+  const a = simMod.sim;
+  a.lairs[0].alive = false;
+  const data = save.serialize();
+  freshWorld();
+  simMod.initSim({ seed: 271, biome: MAP.biomes.temperate });
+  save.restore(data);
+  const alive = simMod.sim.lairs.map((l) => l.alive);
+  check('a cleared lair stays cleared through a save', alive[0] === false && alive.slice(1).every(Boolean),
+    alive.join(','));
+}
+
+// 47. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

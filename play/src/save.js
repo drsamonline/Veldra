@@ -30,6 +30,7 @@ export function serialize() {
     buildings: sim.buildings.map((b) => ({
       type: b.type, tier: b.tier, built: b.built, progress: b.progress, hp: b.hp,
     })),
+    lairs: sim.lairs.map((l) => !!l.alive),
     hero: hero.cls
       ? { cls: hero.cls, x: hero.x, z: hero.z, level: hero.level, xp: hero.xp, hp: hero.hp }
       : null,
@@ -148,6 +149,12 @@ export function restore(data) {
       }
     }
     refreshCentreMesh();
+  }
+
+  // A lair is drawn from the seed, so a reload would stand every cleared nest
+  // back up: which ones are alive is state.
+  if (Array.isArray(data.lairs)) {
+    sim.lairs.forEach((l, i) => { if (i < data.lairs.length) l.alive = !!data.lairs[i]; });
   }
 
   sim.awaitingDraft = false;

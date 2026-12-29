@@ -560,6 +560,9 @@ Last updated: 3 December 2026.
 | 418 | `refreshCentreMesh()` exported, because the centre is not replayed by a zone and its mesh only followed its tier when something asked | Done | `play/src/sim.js` | pushed |
 | 419 | Two checks: the centre keeps its age through a save, and it keeps its research hit points | Done | `tools/headless-checks.mjs` | pushed |
 
+| 420 | Audit finding, fixed: a cleared beast lair came back on reload. The nests are drawn from the seed at setup, so a reload stood every cleared one back up and the night budget grew again. The alive flags are saved and restored | Done | `play/src/save.js` | pushed |
+| 421 | One check: a cleared lair stays cleared through a save | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
