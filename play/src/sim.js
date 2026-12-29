@@ -391,6 +391,13 @@ export function refreshBuildingMesh(b) {
   placeBuildingMesh(b, builtModel(models, b.tier || 0));
 }
 
+// The town centre is not replayed by a zone, so its mesh follows its tier only
+// when something asks for it: after an age, and after a save is restored.
+export function refreshCentreMesh() {
+  if (!sim.townCentre) return;
+  placeBuildingMesh(sim.townCentre, builtModel(modelSetFor('centre'), sim.townCentre.tier || 0));
+}
+
 export function zoneUnlocked(type) {
   const rule = UNLOCKS[type];
   if (!rule) return true;

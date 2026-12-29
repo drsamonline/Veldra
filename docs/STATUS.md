@@ -556,6 +556,10 @@ Last updated: 3 December 2026.
 | 415 | The buildings' saved state is applied zone by zone as the zones are replayed, and matched by type while walking forward, so a rule that counts standing buildings (a gate after four walls) is met by the time the next zone is asked for | Done | `play/src/save.js` | pushed |
 | 416 | Two checks: a gated town comes back from a save with the same counts, and the walls and gate that stood are still standing | Done | `tools/headless-checks.mjs` | pushed |
 
+| 417 | Audit finding, fixed: a save lost the town centre's age and the 800 hit points Gate Lore gives it — the tier is state, not a reading of `sim.age`, and the research bonus was applied once when the card was taken. Both are put back on the building at restore | Done | `play/src/save.js`, `play/src/sim.js` | pushed |
+| 418 | `refreshCentreMesh()` exported, because the centre is not replayed by a zone and its mesh only followed its tier when something asked | Done | `play/src/sim.js` | pushed |
+| 419 | Two checks: the centre keeps its age through a save, and it keeps its research hit points | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

@@ -1225,7 +1225,28 @@ simMod.initSim({ seed: 231, biome: MAP.biomes.temperate });
     `${r.buildings.filter((b) => b.type === 'wall' && b.built).length} walls, ${r.buildings.filter((b) => b.type === 'gate' && b.built).length} gate`);
 }
 
-// 45. the dawn repair is smaller than the damage a night can do, and a hold is
+// 45. the town centre keeps its age and its research hit points through a save
+{
+  const save = await import('../play/src/save.js');
+  freshWorld();
+  simMod.initSim({ seed: 261, biome: MAP.biomes.temperate });
+  const a = simMod.sim;
+  a.resources = { wood: 9000, stone: 9000, gold: 9000, food: 9000, iron: 0 };
+  a.population = 40; a.dayNumber = 8;
+  simMod.takeCard('gate_lore');
+  a.townCentre.tier = 2;
+  const before = { maxHp: a.townCentre.maxHp, tier: a.townCentre.tier };
+  const data = save.serialize();
+
+  freshWorld();
+  simMod.initSim({ seed: 261, biome: MAP.biomes.temperate });
+  save.restore(data);
+  const c = simMod.sim.townCentre;
+  check('the town centre keeps its age through a save', c.tier === before.tier, `${c.tier} for ${before.tier}`);
+  check('the town centre keeps its research hit points', c.maxHp === before.maxHp, `${c.maxHp} for ${before.maxHp}`);
+}
+
+// 46. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

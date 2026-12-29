@@ -1,7 +1,8 @@
 // Veldra — save and load. One slot in localStorage, plus export and import.
 
-import { sim, placeAtCell, refreshBuildingMesh, setChargeBuilds, setDifficulty, message } from './sim.js';
+import { sim, placeAtCell, refreshBuildingMesh, refreshCentreMesh, setChargeBuilds, setDifficulty, message } from './sim.js';
 import { hero, initHero } from './hero.js';
+import { RESEARCH } from './config.js';
 
 const KEY = 'veldra.save.v1';
 const VERSION = 1;
@@ -128,6 +129,25 @@ export function restore(data) {
     }
   } finally {
     setChargeBuilds(true);
+  }
+
+  // The centre's age and the research that raised its hit points are state,
+  // not a reading of the age: a save carries the tier and the research list,
+  // and both have to be put back on the building itself.
+  if (sim.townCentre) {
+    const centre = saved.find((b) => b.type === 'centre');
+    if (centre) {
+      sim.townCentre.tier = centre.tier ?? 0;
+      sim.townCentre.hp = Math.min(sim.townCentre.maxHp, centre.hp ?? sim.townCentre.hp);
+    }
+    for (const id of sim.research) {
+      const r = RESEARCH.find((x) => x.id === id);
+      if (r && r.effect === 'centreHp') {
+        sim.townCentre.maxHp += r.value;
+        sim.townCentre.hp += r.value;
+      }
+    }
+    refreshCentreMesh();
   }
 
   sim.awaitingDraft = false;
