@@ -523,6 +523,8 @@ Last updated: 3 December 2026.
 | 394 | Audit finding, fixed: the version had drifted three ways — the build stamp read v0.8.15, `package.json` said 0.8.1 and `package-lock.json` said 0.7.0. All three read 0.8.15, and a check fails if the package and the stamp disagree | Done | `package.json`, `package-lock.json`, `tools/headless-checks.mjs` | pushed |
 | 395 | The handoff named a literal build stamp that went stale with every commit; it now names where the stamp lives and says the package carries the same number | Done | `docs/HANDOFF.md` | pushed |
 
+| 396 | `docs/AUDIT.md` was a month stale: repo size 29 MB, tests none, CI none, remaining work "add tests and CI", and no record of the second pass. It now carries the second-pass findings and today's numbers | Done | `docs/AUDIT.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
