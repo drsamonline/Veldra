@@ -1262,7 +1262,30 @@ simMod.initSim({ seed: 231, biome: MAP.biomes.temperate });
     alive.join(','));
 }
 
-// 47. the dawn repair is smaller than the damage a night can do, and a hold is
+// 47. an age advance in progress survives a save
+{
+  const save = await import('../play/src/save.js');
+  freshWorld();
+  simMod.initSim({ seed: 281, biome: MAP.biomes.temperate });
+  const a = simMod.sim;
+  a.resources = { wood: 5000, stone: 5000, gold: 5000, food: 5000, iron: 0 };
+  a.research = ['charter'];
+  a.townCentre.tier = 2;
+  simMod.advanceAge();
+  a.ageProgress = 30;
+  const data = save.serialize();
+
+  freshWorld();
+  simMod.initSim({ seed: 281, biome: MAP.biomes.temperate });
+  save.restore(data);
+  check('an age advance in progress survives a save',
+    simMod.sim.advancing === true && simMod.sim.ageProgress === 30,
+    `advancing ${simMod.sim.advancing}, progress ${simMod.sim.ageProgress}`);
+  for (let i = 0; i < 20 * 200; i++) { simMod.sim.phase = 'day'; simMod.updateSim(1 / 20); }
+  check('the age it was advancing to arrives', simMod.sim.age === 2, `age ${simMod.sim.age}`);
+}
+
+// 48. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

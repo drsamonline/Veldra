@@ -563,6 +563,9 @@ Last updated: 3 December 2026.
 | 420 | Audit finding, fixed: a cleared beast lair came back on reload. The nests are drawn from the seed at setup, so a reload stood every cleared one back up and the night budget grew again. The alive flags are saved and restored | Done | `play/src/save.js` | pushed |
 | 421 | One check: a cleared lair stays cleared through a save | Done | `tools/headless-checks.mjs` | pushed |
 
+| 422 | Audit finding, fixed: an age advance was paid for up front and lost on reload — the resources were spent, `advancing` was not saved, and the age never came. The advance clock and the tribute that a bargain sets are saved and restored | Done | `play/src/save.js` | pushed |
+| 423 | Two checks: an age advance in progress survives a save, and the age it was advancing to arrives | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

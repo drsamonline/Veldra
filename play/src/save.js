@@ -21,6 +21,10 @@ export function serialize() {
     happiness: sim.happiness,
     research: [...sim.research],
     age: sim.age,
+    advancing: !!sim.advancing,
+    ageProgress: sim.ageProgress || 0,
+    ageSeconds: sim.ageSeconds || 0,
+    tribute: sim.tribute || 0,
     waveNumber: sim.waveNumber,
     kills: sim.kills || 0,
     difficulty: sim.difficulty || 'normal',
@@ -150,6 +154,13 @@ export function restore(data) {
     }
     refreshCentreMesh();
   }
+
+  // An age advance is paid for up front, so the clock that carries it has to
+  // survive a reload or the price is lost and the age never comes.
+  sim.advancing = !!data.advancing;
+  sim.ageProgress = data.ageProgress || 0;
+  sim.ageSeconds = data.ageSeconds || 0;
+  sim.tribute = data.tribute || 0;
 
   // A lair is drawn from the seed, so a reload would stand every cleared nest
   // back up: which ones are alive is state.
