@@ -124,16 +124,19 @@ export const EVENTS = [
         if (stock('wood') < 100) { message('Not enough wood to sell', 'warn'); return; }
         take('wood', 100);
         give('gold', 70);
+        audio.play('build/trade', 0.5);
         message('Sold 100 wood for 70 gold', 'good');
       } else if (choice === 'sellFood') {
         if (stock('food') < 150) { message('Not enough food to sell', 'warn'); return; }
         take('food', 150);
         give('gold', 60);
+        audio.play('build/trade', 0.5);
         message('Sold 150 food for 60 gold', 'good');
       } else if (choice === 'buyStone') {
         if (stock('gold') < 120) { message('Not enough gold to buy stone', 'warn'); return; }
         take('gold', 120);
         give('stone', 200);
+        audio.play('build/trade', 0.5);
         message('Bought 200 stone for 120 gold', 'good');
       } else {
         message('The carts roll on', 'info');

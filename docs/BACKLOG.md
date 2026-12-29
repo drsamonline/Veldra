@@ -28,7 +28,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Effects | Ability rings, hit stars, death splats, arrow and bolt tracers, snow — sprites from the texture pack, each optional |
 | Interface | HUD, palette grouped by category with icons, queue, hero bar, research panel, responsive, touch controls |
 | Site | Landing page, README, Pages live |
-| Engineering | 245 checks — 128 in the browser suite, 117 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
+| Engineering | 246 checks — 128 in the browser suite, 118 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
 
 ## 2. Non-goals
 
@@ -81,8 +81,7 @@ listed under Order of work.
 | Step | Item | Why here |
 |---|---|---|
 | 1 | Split `sim.js` | 1473 of 5529 lines; a refactor, not a fix |
-| 2 | Wire the 32 audio files that ship unplayed | A choice about noise, not a defect |
-| 3 | Draco, if the weight ever matters again | The last lever: the meshes themselves, at the cost of a decoder in the vendor tree |
+| 2 | Draco, if the weight ever matters again | The last lever: the meshes themselves, at the cost of a decoder in the vendor tree |
 
 ## 5. Constraints
 

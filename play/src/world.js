@@ -1059,22 +1059,30 @@ export function setDaylight(t) {
 // ---------------------------------------------------------------- audio
 
 const SFX = [
-  'ui/ui_click', 'ui/ui_open', 'ui/ui_close', 'ui/research_take', 'ui/upgrade_complete', 'ui/age_advance',
+  'ui/ui_click', 'ui/ui_open', 'ui/ui_close', 'ui/ui_hover', 'ui/research_take', 'ui/upgrade_complete', 'ui/age_advance',
   'time/dawn_bell', 'time/dusk_horn', 'time/wave_warning',
   'build/build_start', 'build/build_complete', 'build/chop_wood',
-  'build/coin', 'build/tree_fall', 'build/mine_ore', 'build/mine_stone',
-  'combat/sword_hit', 'combat/sword_swing', 'combat/wall_break', 'combat/wall_hit',
+  'build/coin', 'build/trade', 'build/tree_fall', 'build/mine_ore', 'build/mine_stone', 'build/farm_harvest',
+  'combat/sword_hit', 'combat/sword_swing', 'combat/wall_break', 'combat/wall_hit', 'combat/shield_block',
   'combat/crossbow_fire', 'combat/soldier_death',
-  'horde/horde_roar', 'horde/boss_roar', 'world/discovery',
-  'combat/tower_fire', 'hero/ability_cast', 'hero/hero_levelup',
+  'horde/horde_roar', 'horde/boss_roar', 'horde/beast_growl', 'horde/alien_screech', 'world/discovery',
+  'world/footstep_grass', 'world/footstep_stone',
+  'combat/tower_fire', 'combat/gate_close', 'combat/arrow_hit', 'hero/ability_cast', 'hero/ability_ready', 'hero/hero_levelup',
 ];
-const AMBIENCE = ['ambience/rain_porch_01', 'ambience/rain_porch_02', 'ambience/rain_chimney_01'];
+const AMBIENCE = ['ambience/rain_porch_01', 'ambience/rain_porch_02', 'ambience/rain_porch_03',
+  'ambience/rain_chimney_01', 'ambience/rain_chimney_02'];
 const VOICE = [
-  'voice/hero/melee_attack1', 'voice/hero/melee_attack2', 'voice/hero/melee_heavyattack1',
-  'voice/hero/melee_hit1', 'voice/hero/melee_hit2', 'voice/hero/melee_death1', 'voice/hero/melee_death2',
-  'voice/hero/melee_crit1', 'voice/hero/melee_defend1',
+  'voice/hero/melee_attack1', 'voice/hero/melee_attack2', 'voice/hero/melee_attack3',
+  'voice/hero/melee_heavyattack1', 'voice/hero/melee_heavyattack2',
+  'voice/hero/melee_hit1', 'voice/hero/melee_hit2', 'voice/hero/melee_hit3',
+  'voice/hero/melee_death1', 'voice/hero/melee_death2',
+  'voice/hero/melee_crit1', 'voice/hero/melee_crit2', 'voice/hero/melee_defend1',
   'voice/hero/cast/v1_fire', 'voice/hero/cast/v2_wind', 'voice/hero/cast/v3_curse',
-  'voice/hero/cast/v1_heal', 'voice/hero/cast/v2_ice',
+  'voice/hero/cast/v1_heal', 'voice/hero/cast/v2_heal', 'voice/hero/cast/v3_heal',
+  'voice/hero/cast/v1_ice', 'voice/hero/cast/v2_ice', 'voice/hero/cast/v3_ice',
+  'voice/hero/cast/v1_wind', 'voice/hero/cast/v2_wind', 'voice/hero/cast/v3_wind',
+  'voice/hero/cast/v1_curse', 'voice/hero/cast/v2_curse', 'voice/hero/cast/v3_curse',
+  'voice/hero/cast/v1_fire', 'voice/hero/cast/v2_fire', 'voice/hero/cast/v3_fire',
   'voice/hero/cast/v1_damaged1', 'voice/hero/cast/v2_damaged1', 'voice/hero/cast/v3_damaged1',
 ];
 

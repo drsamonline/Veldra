@@ -677,7 +677,7 @@ function stepBuildQueue(dt) {
     }
     const models = b.type === 'house' ? houseModels(b) : modelSetFor(b.type);
     if (models) placeBuildingMesh(b, builtModel(models, 0));
-    audio.play('build/build_complete', 0.45);
+    audio.play(b.type === 'gate' ? 'combat/gate_close' : 'build/build_complete', 0.45);
     sim.flowDirty = true;
   }
 }
@@ -802,6 +802,14 @@ function stepProduction(dt) {
     const mult = (ECON.tierOutput[b.tier] || 1) * outputMultiplier(b.type, m) * harvest * staffed;
     b.yield = harvest;
     drainNodes(b, dt);
+    if (b.type === 'farm') {
+      sim.harvestCd = (sim.harvestCd || 0) - dt;
+      if (sim.harvestCd <= 0) {
+        sim.harvestCd = 6;
+        audio.play('build/farm_harvest', 0.16, 0.95 + Math.random() * 0.1,
+          { x: b.cx * 2 - GRID.half, z: b.cz * 2 - GRID.half });
+      }
+    }
     const bio = sim.biome || MAP.biomes.temperate;
     for (const [res, rate] of Object.entries(z.output || {})) {
       let r = rate * mult;
@@ -1012,6 +1020,8 @@ function spawnWave() {
     budget -= u.cost;
     const p = edgePoint(edge);
     sim.enemies.push(makeEnemy(key, u, p.x, p.z));
+    if (key === 'beast' && Math.random() < 0.5) audio.play('horde/beast_growl', 0.35, 1, { x: p.x, z: p.z });
+    if (key === 'flier' && Math.random() < 0.5) audio.play('horde/alien_screech', 0.3, 1, { x: p.x, z: p.z });
   }
   if (HORDE.bossNight && n % HORDE.bossNight === 0) {
     const boss = HORDE.units.boss;
@@ -1270,6 +1280,9 @@ function stepCombat(dt) {
             s.boltCd = 0.55;
             spawnBolt(s.x, s.z, best.x, best.z, 0xe8d9a8);
             audio.play('combat/crossbow_fire', 0.22, 0.95 + Math.random() * 0.15, { x: s.x, z: s.z });
+            if (Math.random() < 0.5) {
+              audio.play('combat/arrow_hit', 0.18, 1, { x: best.x, z: best.z });
+            }
           }
         }
       }

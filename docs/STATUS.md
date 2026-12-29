@@ -541,6 +541,9 @@ Last updated: 3 December 2026.
 | 405 | Audit finding, fixed: a soldier in melee played its sword sound on **every tick** — with a dozen soldiers fighting that is two hundred buffer sources a second. It has its own 0.45 s cadence now, and the swing line is used as well as the hit | Done | `play/src/sim.js` | pushed |
 | 406 | Six more shipped sounds wired: a tree coming down, a rock and an ore seam being worked out, a wall taking a hit (throttled to 0.8 s), and the palette opening and closing | Done | `play/src/sim.js`, `play/src/main.js`, `play/src/world.js` | pushed |
 
+| 407 | Every audio file in the repository is now loaded and played — the last 22 were wired or added to a pool: the rest of the voice lines as random alternates, the shield block, an ability coming off cooldown, the growl of a beast and the screech of a flier, the palette hover, a farm's harvest, a trade on market day, a gate closing, an arrow finding its mark, and the hero's own footsteps (stone near a building, grass elsewhere) | Done | `play/src/hero.js`, `play/src/sim.js`, `play/src/events.js`, `play/src/main.js`, `play/src/world.js` | pushed |
+| 408 | A check holds the other direction too: every `.ogg` on disk is in a load list. Eighty files | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

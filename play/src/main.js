@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.22 · 2026-12-29';
+const BUILD = 'v0.8.23 · 2026-12-29';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -554,6 +554,7 @@ function buildPalette() {
       ? `${iconFor(key)}<span class="key">${z.key}</span><span class="zname">${z.label}</span><span class="zcost">${cost}</span>`
       : `${iconFor(key)}<span class="key">${z.key}</span><span class="zname">${z.label}</span><span class="zlock">${unlockText(key)}</span>`;
     btn.addEventListener('click', () => { if (zoneUnlocked(key)) selectZone(key); });
+    btn.addEventListener('pointerenter', () => audio.play('ui/ui_hover', 0.18));
     wrap.appendChild(btn);
   }
 }

@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { HERO, SITE_COUNT, GRID } from './config.js';
-import { blockedAt } from './sim.js';
+import { sim, blockedAt } from './sim.js';
 import { state, model, audio, terrainHeight, fitCharacter, ownMaterial, disposeObject } from './world.js';
 import { makeAnimator, clipRate } from './anim.js';
 import { spawnRing } from './fx.js';
@@ -131,7 +131,9 @@ export function stepHero(dt, enemies, soldiers) {
 
   // cooldowns and buffs
   for (const k of Object.keys(hero.cooldowns)) {
+    const was = hero.cooldowns[k];
     hero.cooldowns[k] = Math.max(0, hero.cooldowns[k] - dt);
+    if (was > 0 && hero.cooldowns[k] === 0) audio.play('hero/ability_ready', 0.3);
   }
   for (const k of Object.keys(hero.buffs)) {
     hero.buffs[k] = Math.max(0, hero.buffs[k] - dt);
@@ -172,6 +174,16 @@ export function stepHero(dt, enemies, soldiers) {
     hero.facing = Math.atan2(mx, mz);
     hero.moveTarget = null;
     hero.moving = true;
+    // a footstep on a slow cadence, stone near a building and grass elsewhere
+    hero.stepCd = (hero.stepCd || 0) - dt;
+    if (hero.stepCd <= 0) {
+      hero.stepCd = 0.34;
+      const paved = sim.buildings.some((b) => b.built
+        && Math.hypot((b.cx + b.w / 2) * 2 - GRID.half - hero.x,
+          (b.cz + b.h / 2) * 2 - GRID.half - hero.z) < Math.max(b.w, b.h) * 2 + 2);
+      audio.play(paved ? 'world/footstep_stone' : 'world/footstep_grass', 0.12,
+        0.95 + Math.random() * 0.1, { x: hero.x, z: hero.z });
+    }
     const lim = GRID.half - 3;
     hero.x = THREE.MathUtils.clamp(hero.x, -lim, lim);
     hero.z = THREE.MathUtils.clamp(hero.z, -lim, lim);
@@ -189,10 +201,10 @@ export function stepHero(dt, enemies, soldiers) {
     target.hp -= hero.damage * mult * dt;
     hero.attacking = 0.2;
     if (Math.random() < dt * 2.2) {
-      const line = hero.cls === 'bastion' && Math.random() < 0.35
-        ? 'voice/hero/melee_heavyattack1'
-        : (Math.random() < 0.5 ? 'voice/hero/melee_attack1' : 'voice/hero/melee_attack2');
-      audio.play(line, 0.18, 0.95 + Math.random() * 0.2);
+      const light = ['voice/hero/melee_attack1', 'voice/hero/melee_attack2', 'voice/hero/melee_attack3'];
+      const heavy = ['voice/hero/melee_heavyattack1', 'voice/hero/melee_heavyattack2'];
+      const pool = hero.cls === 'bastion' && Math.random() < 0.35 ? heavy : light;
+      audio.play(pool[Math.floor(Math.random() * pool.length)], 0.18, 0.95 + Math.random() * 0.2);
     }
   }
 
@@ -234,9 +246,17 @@ export function castAbility(index, enemies, soldiers, effects) {
   const near = enemies.filter((e) => Math.hypot(e.x - hero.x, e.z - hero.z) <= (ab.radius || ab.dash || 8));
   hero.cooldowns[ab.id] = ab.cooldown;
   audio.play('hero/ability_cast', 0.5);
-  const castLine = hero.cls === 'warden' && Math.random() < 0.4 ? 'voice/hero/cast/v2_ice'
-    : { warden: 'voice/hero/cast/v2_wind', bastion: 'voice/hero/cast/v3_curse', ember: 'voice/hero/cast/v1_fire' }[hero.cls];
-  if (ab.heal) audio.voice('voice/hero/cast/v1_heal', 0.45);
+  const castPool = {
+    warden: ['voice/hero/cast/v1_wind', 'voice/hero/cast/v2_wind', 'voice/hero/cast/v3_wind',
+      'voice/hero/cast/v1_ice', 'voice/hero/cast/v2_ice', 'voice/hero/cast/v3_ice'],
+    bastion: ['voice/hero/cast/v1_curse', 'voice/hero/cast/v2_curse', 'voice/hero/cast/v3_curse'],
+    ember: ['voice/hero/cast/v1_fire', 'voice/hero/cast/v2_fire', 'voice/hero/cast/v3_fire'],
+  }[hero.cls];
+  const castLine = castPool ? castPool[Math.floor(Math.random() * castPool.length)] : null;
+  if (ab.heal) {
+    const heals = ['voice/hero/cast/v1_heal', 'voice/hero/cast/v2_heal', 'voice/hero/cast/v3_heal'];
+    audio.voice(heals[Math.floor(Math.random() * heals.length)], 0.45);
+  }
   else if (castLine) audio.voice(castLine, 0.45);
 
   if (ab.damage && ab.targets) {
@@ -294,15 +314,22 @@ export function addXp(amount) {
 export function damageHero(amount) {
   if (!hero.alive) return;
   const blocking = hero.buffs.shield > 0;
+  if (blocking) audio.play('combat/shield_block', 0.3, 0.95 + Math.random() * 0.1, { x: hero.x, z: hero.z });
   if (blocking && Math.random() < 0.25) {
     audio.play('voice/hero/melee_defend1', 0.3, 0.95 + Math.random() * 0.1, { x: hero.x, z: hero.z });
   } else if (Math.random() < 0.12) {
     const hurt = { warden: 'voice/hero/cast/v2_damaged1', bastion: 'voice/hero/cast/v3_damaged1',
       ember: 'voice/hero/cast/v1_damaged1' }[hero.cls];
     if (hurt && Math.random() < 0.5) audio.voice(hurt, 0.3, { x: hero.x, z: hero.z });
-    else audio.voice(Math.random() < 0.5 ? 'voice/hero/melee_hit1' : 'voice/hero/melee_hit2', 0.32, { x: hero.x, z: hero.z });
+    else {
+      const hits = ['voice/hero/melee_hit1', 'voice/hero/melee_hit2', 'voice/hero/melee_hit3'];
+      audio.voice(hits[Math.floor(Math.random() * hits.length)], 0.32, { x: hero.x, z: hero.z });
+    }
   }
-  if (amount >= 12 && Math.random() < 0.4) audio.play('voice/hero/melee_crit1', 0.3, 1, { x: hero.x, z: hero.z });
+  if (amount >= 12 && Math.random() < 0.4) {
+    audio.play(Math.random() < 0.5 ? 'voice/hero/melee_crit1' : 'voice/hero/melee_crit2',
+      0.3, 1, { x: hero.x, z: hero.z });
+  }
   const block = blocking ? 0.6 : 0;
   const armour = hero.buffs.ward > 0 ? 0.2 : 0;
   hero.hp -= amount * (1 - block) * (1 - armour);

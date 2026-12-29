@@ -1027,6 +1027,23 @@ simMod.initSim({ seed: 211, biome: MAP.biomes.temperate });
   const missing = [...used].filter((n) => !loaded.has(n));
   check('every sound the game plays is a sound it loads', missing.length === 0,
     missing.join(', ') || `${used.size} names`);
+
+  // and the other way round: a file on disk that nothing loads is a file that
+  // cannot be heard
+  const { readdir } = await import('node:fs/promises');
+  const root = new URL('../play/assets/audio/', import.meta.url);
+  const oggs = [];
+  const walkOgg = async (rel) => {
+    for (const d of await readdir(new URL(rel, root), { withFileTypes: true })) {
+      const p = rel + d.name + (d.isDirectory() ? '/' : '');
+      if (d.isDirectory()) await walkOgg(p);
+      else if (d.name.endsWith('.ogg')) oggs.push((rel + d.name).slice(0, -4));
+    }
+  };
+  await walkOgg('');
+  const idle = oggs.filter((f) => !loaded.has(f) && !loaded.has(f.replace(/^sfx\//, '')));
+  check('every audio file on disk is loaded', idle.length === 0,
+    idle.slice(0, 4).join(', ') || `${oggs.length} files`);
 }
 
 // 39. a long run stays finite: eight days of dawns, waves, drafts and weather
