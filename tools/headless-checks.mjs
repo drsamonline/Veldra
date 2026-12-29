@@ -1168,7 +1168,28 @@ simMod.initSim({ seed: 231, biome: MAP.biomes.temperate });
   people.villagers.length = 0;
 }
 
-// 43. the dawn repair is smaller than the damage a night can do, and a hold is
+// 43. a demolished building does not come back from a save
+{
+  const save = await import('../play/src/save.js');
+  freshWorld();
+  simMod.initSim({ seed: 241, biome: MAP.biomes.temperate });
+  const a = simMod.sim;
+  a.resources = { wood: 999, stone: 999, gold: 999, food: 999, iron: 0 };
+  const t = a.townCentre;
+  simMod.placeAtCell('farm', t.cx + 10, t.cz + 10, 0);
+  const farm = a.buildings.find((b) => b.type === 'farm');
+  const gone = simMod.demolishBuilding(farm);
+  check('a building can be demolished', gone && !a.buildings.includes(farm));
+  check('the zone goes with its last building', !a.zones.some((z) => z.type === 'farm'), `${a.zones.length} zones`);
+  const data = save.serialize();
+  freshWorld();
+  simMod.initSim({ seed: 241, biome: MAP.biomes.temperate });
+  save.restore(data);
+  check('a demolished building does not come back from a save',
+    !simMod.sim.buildings.some((b) => b.type === 'farm'), `${simMod.sim.buildings.length} buildings`);
+}
+
+// 44. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

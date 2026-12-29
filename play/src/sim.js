@@ -653,6 +653,35 @@ export function placeAtCell(type, cx, cz, rot = 0) {
   return zone;
 }
 
+// Demolish one building: half its cost back, its cells freed, and its zone
+// dropped when the last building in it goes. A zone left behind is a building
+// that comes back the next time a save is restored.
+export function demolishBuilding(b) {
+  if (!b || b.type === 'centre') return false;
+  const z = ZONES[b.type] || ZONES.housing;
+  for (const [res, amt] of Object.entries(z.cost || {})) {
+    sim.resources[res] = Math.min(sim.storage[res] || 300, (sim.resources[res] || 0) + amt * 0.5);
+  }
+  if (b.mesh) { state.scene.remove(b.mesh); disposeObject(b.mesh); b.mesh = null; }
+  for (let zz = b.cz; zz < b.cz + b.h; zz++) {
+    for (let xx = b.cx; xx < b.cx + b.w; xx++) {
+      if (xx >= 0 && zz >= 0 && xx < N && zz < N) sim.blocked[zz * N + xx] = 0;
+    }
+  }
+  sim.buildings = sim.buildings.filter((x) => x !== b);
+  sim.queue = sim.queue.filter((x) => x !== b);
+  sim.pins = sim.pins.filter((x) => x !== b);
+  const zone = b.zone;
+  if (zone) {
+    zone.slots = zone.slots.filter((x) => x !== b);
+    if (zone.slots.length === 0) sim.zones = sim.zones.filter((zz) => zz !== zone);
+  }
+  sim.flowDirty = true;
+  message('Demolished', 'warn');
+  audio.play('build/build_start', 0.4);
+  return true;
+}
+
 // ---------------------------------------------------------------- economy
 
 export function builders() {

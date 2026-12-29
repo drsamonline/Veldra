@@ -28,7 +28,7 @@ import {
   sim, initSim, placeZone, placeAtCell, canPlace, updateSim, phaseLength,
   message, cellCentre, worldToCell, builders, setPhase, zoneDims, zoneUnlocked, unlockText, nextAgeCost,
   takeCard, canAdvanceAge, advanceAge, mods, setDifficulty, difficulty, season, isWinter, sight,
-  snapWall, freeSpotNear,
+  snapWall, freeSpotNear, demolishBuilding,
 } from './sim.js';
 import { hero, initHero, heroDef, castAbility, bindHeroKeys, setMouseWorld, moveHeroTo } from './hero.js';
 import { iconFor } from './icons.js';
@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.24 · 2026-12-29';
+const BUILD = 'v0.8.25 · 2026-12-29';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -137,23 +137,7 @@ function demolishAt(p) {
     const z0 = -GRID.half + b.cz * GRID.cellSize;
     return p.x >= x0 && p.x <= x0 + b.w * GRID.cellSize && p.z >= z0 && p.z <= z0 + b.h * GRID.cellSize;
   });
-  if (!hit) return false;
-  const z = ZONES[hit.type] || ZONES.housing;
-  for (const [res, amt] of Object.entries(z.cost)) {
-    sim.resources[res] = Math.min(sim.storage[res] || 300, (sim.resources[res] || 0) + amt * 0.5);
-  }
-  if (hit.mesh) { state.scene.remove(hit.mesh); disposeObject(hit.mesh); }
-  for (let zz = hit.cz; zz < hit.cz + hit.h; zz++) {
-    for (let xx = hit.cx; xx < hit.cx + hit.w; xx++) {
-      if (xx >= 0 && zz >= 0 && xx < GRID.cells && zz < GRID.cells) sim.blocked[zz * GRID.cells + xx] = 0;
-    }
-  }
-  sim.buildings = sim.buildings.filter((b) => b !== hit);
-  sim.queue = sim.queue.filter((b) => b !== hit);
-  sim.flowDirty = true;
-  message('Demolished', 'warn');
-  audio.play('build/build_start', 0.4);
-  return true;
+  return hit ? demolishBuilding(hit) : false;
 }
 
 function askMission(campaign, tier = 'normal') {

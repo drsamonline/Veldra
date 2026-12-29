@@ -546,6 +546,10 @@ Last updated: 3 December 2026.
 
 | 409 | Docs drift: the README claimed 25 glTF models and 240 trees, 70 rocks and 18 gold nodes. The game declares 136 models and scatters 150 trees, 55 rocks and 14 gold | Done | `README.md` | pushed |
 
+| 410 | Audit finding, fixed: demolishing a building left its zone in `sim.zones`, and a save replays the zones — so the next time that save was loaded the building was back, unbuilt and queued. Demolish now drops the zone with its last building | Done | `play/src/sim.js`, `play/src/main.js` | pushed |
+| 411 | The demolish logic moved from the interface into the simulation as `demolishBuilding(b)`, so the refund, the freed cells, the disposal and the zone are one state change and can be checked without a browser | Done | `play/src/sim.js` | pushed |
+| 412 | Three checks: a building can be demolished, its zone goes with the last building, and it does not come back from a save | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
