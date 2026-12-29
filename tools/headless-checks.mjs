@@ -1007,7 +1007,29 @@ simMod.initSim({ seed: 211, biome: MAP.biomes.temperate });
   }
 }
 
-// 38. the dawn repair is smaller than the damage a night can do, and a hold is
+// 38. every sound the game plays is a sound it loads
+{
+  const { readFile } = await import('node:fs/promises');
+  const w = await readFile(new URL('../play/src/world.js', import.meta.url), 'utf8');
+  const listOf = (name) => {
+    const m = w.match(new RegExp('const ' + name + ' = \\[([\\s\\S]*?)\\];'));
+    return new Set([...(m ? m[1] : '').matchAll(/'([^']+)'/g)].map((x) => x[1]));
+  };
+  const loaded = new Set([...listOf('SFX'), ...listOf('AMBIENCE'), ...listOf('VOICE'),
+    'music/town', 'music/night', 'music/battle', 'music/victory', 'music/defeat']);
+  const files = await Promise.all(['hero.js', 'sim.js', 'main.js', 'people.js', 'fx.js']
+    .map((f) => readFile(new URL(`../play/src/${f}`, import.meta.url), 'utf8')));
+  const used = new Set();
+  for (const src of files) {
+    for (const m of src.matchAll(/audio\.(?:play|voice)\('([^']+)'/g)) used.add(m[1]);
+    for (const m of src.matchAll(/'((?:voice|sfx|ui|time|build|combat|horde|world|hero|ambience)\/[^']+)'/g)) used.add(m[1]);
+  }
+  const missing = [...used].filter((n) => !loaded.has(n));
+  check('every sound the game plays is a sound it loads', missing.length === 0,
+    missing.join(', ') || `${used.size} names`);
+}
+
+// 39. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

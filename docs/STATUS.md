@@ -503,6 +503,10 @@ Last updated: 3 December 2026.
 | 380 | Audit check: a save comes back whole. Thirteen fields are written, scrambled, restored on a fresh run and compared — wood, stone, gold, population, happiness, age, wave, kills, day, season, weather, research and difficulty | Done | `tools/headless-checks.mjs` | pushed |
 | 381 | Two checks on the gate snap: a gate can be placed for the check (it unlocks after four standing walls, not four plots), and a wall beside it keeps its facing | Done | `tools/headless-checks.mjs` | pushed |
 
+| 382 | Audit finding, fixed: three sounds were played but never loaded, so they were silent — `hero/ability_cast`, `hero/hero_levelup` and `ui/age_advance`. The files were on disk the whole time; the load list simply never named them | Done | `play/src/world.js` | pushed |
+| 383 | Audit check: every sound the game plays is a sound it loads — the load lists, the audio files on disk and the names in the code are compared | Done | `tools/headless-checks.mjs` | pushed |
+| 384 | Audit finding, not changed: 38 audio files ship and are never loaded, 0.95 MB — spare voice lines, unused combat hits, hover and open clicks. They are a library, not a bug | Reported | — | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

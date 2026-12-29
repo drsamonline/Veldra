@@ -1059,12 +1059,13 @@ export function setDaylight(t) {
 // ---------------------------------------------------------------- audio
 
 const SFX = [
-  'ui/ui_click', 'ui/research_take', 'ui/upgrade_complete',
+  'ui/ui_click', 'ui/research_take', 'ui/upgrade_complete', 'ui/age_advance',
   'time/dawn_bell', 'time/dusk_horn', 'time/wave_warning',
   'build/build_start', 'build/build_complete', 'build/chop_wood',
   'build/coin', 'combat/sword_hit', 'combat/wall_break',
   'combat/crossbow_fire', 'combat/soldier_death',
   'horde/horde_roar', 'world/discovery',
+  'hero/ability_cast', 'hero/hero_levelup',
 ];
 const AMBIENCE = ['ambience/rain_porch_01', 'ambience/rain_porch_02', 'ambience/rain_chimney_01'];
 const VOICE = [
