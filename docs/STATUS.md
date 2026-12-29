@@ -538,6 +538,9 @@ Last updated: 3 December 2026.
 | 403 | The last nine loaded sounds that nothing played are wired: both melee attack lines, the class's own damaged line on a hit, a block line while the shield holds, a crit line on a heavy hit, the Bastion's heavy swing, the warden's ice cast line, and the coin on a trade | Done | `play/src/hero.js`, `play/src/events.js`, `play/src/world.js` | pushed |
 | 404 | Two damaged lines were on disk and not in the load list; they are loaded now | Done | `play/src/world.js` | pushed |
 
+| 405 | Audit finding, fixed: a soldier in melee played its sword sound on **every tick** — with a dozen soldiers fighting that is two hundred buffer sources a second. It has its own 0.45 s cadence now, and the swing line is used as well as the hit | Done | `play/src/sim.js` | pushed |
+| 406 | Six more shipped sounds wired: a tree coming down, a rock and an ore seam being worked out, a wall taking a hit (throttled to 0.8 s), and the palette opening and closing | Done | `play/src/sim.js`, `play/src/main.js`, `play/src/world.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

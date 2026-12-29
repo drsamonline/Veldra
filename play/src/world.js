@@ -1059,10 +1059,11 @@ export function setDaylight(t) {
 // ---------------------------------------------------------------- audio
 
 const SFX = [
-  'ui/ui_click', 'ui/research_take', 'ui/upgrade_complete', 'ui/age_advance',
+  'ui/ui_click', 'ui/ui_open', 'ui/ui_close', 'ui/research_take', 'ui/upgrade_complete', 'ui/age_advance',
   'time/dawn_bell', 'time/dusk_horn', 'time/wave_warning',
   'build/build_start', 'build/build_complete', 'build/chop_wood',
-  'build/coin', 'combat/sword_hit', 'combat/wall_break',
+  'build/coin', 'build/tree_fall', 'build/mine_ore', 'build/mine_stone',
+  'combat/sword_hit', 'combat/sword_swing', 'combat/wall_break', 'combat/wall_hit',
   'combat/crossbow_fire', 'combat/soldier_death',
   'horde/horde_roar', 'horde/boss_roar', 'world/discovery',
   'combat/tower_fire', 'hero/ability_cast', 'hero/hero_levelup',

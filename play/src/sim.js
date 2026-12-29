@@ -767,6 +767,9 @@ function drainNodes(b, dt) {
   }
   near.sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z));
   hideNode(near[0]);
+  if (kind === 'tree') audio.play('build/tree_fall', 0.3, 0.95 + Math.random() * 0.1, { x: near[0].x, z: near[0].z });
+  else if (kind === 'rock') audio.play('build/mine_stone', 0.25, 0.95 + Math.random() * 0.1, { x: near[0].x, z: near[0].z });
+  else audio.play('build/mine_ore', 0.25, 0.95 + Math.random() * 0.1, { x: near[0].x, z: near[0].z });
 }
 
 function stepProduction(dt) {
@@ -1142,6 +1145,11 @@ function stepCombat(dt) {
     }
     if (wall && !e.flying) {
       wall.hp -= e.damage * dt;
+      sim.wallCd = (sim.wallCd || 0) - dt;
+      if (sim.wallCd <= 0) {
+        sim.wallCd = 0.8;
+        audio.play('combat/wall_hit', 0.25, 0.95 + Math.random() * 0.1, { x: e.x, z: e.z });
+      }
       if (m.ashWard) e.hp -= m.ashWard * dt;
       if (wall.hp <= 0) {
         wall.built = false;
@@ -1244,7 +1252,16 @@ function stepCombat(dt) {
         * (ZONES.forge.soldierDamage || 0);
       const rally = (hero.buffs && hero.buffs.rally > 0 && Math.hypot(s.x - hero.x, s.z - hero.z) < 10) ? 1.3 : 1;
         best.hp -= s.damage * rally * forgeBonus * dt;
-        if (s.kind === 'soldier') audio.play('combat/sword_hit', 0.5, 0.9 + Math.random() * 0.3, { x: s.x, z: s.z });
+        // a sword sound on its own cadence: one per tick per soldier was two
+        // hundred buffer sources a second in a real fight
+        if (s.kind === 'soldier') {
+          s.swingCd = (s.swingCd || 0) - dt;
+          if (s.swingCd <= 0) {
+            s.swingCd = 0.45;
+            audio.play(Math.random() < 0.5 ? 'combat/sword_swing' : 'combat/sword_hit',
+              0.4, 0.9 + Math.random() * 0.3, { x: s.x, z: s.z });
+          }
+        }
         else {
           // an archer's shot is visible: a tracer leaves on a fixed cadence, so
           // the range reads as a range and not as damage from nowhere
