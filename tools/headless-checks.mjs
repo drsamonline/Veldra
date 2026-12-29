@@ -1097,7 +1097,17 @@ simMod.initSim({ seed: 221, biome: MAP.biomes.temperate, difficulty: 'normal' })
     `${unverified} entries marked UNVERIFIED`);
 }
 
-// 41. the dawn repair is smaller than the damage a night can do, and a hold is
+// 41. the version in package.json is the version on the build stamp
+{
+  const { readFile } = await import('node:fs/promises');
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const src = await readFile(new URL('../play/src/main.js', import.meta.url), 'utf8');
+  const stamp = (src.match(/const BUILD = 'v([0-9.]+)/) || [])[1];
+  check('package.json and the build stamp agree', stamp === pkg.version,
+    `package ${pkg.version}, stamp ${stamp}`);
+}
+
+// 42. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

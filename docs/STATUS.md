@@ -520,6 +520,9 @@ Last updated: 3 December 2026.
 | 392 | The ten effect sprites from the texture pack are recorded with their licence as UNVERIFIED, because no licence file accompanied that archive | Done | `ASSETS.json` | pushed |
 | 393 | `tools/assets_manifest.py` reads the files on disk and the entries already written, and either reports the difference or writes the missing entries. Three checks hold it: every binary has an entry, every entry points at a file, and the unverified licence stays marked | Done | `tools/assets_manifest.py`, `tools/headless-checks.mjs` | pushed |
 
+| 394 | Audit finding, fixed: the version had drifted three ways — the build stamp read v0.8.15, `package.json` said 0.8.1 and `package-lock.json` said 0.7.0. All three read 0.8.15, and a check fails if the package and the stamp disagree | Done | `package.json`, `package-lock.json`, `tools/headless-checks.mjs` | pushed |
+| 395 | The handoff named a literal build stamp that went stale with every commit; it now names where the stamp lives and says the package carries the same number | Done | `docs/HANDOFF.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
