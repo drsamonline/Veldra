@@ -550,6 +550,8 @@ Last updated: 3 December 2026.
 | 411 | The demolish logic moved from the interface into the simulation as `demolishBuilding(b)`, so the refund, the freed cells, the disposal and the zone are one state change and can be checked without a browser | Done | `play/src/sim.js` | pushed |
 | 412 | Three checks: a building can be demolished, its zone goes with the last building, and it does not come back from a save | Done | `tools/headless-checks.mjs` | pushed |
 
+| 413 | `docs/AUDIT.md` still listed "32 audio files ship and are never played" under remaining work; every file is loaded and played now | Done | `docs/AUDIT.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
