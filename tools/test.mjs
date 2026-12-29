@@ -1275,6 +1275,18 @@ async function main() {
 
     check('no missing assets', missing.length === 0, missing.slice(0, 3).join(', '));
 
+  // the clock carries the size of the coming night, so the dusk message is not
+  // the only place a player can read it
+  {
+    await page.evaluate(() => {
+      const s = window.__veldra.sim;
+      s.phase = 'dusk'; s.phaseTime = 0; s.incoming = 60;
+    });
+    await new Promise((r) => setTimeout(r, 250));
+    const dayText = await page.evaluate(() => document.getElementById('day').textContent);
+    check('the clock shows the size of the coming night', /coming/.test(dayText), dayText);
+  }
+
   // The rest of the suite boots with ?free=1, so the mission picker — the first
   // screen a player sees — was never loaded by a check. The same page is sent
   // there: a second WebGL page beside this one runs the runner out of memory and
