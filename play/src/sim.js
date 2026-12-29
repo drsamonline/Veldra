@@ -752,6 +752,14 @@ function drainNodes(b, dt) {
   if (b.drain < per) return;
   b.drain = 0;
   const p = cellCentre(b.cx + b.w / 2 - 0.5, b.cz + b.h / 2 - 0.5);
+  // one chop at a time, however many lumber camps are working
+  if (kind === 'tree') {
+    sim.chopCd = (sim.chopCd || 0) - dt;
+    if (sim.chopCd <= 0) {
+      sim.chopCd = 1.4;
+      audio.play('build/chop_wood', 0.18, 0.95 + Math.random() * 0.12, { x: p.x, z: p.z });
+    }
+  }
   const near = nodesNear(p.x, p.z, HARVEST.radius, kind);
   if (!near.length) {
     if (!b.drySaid) {
@@ -997,6 +1005,7 @@ function spawnWave() {
     const boss = HORDE.units.boss;
     const p = edgePoint(edge);
     sim.enemies.push(makeEnemy('boss', boss, p.x, p.z));
+    audio.play('horde/boss_roar', 0.8);
     message(`Night ${n}: something leads them`, 'bad');
   }
   message(`Night ${n}: the horde comes`, 'bad');
@@ -1234,6 +1243,7 @@ function stepCombat(dt) {
           if (s.boltCd <= 0) {
             s.boltCd = 0.55;
             spawnBolt(s.x, s.z, best.x, best.z, 0xe8d9a8);
+            audio.play('combat/crossbow_fire', 0.22, 0.95 + Math.random() * 0.15, { x: s.x, z: s.z });
           }
         }
       }
@@ -1267,6 +1277,7 @@ function stepCombat(dt) {
       if (t.boltCd <= 0) {
         t.boltCd = 0.9;
         spawnBolt(tp.x, tp.z, target.x, target.z, 0xa8c8e0, 0.3);
+        audio.play('combat/tower_fire', 0.3, 0.95 + Math.random() * 0.1, { x: tp.x, z: tp.z });
       }
     }
   }
@@ -1293,6 +1304,7 @@ function stepCombat(dt) {
       s.dead = true;
       if (s.mesh) sim.corpses.push({ mesh: s.mesh, t: 0, fall: 0.9 });
       sim.population = Math.max(1, sim.population - 1);
+      audio.play('combat/soldier_death', 0.4, 0.95 + Math.random() * 0.15, { x: s.x, z: s.z });
     }
   }
 

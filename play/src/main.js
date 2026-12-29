@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.11 · 2026-12-29';
+const BUILD = 'v0.8.12 · 2026-12-29';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -614,6 +614,7 @@ function placeZoneAt(type, worldX, worldZ, rot) {
 
 function selectZone(key) {
   selectedZone = selectedZone === key ? null : key;
+  audio.play('ui/ui_click', 0.45);
   // a building that does not turn starts square
   if (!selectedZone || !ZONES[selectedZone] || !ZONES[selectedZone].rotatable) brushRot = 0;
   document.querySelectorAll('.zone-btn').forEach((b) => {

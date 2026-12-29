@@ -507,6 +507,8 @@ Last updated: 3 December 2026.
 | 383 | Audit check: every sound the game plays is a sound it loads — the load lists, the audio files on disk and the names in the code are compared | Done | `tools/headless-checks.mjs` | pushed |
 | 384 | Audit finding, not changed: 38 audio files ship and are never loaded, 0.95 MB — spare voice lines, unused combat hits, hover and open clicks. They are a library, not a bug | Reported | — | pushed |
 
+| 385 | Six shipped sounds that nothing played are wired to their moments: an archer's crossbow, a tower bolt, a soldier falling, the boss of a fifth night, a tree coming down (one chop a second however many lumber camps work) and the palette click. The load list gained the two that were not on it | Done | `play/src/sim.js`, `play/src/main.js`, `play/src/world.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

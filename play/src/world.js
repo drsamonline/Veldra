@@ -1064,8 +1064,8 @@ const SFX = [
   'build/build_start', 'build/build_complete', 'build/chop_wood',
   'build/coin', 'combat/sword_hit', 'combat/wall_break',
   'combat/crossbow_fire', 'combat/soldier_death',
-  'horde/horde_roar', 'world/discovery',
-  'hero/ability_cast', 'hero/hero_levelup',
+  'horde/horde_roar', 'horde/boss_roar', 'world/discovery',
+  'combat/tower_fire', 'hero/ability_cast', 'hero/hero_levelup',
 ];
 const AMBIENCE = ['ambience/rain_porch_01', 'ambience/rain_porch_02', 'ambience/rain_chimney_01'];
 const VOICE = [
