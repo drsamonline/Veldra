@@ -566,13 +566,12 @@ Last updated: 3 December 2026.
 | 422 | Audit finding, fixed: an age advance was paid for up front and lost on reload — the resources were spent, `advancing` was not saved, and the age never came. The advance clock and the tribute that a bargain sets are saved and restored | Done | `play/src/save.js` | pushed |
 | 423 | Two checks: an age advance in progress survives a save, and the age it was advancing to arrives | Done | `tools/headless-checks.mjs` | pushed |
 
-## Open
-
-| Item | State | Blocking what |
-
 | 424 | Audit finding, fixed: a dawn with every research card taken froze the run — the draft paused the clock, drew nothing, and the panel never opened. With nothing to choose the clock keeps running, and the town is told once | Done | `play/src/sim.js` | pushed |
 | 425 | Two checks: an empty draft does not pause the run, and the clock still moves on | Done | `tools/headless-checks.mjs` | pushed |
 
+## Open
+
+| Item | State | Blocking what |
 |---|---|---|
 | Cloud saves, server functions, telemetry | **Blocked by decision.** Browser storage plus file export only | Nothing |
 | Port, TowerHouse, WallTowers | Fourteen models exist unused. Port needs water the maps do not have | Variety |
