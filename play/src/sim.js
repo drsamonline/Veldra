@@ -1492,8 +1492,15 @@ export function setPhase(p) {
       return;
     }
     drawCards();
-    sim.awaitingDraft = true;
-    sim.running = false;
+    // Every card has been taken: there is nothing to choose, and pausing for an
+    // empty draft leaves the run with no way on.
+    if (sim.cards.length) {
+      sim.awaitingDraft = true;
+      sim.running = false;
+    } else if (!sim.researchFullSaid) {
+      sim.researchFullSaid = true;
+      message('Every line of research is done', 'good');
+    }
     if (sim.onDawn) sim.onDawn();
   }
   if (p === 'dusk') {

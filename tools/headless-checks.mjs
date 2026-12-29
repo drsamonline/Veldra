@@ -1285,7 +1285,25 @@ simMod.initSim({ seed: 231, biome: MAP.biomes.temperate });
   check('the age it was advancing to arrives', simMod.sim.age === 2, `age ${simMod.sim.age}`);
 }
 
-// 48. the dawn repair is smaller than the damage a night can do, and a hold is
+// 48. a dawn with every research taken does not stop the run
+freshWorld();
+simMod.initSim({ seed: 291, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const { RESEARCH } = await import('../play/src/config.js');
+  sim.research = RESEARCH.map((r) => r.id);
+  sim.resources = { wood: 9000, stone: 9000, gold: 9000, food: 9000, iron: 0 };
+  sim.population = 30;
+  sim.phase = 'night'; sim.phaseTime = 1e6;
+  for (let i = 0; i < 20 * 10; i++) simMod.updateSim(1 / 20);
+  check('an empty draft does not pause the run',
+    sim.running === true && sim.awaitingDraft === false,
+    `running ${sim.running}, awaitingDraft ${sim.awaitingDraft}, cards ${sim.cards.length}`);
+  for (let i = 0; i < 20 * 20; i++) simMod.updateSim(1 / 20);
+  check('the clock still moves on', sim.phase !== 'dawn', `phase ${sim.phase}`);
+}
+
+// 49. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',
