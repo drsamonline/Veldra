@@ -1029,7 +1029,43 @@ simMod.initSim({ seed: 211, biome: MAP.biomes.temperate });
     missing.join(', ') || `${used.size} names`);
 }
 
-// 39. the dawn repair is smaller than the damage a night can do, and a hold is
+// 39. a long run stays finite: eight days of dawns, waves, drafts and weather
+freshWorld();
+simMod.initSim({ seed: 221, biome: MAP.biomes.temperate, difficulty: 'normal' });
+{
+  const sim = simMod.sim;
+  sim.resources.wood = 4000; sim.resources.stone = 4000; sim.resources.gold = 4000; sim.resources.food = 4000;
+  sim.population = 30;
+  const t = sim.townCentre;
+  for (const [type, dx, dz] of [['lumber', 10, 10], ['farm', 16, 10], ['house', 22, 10], ['barracks', 10, 18], ['tower', 16, 18]]) {
+    simMod.placeAtCell(type, t.cx + dx, t.cz + dz, 0);
+  }
+  for (const b of sim.buildings) { b.built = true; b.progress = 1; }
+  let bad = null;
+  let ticks = 0;
+  for (let i = 0; i < 20 * 240 * 5 && !bad; i++) {
+    if (sim.awaitingDraft) {
+      const card = (sim.cards || [])[0];
+      if (card) simMod.takeCard(card.id || card); else { sim.awaitingDraft = false; sim.running = true; }
+    }
+    if (sim.event) { sim.event = null; sim.running = true; }
+    if (sim.townCentre) sim.townCentre.hp = sim.townCentre.maxHp;
+    if (sim.population < 20) sim.population = 20;
+    simMod.updateSim(1 / 20);
+    ticks += 1;
+    for (const k of ['wood', 'stone', 'gold', 'food', 'iron']) {
+      if (!Number.isFinite(sim.resources[k])) { bad = `${k} = ${sim.resources[k]} at day ${sim.dayNumber}`; break; }
+    }
+    if (!bad && (!Number.isFinite(sim.population) || sim.population < 1)) bad = `population ${sim.population}`;
+    if (!bad) for (const e of sim.enemies) {
+      if (!Number.isFinite(e.x) || !Number.isFinite(e.z)) { bad = `enemy at ${e.x},${e.z}`; break; }
+    }
+  }
+  check('five days of simulation stay finite', bad === null, bad || `${ticks} ticks, day ${sim.dayNumber}`);
+  check('the day counter moves', sim.dayNumber > 3, `day ${sim.dayNumber}`);
+}
+
+// 40. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

@@ -509,6 +509,9 @@ Last updated: 3 December 2026.
 
 | 385 | Six shipped sounds that nothing played are wired to their moments: an archer's crossbow, a tower bolt, a soldier falling, the boss of a fifth night, a tree coming down (one chop a second however many lumber camps work) and the palette click. The load list gained the two that were not on it | Done | `play/src/sim.js`, `play/src/main.js`, `play/src/world.js` | pushed |
 
+| 386 | Audit check: a long run stays finite. Five in-game days — 24,000 ticks of dawns, waves, drafts, weather and the economy — with the town kept standing so the run does not end early, and every resource, the population and every enemy position checked for a non-finite number each tick | Done | `tools/headless-checks.mjs` | pushed |
+| 387 | Audited and clean: every DOM id the code asks for exists in the page, and the resource bar it fills is built from a template; no missing element | Verified | — | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
