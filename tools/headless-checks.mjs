@@ -949,7 +949,65 @@ simMod.initSim({ seed: 191, biome: MAP.biomes.temperate });
   check('the clone is marked as the unit\'s own', owned.userData.owned === true);
 }
 
-// 36. the dawn repair is smaller than the damage a night can do, and a hold is
+// 36. a save survives the round trip: every field written comes back
+{
+  const save = await import('../play/src/save.js');
+  freshWorld();
+  simMod.initSim({ seed: 201, biome: MAP.biomes.temperate });
+  const a = simMod.sim;
+  a.resources.wood = 321; a.resources.stone = 222; a.resources.gold = 111;
+  a.population = 17; a.happiness = 63; a.age = 2; a.waveNumber = 4; a.kills = 23;
+  a.dayNumber = 5; a.season = 2; a.weather = 'rain';
+  a.research = ['logging'];
+  simMod.setDifficulty('hard');
+  const data = save.serialize();
+
+  freshWorld();
+  simMod.initSim({ seed: 201, biome: MAP.biomes.temperate });
+  const b = simMod.sim;
+  save.restore(data);
+
+  const got = {
+    wood: b.resources.wood, stone: b.resources.stone, gold: b.resources.gold,
+    pop: b.population, happy: b.happiness, age: b.age, wave: b.waveNumber,
+    kills: b.kills, day: b.dayNumber, season: b.season, weather: b.weather,
+    research: b.research.join(','), difficulty: b.difficulty,
+  };
+  const want = {
+    wood: 321, stone: 222, gold: 111, pop: 17, happy: 63, age: 2, wave: 4,
+    kills: 23, day: 5, season: 2, weather: 'rain', research: 'logging', difficulty: 'hard',
+  };
+  const off = Object.keys(want).filter((k) => got[k] !== want[k]);
+  check('a save comes back whole', off.length === 0,
+    off.map((k) => `${k}: ${got[k]} for ${want[k]}`).join(', ') || `${Object.keys(want).length} fields`);
+}
+
+// 37. a wall beside a square gate keeps the facing the player chose
+freshWorld();
+simMod.initSim({ seed: 211, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const t = sim.townCentre;
+  sim.resources.stone = 3000; sim.resources.wood = 3000; sim.population = 40; sim.dayNumber = 5;
+  // the gate unlocks after four walls, and the rule counts walls that stand
+  for (let i = 0; i < 4; i++) simMod.placeAtCell('wall', t.cx + 12 + i * 3, t.cz + 12, 0);
+  for (const b of sim.buildings) if (b.type === 'wall') { b.built = true; b.progress = 1; }
+  let gate = null;
+  for (let dx = 10; dx <= 34 && !gate; dx += 2) {
+    for (let dz = 16; dz <= 34 && !gate; dz += 2) {
+      if (simMod.placeAtCell('gate', t.cx + dx, t.cz + dz, 0)) gate = sim.buildings.filter((b) => b.type === 'gate').pop();
+    }
+  }
+  check('a gate can be placed for the check', !!gate, gate ? `${gate.cx},${gate.cz}` : 'none placed');
+  if (gate) {
+    const zRot = simMod.snapWall('wall', gate.cx + gate.w, gate.cz, 0).rot;
+    const xRot = simMod.snapWall('wall', gate.cx + gate.w, gate.cz, 1).rot;
+    check('a wall beside a square gate keeps its facing',
+      zRot === 0 && xRot === 1, `asked 0 got ${zRot}, asked 1 got ${xRot}`);
+  }
+}
+
+// 38. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',

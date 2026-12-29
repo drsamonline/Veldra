@@ -462,8 +462,9 @@ export function snapWall(type, cx, cz, rot) {
 
   // The plot is [1, 2] at rot 0, which is long in Z, so a wall running along X
   // is the odd rotation. Take the neighbour's long axis and pick the rotation
-  // that draws the same one.
-  const alongX = best.w >= best.h;
+  // that draws the same one. A square neighbour — a gate — has no long axis, so
+  // the wall keeps the facing the player chose.
+  const alongX = best.w > best.h ? true : best.h > best.w ? false : rot % 2 === 1;
   const axis = alongX ? 0 : 1;
   const nrot = alongX ? 1 : 0;
   const [w, h] = zoneDims(type, nrot);

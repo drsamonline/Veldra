@@ -499,6 +499,10 @@ Last updated: 3 December 2026.
 | 377 | The green plot now shows the wall where it will land, snap included: the ghost and the click read one function, `spotFor`, so the rectangle on the ground is the placement rather than a suggestion. Before this the plot followed the pointer and the wall jumped to the neighbour's line on the click | Done | `play/src/main.js` | pushed |
 | 378 | Audited and clean: a restart reloads the page, so no listener is ever bound twice; `snapWall` reads the building list on pointer move, which is tens of entries | Verified | — | pushed |
 
+| 379 | Audit finding, fixed: a wall placed beside a square gate picked a facing at random, because a gate has no long axis to copy. A wall beside a gate now keeps the facing the player chose | Done | `play/src/sim.js` | pushed |
+| 380 | Audit check: a save comes back whole. Thirteen fields are written, scrambled, restored on a fresh run and compared — wood, stone, gold, population, happiness, age, wave, kills, day, season, weather, research and difficulty | Done | `tools/headless-checks.mjs` | pushed |
+| 381 | Two checks on the gate snap: a gate can be placed for the check (it unlocks after four standing walls, not four plots), and a wall beside it keeps its facing | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
