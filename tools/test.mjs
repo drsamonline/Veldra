@@ -1287,6 +1287,39 @@ async function main() {
     check('the clock shows the size of the coming night', /coming/.test(dayText), dayText);
   }
 
+  // A resumed save has its own boot path, and it once left the zoom, rotate and
+  // mute buttons unbound. The save is injected for one navigation only, so the
+  // mission-picker check below still opens with an empty store.
+  {
+    const saveJson = await page.evaluate(async () => {
+      const sv = await import('./src/save.js');
+      return JSON.stringify(sv.serialize());
+    });
+    await page.evaluateOnNewDocument((s) => {
+      try {
+        if (!sessionStorage.getItem('veldra-test-save')) {
+          sessionStorage.setItem('veldra-test-save', '1');
+          localStorage.setItem('veldra.save.v1', s);
+        }
+      } catch { /* storage blocked */ }
+    }, saveJson);
+    await page.goto(`http://127.0.0.1:${port}/play/?free=1`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.waitForFunction(
+      () => document.getElementById('resume') && document.getElementById('resume').classList.contains('shown'),
+      { timeout: 60000 },
+    ).catch(() => {});
+    await page.evaluate(() => document.getElementById('resume-continue').click());
+    await page.waitForFunction(() => !!window.__veldra, { timeout: 90000 });
+    const zoom = await page.evaluate(async () => {
+      const before = window.__veldra.state.cameraDistance;
+      document.getElementById('zoom-in').click();
+      await new Promise((r) => setTimeout(r, 120));
+      return { before, after: window.__veldra.state.cameraDistance };
+    });
+    check('a resumed run binds the zoom button', zoom.before !== zoom.after, `${zoom.before} to ${zoom.after}`);
+    check('a resumed run exposes the brush rotation', await page.evaluate(() => typeof window.__veldra.getBrushRot === 'function'));
+  }
+
   // The rest of the suite boots with ?free=1, so the mission picker — the first
   // screen a player sees — was never loaded by a check. The same page is sent
   // there: a second WebGL page beside this one runs the runner out of memory and

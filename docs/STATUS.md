@@ -571,6 +571,9 @@ Last updated: 3 December 2026.
 
 | 426 | Audit check: random play does not break the run — six thousand steps of zones placed and demolished, cards taken, events answered and the difficulty switched, with every resource, the population and every building's hit points checked each step | Done | `tools/headless-checks.mjs` | pushed |
 
+| 427 | Audit finding, fixed: a run resumed from a save had the mute, rotate, zoom and brush-rotate buttons unbound — the resume boot path called fewer binders than a new run. Both paths now bind the same set, and the test hook is the same on both | Done | `play/src/main.js` | pushed |
+| 428 | The browser suite runs in the sandbox again (Chromium is installed), so the resume path could be checked for the first time: a save is injected for one navigation, resumed, and the zoom button must move the camera | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.32 · 2026-12-30';
+const BUILD = 'v0.8.33 · 2026-12-30';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -229,7 +229,8 @@ async function startFromSave(canvas, data) {
     takeCard, canAdvanceAge, advanceAge, mods, setSpeed, hero, zoneUnlocked, unlockText, castAbility,
     resolveEvent, eventDef,
     setRendering: (v) => { rendering = v; },
-    setSimLoop: (v) => { simLoop = v; } };
+    setSimLoop: (v) => { simLoop = v; },
+    getBrushRot: () => brushRot };
 
   buildPalette();
   makeGhost();
@@ -237,6 +238,8 @@ async function startFromSave(canvas, data) {
   bindSpeedButtons();
   bindUiToggle();
   bindSaveButton();
+  bindMuteButton();
+  bindRotateButtons();
   sim.onDawn = () => { writeSave(); };
 
   if (hero.cls) {
