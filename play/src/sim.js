@@ -9,6 +9,7 @@ import { state, model, audio, setDaylight, terrainHeight, makeRng, fitCharacter,
 import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './hero.js';
 import { checkObjective, actFor } from './missions.js';
 import { rollEvent, openEvent } from './events.js';
+import { computeFlow } from './flow.js';
 import { people, initPeople, stepPeople, seedPeople } from './people.js';
 import { makeAnimator, clipRate } from './anim.js';
 import { spawnRing, spawnBurst, spawnBolt, stepFx } from './fx.js';
@@ -1010,29 +1011,9 @@ function onSiteTaken(kind, x, z) {
 
 function flowField() {
   if (!sim.flowDirty && sim.flow) return sim.flow;
-  const flow = new Int32Array(N * N).fill(-1);
-  const t = sim.townCentre;
-  const start = cellIndex(t.cx + Math.floor(t.w / 2), t.cz + Math.floor(t.h / 2));
-  const q = [start];
-  flow[start] = 0;
-  let head = 0;
-  while (head < q.length) {
-    const cur = q[head++];
-    const cx = cur % N, cz = (cur - cx) / N;
-    const d = flow[cur];
-    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = cx + dx, nz = cz + dz;
-      if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
-      const ni = cellIndex(nx, nz);
-      if (flow[ni] !== -1) continue;
-      if (sim.blocked[ni]) continue;
-      flow[ni] = d + 1;
-      q.push(ni);
-    }
-  }
-  sim.flow = flow;
+  sim.flow = computeFlow(sim, N);
   sim.flowDirty = false;
-  return flow;
+  return sim.flow;
 }
 
 function spawnWave() {

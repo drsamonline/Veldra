@@ -576,6 +576,10 @@ Last updated: 3 December 2026.
 
 | 429 | The resume check also asserts no console error, and every interactive element in the page is confirmed to have a handler | Done | `tools/test.mjs` | pushed |
 
+| 430 | Audit finding, fixed: the flow field was empty on every map — the breadth-first search started on the centre's own cell, which is blocked, so it could not leave it. Every enemy read -1 and walked straight at the centre; no pathing ever happened. The search now starts on the ring around the centre footprint | Done | `play/src/flow.js` | pushed |
+| 431 | The flow field moved out of the simulation into `play/src/flow.js` as a pure read of the map, the first cut of the `sim.js` split | Done | `play/src/flow.js`, `play/src/sim.js` | pushed |
+| 432 | Four checks on the field: zero at the centre, one step out at the ring, no distance on a blocked cell, and the field reaches the far side of the map. All three campaign tiers still win 15 of 15 | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

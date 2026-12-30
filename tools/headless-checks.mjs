@@ -1348,7 +1348,34 @@ simMod.initSim({ seed: 301, biome: MAP.biomes.temperate });
   check('random play does not break the run', bad === null, bad || `day ${sim.dayNumber}, ${sim.buildings.length} buildings`);
 }
 
-// 50. the dawn repair is smaller than the damage a night can do, and a hold is
+// 50. the flow field: zero at the centre, one step out is one, a blocked cell is -1
+freshWorld();
+simMod.initSim({ seed: 311, biome: MAP.biomes.temperate });
+{
+  const { computeFlow } = await import('../play/src/flow.js');
+  const { GRID } = await import('../play/src/config.js');
+  const sim = simMod.sim;
+  const N = GRID.cells;
+  const flow = computeFlow(sim, N);
+  const t = sim.townCentre;
+  const start = (t.cz + Math.floor(t.h / 2)) * N + (t.cx + Math.floor(t.w / 2));
+  check('the flow field is zero at the centre', flow[start] === 0, `${flow[start]}`);
+  let one = 0;
+  for (let i = 0; i < flow.length; i++) if (flow[i] === 1) one += 1;
+  check('the ring around the centre is one step out', one > 0, `${one} cells at 1`);
+  // the centre's own cell is the target and stays at zero; every other blocked
+  // cell must have no distance at all
+  let blockedBad = 0;
+  for (let i = 0; i < flow.length; i++) {
+    if (i !== start && sim.blocked[i] && flow[i] !== -1) blockedBad += 1;
+  }
+  check('no blocked cell carries a distance', blockedBad === 0, `${blockedBad} blocked cells with a value`);
+  let far = 0;
+  for (let i = 0; i < flow.length; i++) if (flow[i] > far) far = flow[i];
+  check('the field reaches the far side of the map', far > N / 2, `max ${far}`);
+}
+
+// 51. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',
