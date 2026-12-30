@@ -26,7 +26,6 @@ export const hero = {
 const keys = new Set();
 let mouseWorld = { x: 0, z: 0 };
 
-export function heroKeys() { return keys; }
 export function setMouseWorld(p) { if (p) mouseWorld = p; }
 
 // The movement a key asks for, relative to the camera. W is up the screen, which
@@ -102,11 +101,6 @@ export function initHero(classId, spawn) {
 
 export function heroDef() {
   return hero.cls ? HERO.classes[hero.cls] : null;
-}
-
-export function heroAbilities() {
-  const d = heroDef();
-  return d ? d.abilities : [];
 }
 
 // ---------------------------------------------------------------- movement

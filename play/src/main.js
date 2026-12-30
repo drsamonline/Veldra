@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.36 · 2026-12-30';
+const BUILD = 'v0.8.37 · 2026-12-30';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -704,8 +704,8 @@ function bindInput(canvas) {
     }
     if (action.id === 'turn-left') { rotateBy(-Math.PI / 8); return; }
     if (action.id === 'turn-right') { rotateBy(Math.PI / 8); return; }
-    if (action.id === 'slower') { setSpeed(Math.max(1, sim.speed - 1)); return; }
-    if (action.id === 'faster') { setSpeed(Math.min(3, sim.speed + 1)); }
+    if (action.id === 'slower') { setSpeed(Math.max(CLOCK.speeds[0], sim.speed - 1)); return; }
+    if (action.id === 'faster') { setSpeed(Math.min(CLOCK.speeds[CLOCK.speeds.length - 1], sim.speed + 1)); }
   });
 }
 

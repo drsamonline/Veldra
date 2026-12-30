@@ -583,6 +583,9 @@ Last updated: 3 December 2026.
 | 433 | Audit finding, fixed: `CLOCK.nightSpeedCap` (2) was defined and never read, so the night ran at 3x like the day. The night is now held to the cap in the simulation step, and the speed button lit is the speed in force | Done | `play/src/sim.js`, `play/src/main.js` | pushed |
 | 434 | Four checks: the day runs at the speed asked for, the night is held to the cap, and in the browser the lit button is 2 at night and 3 by day | Done | `tools/headless-checks.mjs`, `tools/test.mjs` | pushed |
 
+| 435 | Dead code: `heroKeys()` and `heroAbilities()` were exported and called from nowhere — the interface reads `heroDef().abilities` directly. Removed | Done | `play/src/hero.js` | pushed |
+| 436 | `CLOCK.speeds` was never read: the faster and slower actions capped at a literal 3 and 1. They read the list now | Done | `play/src/main.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
