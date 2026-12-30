@@ -1505,7 +1505,10 @@ export function setPhase(p) {
 
 export function updateSim(dt) {
   if (!sim.running || sim.gameOver) return;
-  const scaled = dt * (sim.paused ? 0 : sim.speed);
+  // Combat stops being readable above the cap, so the night runs slower than
+  // the player asked for.
+  const cap = sim.phase === 'night' ? CLOCK.nightSpeedCap : Infinity;
+  const scaled = dt * (sim.paused ? 0 : Math.min(sim.speed, cap));
   sim.phaseTime += scaled;
 
   const len = phaseLength(sim.phase);

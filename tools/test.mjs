@@ -1287,6 +1287,27 @@ async function main() {
     check('the clock shows the size of the coming night', /coming/.test(dayText), dayText);
   }
 
+  // the night is held to the speed cap, and the button lit says which speed is
+  // in force
+  {
+    const lit = await page.evaluate(async () => {
+      const V = window.__veldra;
+      V.setSpeed(3);
+      V.sim.phase = 'night'; V.sim.phaseTime = 0; V.sim.waveSpawnedThisNight = true;
+      await new Promise((r) => setTimeout(r, 250));
+      const active = [...document.querySelectorAll('.spd[data-speed]')].filter((b) => b.classList.contains('active'))
+        .map((b) => Number(b.dataset.speed));
+      V.sim.phase = 'day'; V.sim.phaseTime = 0;
+      await new Promise((r) => setTimeout(r, 250));
+      const day = [...document.querySelectorAll('.spd[data-speed]')].filter((b) => b.classList.contains('active'))
+        .map((b) => Number(b.dataset.speed));
+      V.setSpeed(1);
+      return { active, day };
+    });
+    check('at night the speed button lit is the capped speed', lit.active.join() === '2', `lit ${lit.active.join() || 'none'}`);
+    check('by day the speed asked for is the one lit', lit.day.join() === '3', `lit ${lit.day.join() || 'none'}`);
+  }
+
   // A resumed save has its own boot path, and it once left the zoom, rotate and
   // mute buttons unbound. The save is injected for one navigation only, so the
   // mission-picker check below still opens with an empty store.

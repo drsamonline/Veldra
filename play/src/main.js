@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.35 · 2026-12-30';
+const BUILD = 'v0.8.36 · 2026-12-30';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -811,6 +811,11 @@ function updateHud(dt) {
     ? ` · ~${Math.ceil(sim.incoming / 6)} coming` : '';
   el('day').textContent = `Day ${sim.dayNumber} · ${season().name}${coming}`;
   el('phase').textContent = `${sim.phase.toUpperCase()}${sim.weather === 'rain' ? ' · RAIN' : ''}`;
+  // The night is held to the speed cap, so the button lit is the speed in force
+  const inForce = Math.min(sim.speed, sim.phase === 'night' ? CLOCK.nightSpeedCap : Infinity);
+  document.querySelectorAll('.spd[data-speed]').forEach((b) => {
+    b.classList.toggle('active', !sim.paused && Number(b.dataset.speed) === inForce);
+  });
 
   const pending = sim.queue.filter((b) => !b.built);
   const q = el('queue');

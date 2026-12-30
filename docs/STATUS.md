@@ -580,6 +580,9 @@ Last updated: 3 December 2026.
 | 431 | The flow field moved out of the simulation into `play/src/flow.js` as a pure read of the map, the first cut of the `sim.js` split | Done | `play/src/flow.js`, `play/src/sim.js` | pushed |
 | 432 | Four checks on the field: zero at the centre, one step out at the ring, no distance on a blocked cell, and the field reaches the far side of the map. All three campaign tiers still win 15 of 15 | Done | `tools/headless-checks.mjs` | pushed |
 
+| 433 | Audit finding, fixed: `CLOCK.nightSpeedCap` (2) was defined and never read, so the night ran at 3x like the day. The night is now held to the cap in the simulation step, and the speed button lit is the speed in force | Done | `play/src/sim.js`, `play/src/main.js` | pushed |
+| 434 | Four checks: the day runs at the speed asked for, the night is held to the cap, and in the browser the lit button is 2 at night and 3 by day | Done | `tools/headless-checks.mjs`, `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

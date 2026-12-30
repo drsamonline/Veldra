@@ -1375,7 +1375,24 @@ simMod.initSim({ seed: 311, biome: MAP.biomes.temperate });
   check('the field reaches the far side of the map', far > N / 2, `max ${far}`);
 }
 
-// 51. the dawn repair is smaller than the damage a night can do, and a hold is
+// 51. the night runs at the speed cap, the day at what was asked
+freshWorld();
+simMod.initSim({ seed: 321, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  sim.speed = 3;
+  sim.phase = 'day'; sim.phaseTime = 0;
+  simMod.updateSim(1 / 20);
+  const dayAdvance = sim.phaseTime;
+  sim.phase = 'night'; sim.phaseTime = 0;
+  sim.waveSpawnedThisNight = true;
+  simMod.updateSim(1 / 20);
+  const nightAdvance = sim.phaseTime;
+  check('the day runs at the speed asked for', Math.abs(dayAdvance - 3 / 20) < 1e-9, `${dayAdvance.toFixed(4)}s in one tick`);
+  check('the night is held to the speed cap', Math.abs(nightAdvance - 2 / 20) < 1e-9, `${nightAdvance.toFixed(4)}s in one tick`);
+}
+
+// 52. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',
