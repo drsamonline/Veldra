@@ -1291,6 +1291,7 @@ async function main() {
   // mute buttons unbound. The save is injected for one navigation only, so the
   // mission-picker check below still opens with an empty store.
   {
+    const errBefore = errors.length;
     const saveJson = await page.evaluate(async () => {
       const sv = await import('./src/save.js');
       return JSON.stringify(sv.serialize());
@@ -1318,6 +1319,8 @@ async function main() {
     });
     check('a resumed run binds the zoom button', zoom.before !== zoom.after, `${zoom.before} to ${zoom.after}`);
     check('a resumed run exposes the brush rotation', await page.evaluate(() => typeof window.__veldra.getBrushRot === 'function'));
+    check('a resumed run raises no console error', errors.length === errBefore,
+      errors.slice(errBefore, errBefore + 2).join(' | ') || 'clean');
   }
 
   // The rest of the suite boots with ?free=1, so the mission picker — the first

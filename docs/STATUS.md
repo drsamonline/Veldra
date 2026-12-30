@@ -574,6 +574,8 @@ Last updated: 3 December 2026.
 | 427 | Audit finding, fixed: a run resumed from a save had the mute, rotate, zoom and brush-rotate buttons unbound — the resume boot path called fewer binders than a new run. Both paths now bind the same set, and the test hook is the same on both | Done | `play/src/main.js` | pushed |
 | 428 | The browser suite runs in the sandbox again (Chromium is installed), so the resume path could be checked for the first time: a save is injected for one navigation, resumed, and the zoom button must move the camera | Done | `tools/test.mjs` | pushed |
 
+| 429 | The resume check also asserts no console error, and every interactive element in the page is confirmed to have a handler | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
