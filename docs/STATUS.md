@@ -569,6 +569,8 @@ Last updated: 3 December 2026.
 | 424 | Audit finding, fixed: a dawn with every research card taken froze the run — the draft paused the clock, drew nothing, and the panel never opened. With nothing to choose the clock keeps running, and the town is told once | Done | `play/src/sim.js` | pushed |
 | 425 | Two checks: an empty draft does not pause the run, and the clock still moves on | Done | `tools/headless-checks.mjs` | pushed |
 
+| 426 | Audit check: random play does not break the run — six thousand steps of zones placed and demolished, cards taken, events answered and the difficulty switched, with every resource, the population and every building's hit points checked each step | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

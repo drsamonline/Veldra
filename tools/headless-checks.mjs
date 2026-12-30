@@ -1303,7 +1303,52 @@ simMod.initSim({ seed: 291, biome: MAP.biomes.temperate });
   check('the clock still moves on', sim.phase !== 'dawn', `phase ${sim.phase}`);
 }
 
-// 49. the dawn repair is smaller than the damage a night can do, and a hold is
+// 49. random play does not break the run: zones placed and demolished, cards
+// taken, events answered, the difficulty switched, for six thousand steps
+freshWorld();
+simMod.initSim({ seed: 301, biome: MAP.biomes.temperate });
+{
+  const sim = simMod.sim;
+  const events = await import('../play/src/events.js');
+  const { ZONES } = await import('../play/src/config.js');
+  const types = Object.keys(ZONES);
+  let rnd = 12345;
+  const r = () => { rnd = (rnd * 1664525 + 1013904223) >>> 0; return rnd / 4294967296; };
+  sim.resources = { wood: 99999, stone: 99999, gold: 99999, food: 99999, iron: 500 };
+  sim.population = 30;
+  let bad = null;
+  for (let i = 0; i < 6000 && !bad; i++) {
+    const roll = r();
+    if (roll < 0.08) {
+      const type = types[Math.floor(r() * types.length)];
+      simMod.placeAtCell(type, sim.townCentre.cx + Math.floor(r() * 30) - 15,
+        sim.townCentre.cz + Math.floor(r() * 30) - 15, Math.floor(r() * 4));
+    } else if (roll < 0.10) {
+      const b = sim.buildings[Math.floor(r() * sim.buildings.length)];
+      if (b) simMod.demolishBuilding(b);
+    } else if (roll < 0.12) simMod.advanceAge();
+    else if (roll < 0.14) simMod.setDifficulty(['easy', 'normal', 'hard'][Math.floor(r() * 3)]);
+    if (sim.awaitingDraft) {
+      const c = (sim.cards || [])[0];
+      if (c) simMod.takeCard(c.id || c); else { sim.awaitingDraft = false; sim.running = true; }
+    }
+    if (sim.event) events.resolveEvent(events.eventDef().options[0].id);
+    if (sim.townCentre) sim.townCentre.hp = sim.townCentre.maxHp;
+    if (sim.population < 20) sim.population = 20;
+    sim.gameOver = false; sim.running = true;
+    simMod.updateSim(1 / 20);
+    for (const k of Object.keys(sim.resources)) {
+      if (!Number.isFinite(sim.resources[k])) { bad = `${k} = ${sim.resources[k]} at step ${i}`; break; }
+    }
+    if (!bad && !Number.isFinite(sim.population)) bad = `population ${sim.population} at step ${i}`;
+    if (!bad) for (const b of sim.buildings) {
+      if (!Number.isFinite(b.hp)) { bad = `${b.type} hp ${b.hp} at step ${i}`; break; }
+    }
+  }
+  check('random play does not break the run', bad === null, bad || `day ${sim.dayNumber}, ${sim.buildings.length} buildings`);
+}
+
+// 50. the dawn repair is smaller than the damage a night can do, and a hold is
 // read before the repair
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',
