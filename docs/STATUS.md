@@ -586,6 +586,9 @@ Last updated: 3 December 2026.
 | 435 | Dead code: `heroKeys()` and `heroAbilities()` were exported and called from nowhere — the interface reads `heroDef().abilities` directly. Removed | Done | `play/src/hero.js` | pushed |
 | 436 | `CLOCK.speeds` was never read: the faster and slower actions capped at a literal 3 and 1. They read the list now | Done | `play/src/main.js` | pushed |
 
+| 437 | Audit finding, fixed: the build-queue panel rebuilt its markup and re-bound its click listeners every frame — sixty rewrites a second while anything was building. The rows are rebuilt only when the row changes and the bars are moved in place; the click reads the queue at click time | Done | `play/src/main.js` | pushed |
+| 438 | Four browser checks on the panel: a row per building, a click pins it, the row node survives the bar moving, and the bar follows the work | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

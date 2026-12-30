@@ -1287,6 +1287,42 @@ async function main() {
     check('the clock shows the size of the coming night', /coming/.test(dayText), dayText);
   }
 
+  // the queue panel draws a row per building under construction, pins on a
+  // click, and keeps the same row nodes while the bar moves
+  {
+    const queue = await page.evaluate(async () => {
+      const V = window.__veldra; const s = V.sim;
+      // the spot from the earlier check is taken now, so walk out until one fits
+      for (const [x, z] of [[30, -24], [-30, 24], [24, 30], [-24, -30], [36, 0]]) {
+        if (V.placeZone('lumber', ...window.__at(x, z))) break;
+      }
+      await new Promise((r) => setTimeout(r, 200));
+      const rows = document.querySelectorAll('#queue .q-item');
+      const node = rows[0] || null;
+      const before = node ? node.querySelector('.bar i').style.width : '';
+      // the bar moves while nothing else about the row changes: the node stays
+      const first = s.queue.filter((b) => !b.built)[0];
+      if (first) first.progress = 0.42;
+      await new Promise((r) => setTimeout(r, 400));
+      const still = document.querySelector('#queue .q-item');
+      const after = still ? still.querySelector('.bar i').style.width : '';
+      still && still.click();
+      await new Promise((r) => setTimeout(r, 100));
+      return {
+        rows: rows.length,
+        pinned: s.pins.length,
+        sameNode: still === node,
+        moved: before !== after,
+        before,
+        after,
+      };
+    });
+    check('the queue panel draws a row per building', queue.rows > 0, `${queue.rows} rows`);
+    check('a click on a queue row pins it', queue.pinned === 1, `${queue.pinned} pinned`);
+    check('the queue row survives the bar moving', queue.sameNode, 'same node');
+    check('the queue bar follows the work', queue.after === '42%', `${queue.before} to ${queue.after}`);
+  }
+
   // the night is held to the speed cap, and the button lit says which speed is
   // in force
   {

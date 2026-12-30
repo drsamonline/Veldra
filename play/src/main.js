@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.37 · 2026-12-30';
+const BUILD = 'v0.8.38 · 2026-12-30';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -733,6 +733,7 @@ function frame(now) {
 }
 
 let lastDraft = null;
+let lastQueueSig = null;
 
 function renderDraft() {
   const panel = el('draft');
@@ -819,22 +820,36 @@ function updateHud(dt) {
 
   const pending = sim.queue.filter((b) => !b.built);
   const q = el('queue');
-  if (pending.length === 0) {
-    q.innerHTML = '<div class="q-empty">Nothing under construction</div>';
-  } else {
-    q.innerHTML = pending.slice(0, 5).map((b, i) => {
-      const label = b.type === 'house' ? 'House' : (ZONES[b.type]?.label || b.type);
-      const pinned = sim.pins.includes(b);
-      return `<div class="q-item${pinned ? ' pinned' : ''}" data-i="${i}"><span>${label}</span><span class="bar"><i style="width:${Math.round(b.progress * 100)}%"></i></span></div>`;
-    }).join('');
-    q.querySelectorAll('.q-item').forEach((row) => {
-      row.addEventListener('click', () => {
-        const b = pending[Number(row.dataset.i)];
-        const at = sim.pins.indexOf(b);
-        if (at >= 0) sim.pins.splice(at, 1);
-        else if (sim.pins.length < 3) sim.pins.push(b);
-        updateHud(1);
+  const shown = pending.slice(0, 5);
+  // The rows are rebuilt only when the row itself changes. The bars move every
+  // frame, and rebuilding the markup with them was sixty rewrites a second.
+  const qsig = `${pending.length}|${shown.map((b) => b.type + (sim.pins.includes(b) ? '!' : '')).join(',')}`;
+  if (qsig !== lastQueueSig) {
+    lastQueueSig = qsig;
+    if (pending.length === 0) {
+      q.innerHTML = '<div class="q-empty">Nothing under construction</div>';
+    } else {
+      q.innerHTML = shown.map((b, i) => {
+        const label = b.type === 'house' ? 'House' : (ZONES[b.type]?.label || b.type);
+        const pinned = sim.pins.includes(b);
+        return `<div class="q-item${pinned ? ' pinned' : ''}" data-i="${i}"><span>${label}</span><span class="bar"><i style="width:${Math.round(b.progress * 100)}%"></i></span></div>`;
+      }).join('');
+      q.querySelectorAll('.q-item').forEach((row) => {
+        row.addEventListener('click', () => {
+          // read the queue at click time: the row outlives the list it was drawn from
+          const list = sim.queue.filter((b) => !b.built).slice(0, 5);
+          const b = list[Number(row.dataset.i)];
+          if (!b) return;
+          const at = sim.pins.indexOf(b);
+          if (at >= 0) sim.pins.splice(at, 1);
+          else if (sim.pins.length < 3) sim.pins.push(b);
+          updateHud(1);
+        });
       });
+    }
+  } else if (shown.length) {
+    q.querySelectorAll('.q-item .bar i').forEach((bar, i) => {
+      bar.style.width = `${Math.round(shown[i].progress * 100)}%`;
     });
   }
 
