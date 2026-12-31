@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.40 · 2026-12-31';
+const BUILD = 'v0.8.41 · 2026-12-31';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -736,6 +736,8 @@ let lastDraft = null;
 let lastQueueSig = null;
 let lastMsgSig = null;
 let lastChipsSig = null;
+let lastMood = null;
+let lastDuck = null;
 
 function renderDraft() {
   const panel = el('draft');
@@ -871,9 +873,13 @@ function updateHud(dt) {
     renderAbilityBar();
   }
 
+  // The mood and the duck are set when they change: calling both every frame
+  // scheduled a gain automation event sixty times a second.
   const inBattle = sim.phase === 'night' && sim.enemies.length > 0;
-  audio.setMusicMood(inBattle ? 'battle' : sim.phase);
-  audio.duckMusic(sim.enemies.length > 0);
+  const mood = inBattle ? 'battle' : sim.phase;
+  if (mood !== lastMood) { lastMood = mood; audio.setMusicMood(mood); }
+  const duck = sim.enemies.length > 0;
+  if (duck !== lastDuck) { lastDuck = duck; audio.duckMusic(duck); }
   buildPalette();
   renderDraft();
   renderChips();

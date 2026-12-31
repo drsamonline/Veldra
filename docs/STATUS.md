@@ -594,6 +594,8 @@ Last updated: 3 December 2026.
 | 440 | Audit finding, fixed: the message log and the research chips were rebuilt every frame — two more per-frame `innerHTML` writes after the queue panel. Both rebuild only when their list changes now | Done | `play/src/main.js` | pushed |
 | 441 | Five browser checks: a message shows and keeps its node across frames, an empty log clears it, a research chip appears when the list grows and keeps its node | Done | `tools/test.mjs` | pushed |
 
+| 442 | Audit finding, fixed: the music mood and the duck were set every frame — two gain automation events scheduled sixty times a second. Both are called only when the mood or the ducking changes | Done | `play/src/main.js` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
