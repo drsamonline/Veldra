@@ -64,7 +64,7 @@ You are not the town. You are the one person in it who can fight.
 | **Exploration** | **Fourteen sites** scattered outside the town — caches, ruins, survivors, lairs — collected by walking within 6 m · caches give 250 of a resource, ruins give experience, survivors add 4 population, lairs pay 80 gold |
 | **Interface** | Resource bar, population, mood, builders, phase and timer · zone palette with costs and hotkeys · build queue with progress bars and **click-to-pin, three pins** · branch-coloured research chips · dawn draft · message feed · game over |
 | **Music** | A slow drone bed built from four oscillators, no file needed — brighter by day, darker and quieter at night, driven by the phase |
-| **Audio** | **39 effects generated from code** in `tools/gen_sfx.py`, plus 5 rain beds and 31 hero voice lines · **34 buffers loaded at runtime** — 16 effects, 3 ambience beds, 15 voice lines · positional: distance attenuation and stereo panning from the camera · looping rain bed per run, skipped in the desert · hero speaks on attack, hit, death and every cast |
+| **Audio** | **39 effects generated from code** in `tools/gen_sfx.py`, plus 5 rain beds and 31 hero voice lines · **80 buffers loaded at runtime** — 39 effects, 5 ambience beds, 31 voice lines and 5 music tracks · positional: distance attenuation and stereo panning from the camera · looping rain bed per run, skipped in the desert · hero speaks on attack, hit, death and every cast |
 | **Assets** | **136 models** from the GAMEASSETS library · 150 trees, 55 rocks and 14 gold nodes scattered on a seeded layout, normalised to real heights |
 
 ---
@@ -98,10 +98,10 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 
 ### Tests
 
-Two hundred and eighty checks cover what has broken before. A hundred and twenty-eight
+Two hundred and eighty-one checks cover what has broken before. A hundred and twenty-eight
 drive the game in a browser: clip and audio loading, zone placement, unlock gating, walls
 finishing, the save round trip including the kill count, every mission objective type,
-villagers staying out of buildings, the event panel, the palette's two sections, the hero walking to a tap, and a wall drawn at the yaw its plot implies. One hundred and thirty-eight
+villagers staying out of buildings, the event panel, the palette's two sections, the hero walking to a tap, and a wall drawn at the yaw its plot implies. One hundred and thirty-nine
 step the simulation directly in Node: seed reproduction, horde scaling per difficulty tier, the
 price of a zone, a restore that is not charged twice, arrows in the air, a save that
 carries its difficulty, and a hair cap on both grafted heads. They run on every push.
@@ -109,7 +109,7 @@ carries its difficulty, and a hair cap on both grafted heads. They run on every 
 | Command | Runs |
 |---|---|
 | `npm ci` then `npm test` | The browser suite |
-| `npm run check` | The hundred and thirty-eight simulation checks, about two seconds |
+| `npm run check` | The hundred and thirty-nine simulation checks, about two seconds |
 | `npm run missions` | A scripted player through all fifteen missions |
 
 `CHROMIUM_PATH` points the browser suite at a browser binary; CI installs one through

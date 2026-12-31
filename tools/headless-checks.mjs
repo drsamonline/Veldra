@@ -1041,6 +1041,17 @@ simMod.initSim({ seed: 211, biome: MAP.biomes.temperate });
     }
   };
   await walkOgg('');
+  // no list names the same file twice: a duplicate is a second fetch for one buffer
+  const dupes = [];
+  for (const list of ['SFX', 'AMBIENCE', 'VOICE']) {
+    const m = w.match(new RegExp('const ' + list + ' = \\[([\\s\\S]*?)\\];'));
+    if (!m) continue;
+    const names = m[1].match(/'([^']+)'/g) || [];
+    const seen = new Set();
+    for (const n of names) { if (seen.has(n)) dupes.push(n); seen.add(n); }
+  }
+  check('no audio list names a file twice', dupes.length === 0, dupes.slice(0, 3).join(', ') || 'none');
+
   const idle = oggs.filter((f) => !loaded.has(f) && !loaded.has(f.replace(/^sfx\//, '')));
   check('every audio file on disk is loaded', idle.length === 0,
     idle.slice(0, 4).join(', ') || `${oggs.length} files`);

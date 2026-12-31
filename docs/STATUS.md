@@ -601,6 +601,9 @@ Last updated: 3 December 2026.
 
 | 445 | The version check now also reads the landing page pill, so it cannot drift again | Done | `tools/headless-checks.mjs` | pushed |
 
+| 446 | Audit finding, fixed: three cast lines were named twice in the voice load list — a second fetch for one buffer. The list is 31 lines now, and a check holds no list to naming a file twice | Done | `play/src/world.js`, `tools/headless-checks.mjs` | pushed |
+| 447 | Docs drift: the README said 34 buffers loaded at runtime (16 effects, 3 ambience beds, 15 voice lines); it is 80 — 39 effects, 5 ambience beds, 31 voice lines and 5 music tracks | Done | `README.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
