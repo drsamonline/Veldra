@@ -80,7 +80,7 @@ listed under Order of work.
 
 | Step | Item | Why here |
 |---|---|---|
-| 1 | Split `sim.js` | 1473 of 5529 lines; a refactor, not a fix |
+| 1 | Split `sim.js` | 1552 of 5813 lines; a refactor, not a fix |
 | 2 | Draco, if the weight ever matters again | The last lever: the meshes themselves, at the cost of a decoder in the vendor tree |
 
 ## 5. Constraints
