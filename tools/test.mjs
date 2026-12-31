@@ -1287,6 +1287,45 @@ async function main() {
     check('the clock shows the size of the coming night', /coming/.test(dayText), dayText);
   }
 
+  // a research chip appears when the list grows, and the node survives the frame
+  {
+    const chips = await page.evaluate(async () => {
+      const s = window.__veldra.sim;
+      const had = s.research.length;
+      if (!s.research.includes('gate_lore')) s.research.push('gate_lore');
+      await new Promise((r) => setTimeout(r, 200));
+      const node = document.querySelector('#chips .chip');
+      const count = document.querySelectorAll('#chips .chip').length;
+      await new Promise((r) => setTimeout(r, 300));
+      const again = document.querySelector('#chips .chip');
+      s.research.length = had;
+      await new Promise((r) => setTimeout(r, 200));
+      return { count, sameNode: again === node };
+    });
+    check('a research chip appears in the list', chips.count > 0, `${chips.count} chips`);
+    check('the research chip survives the frame', chips.sameNode, 'same node');
+  }
+
+  // the message log shows a message, keeps its node across frames, and clears
+  {
+    const msg = await page.evaluate(async () => {
+      const s = window.__veldra.sim;
+      s.messages.length = 0;
+      s.messages.push({ text: 'probe message', kind: 'info', t: 0 });
+      await new Promise((r) => setTimeout(r, 200));
+      const node = document.querySelector('#msgs .msg');
+      const text = node ? node.textContent : '';
+      await new Promise((r) => setTimeout(r, 300));
+      const again = document.querySelector('#msgs .msg');
+      s.messages.length = 0;
+      await new Promise((r) => setTimeout(r, 200));
+      return { text, sameNode: again === node, left: document.querySelectorAll('#msgs .msg').length };
+    });
+    check('a message shows in the log', msg.text === 'probe message', msg.text);
+    check('the message node survives the frame', msg.sameNode, 'same node');
+    check('an empty log clears the message', msg.left === 0, `${msg.left} left`);
+  }
+
   // the queue panel draws a row per building under construction, pins on a
   // click, and keeps the same row nodes while the bar moves
   {

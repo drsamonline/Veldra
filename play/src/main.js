@@ -36,7 +36,7 @@ import { hasSave, readSave, writeSave, clearSave, restore } from './save.js';
 import { MISSIONS, ACTS, actFor, isActOpening, loadCampaign, saveCampaign, objectiveText } from './missions.js';
 import { eventDef, resolveEvent } from './events.js';
 
-const BUILD = 'v0.8.39 · 2026-12-31';
+const BUILD = 'v0.8.40 · 2026-12-31';
 const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map((r) => [r.id, r]));
 
 let selectedZone = null;
@@ -734,6 +734,8 @@ function frame(now) {
 
 let lastDraft = null;
 let lastQueueSig = null;
+let lastMsgSig = null;
+let lastChipsSig = null;
 
 function renderDraft() {
   const panel = el('draft');
@@ -781,6 +783,10 @@ function renderDraft() {
 
 function renderChips() {
   const wrap = el('chips');
+  // the research list changes once a dawn, not once a frame
+  const sig = sim.research.join(',');
+  if (sig === lastChipsSig) return;
+  lastChipsSig = sig;
   if (!sim.research.length) { wrap.innerHTML = '<span class="chips-empty">Nothing yet</span>'; return; }
   const items = sim.research.map((id) => {
     const r = RESEARCH_BY_ID[id];
@@ -904,7 +910,13 @@ function updateHud(dt) {
     ageBtn.disabled = false;
   }
 
-  el('msgs').innerHTML = sim.messages.map((m) => `<div class="msg ${m.kind}">${m.text}</div>`).join('');
+  // The log is rewritten only when a message changes; the list is short and the
+  // frame runs sixty times a second.
+  const msgSig = sim.messages.map((m) => m.kind + m.text).join('|');
+  if (msgSig !== lastMsgSig) {
+    lastMsgSig = msgSig;
+    el('msgs').innerHTML = sim.messages.map((m) => `<div class="msg ${m.kind}">${m.text}</div>`).join('');
+  }
 
   if (sim.gameOver && !el('gameover').classList.contains('shown')) {
     el('gameover').classList.add('shown');

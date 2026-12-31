@@ -591,6 +591,9 @@ Last updated: 3 December 2026.
 
 | 439 | Docs drift: the line counts for `sim.js` were 1473 of 5529; they are 1552 of 5813 after the flow module came out and the checks grew | Done | `docs/AUDIT.md`, `docs/BACKLOG.md` | pushed |
 
+| 440 | Audit finding, fixed: the message log and the research chips were rebuilt every frame — two more per-frame `innerHTML` writes after the queue panel. Both rebuild only when their list changes now | Done | `play/src/main.js` | pushed |
+| 441 | Five browser checks: a message shows and keeps its node across frames, an empty log clears it, a research chip appears when the list grows and keeps its node | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
