@@ -98,10 +98,10 @@ ES modules and glTF both need HTTP, so opening `play/index.html` from the filesy
 
 ### Tests
 
-Two hundred and seventy-nine checks cover what has broken before. A hundred and twenty-eight
+Two hundred and eighty checks cover what has broken before. A hundred and twenty-eight
 drive the game in a browser: clip and audio loading, zone placement, unlock gating, walls
 finishing, the save round trip including the kill count, every mission objective type,
-villagers staying out of buildings, the event panel, the palette's two sections, the hero walking to a tap, and a wall drawn at the yaw its plot implies. One hundred and thirty-seven
+villagers staying out of buildings, the event panel, the palette's two sections, the hero walking to a tap, and a wall drawn at the yaw its plot implies. One hundred and thirty-eight
 step the simulation directly in Node: seed reproduction, horde scaling per difficulty tier, the
 price of a zone, a restore that is not charged twice, arrows in the air, a save that
 carries its difficulty, and a hair cap on both grafted heads. They run on every push.
@@ -109,7 +109,7 @@ carries its difficulty, and a hair cap on both grafted heads. They run on every 
 | Command | Runs |
 |---|---|
 | `npm ci` then `npm test` | The browser suite |
-| `npm run check` | The hundred and thirty-seven simulation checks, about two seconds |
+| `npm run check` | The hundred and thirty-eight simulation checks, about two seconds |
 | `npm run missions` | A scripted player through all fifteen missions |
 
 `CHROMIUM_PATH` points the browser suite at a browser binary; CI installs one through
@@ -198,7 +198,7 @@ Gameplay runs on a fixed 1/60 s accumulator; the simulation is deterministic and
 
 ## Assets and audio
 
-Models come from [GAMEASSETS](https://github.com/drsamonline/GAMEASSETS) and [GAMEASSETS2](https://github.com/drsamonline/GAMEASSETS2) — 23 CC0 kits, no attribution required.
+Models come from [GAMEASSETS](https://github.com/drsamonline/GAMEASSETS) and [GAMEASSETS2](https://github.com/drsamonline/GAMEASSETS2) — 14 model kits and 3 audio kits, all CC0, no attribution required.
 
 Every sound effect is generated from noise, oscillators and filters by `tools/gen_sfx.py`, so there is no licence to track. The ambience, hero voice and retro UI sets come from three CC0 packs recorded as kits in GAMEASSETS. See **[docs/AUDIO.md](docs/AUDIO.md)** for the event map, mix targets and the licence audit.
 

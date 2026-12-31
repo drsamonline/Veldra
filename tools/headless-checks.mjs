@@ -1122,6 +1122,10 @@ simMod.initSim({ seed: 221, biome: MAP.biomes.temperate, difficulty: 'normal' })
   const stamp = (src.match(/const BUILD = 'v([0-9.]+)/) || [])[1];
   check('package.json and the build stamp agree', stamp === pkg.version,
     `package ${pkg.version}, stamp ${stamp}`);
+  const landing = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const pill = (landing.match(/<span class="pill">v([0-9.]+)<\/span>/) || [])[1];
+  check('the landing page pill carries the same version', pill === pkg.version,
+    `page v${pill}, package ${pkg.version}`);
 }
 
 // 42. a zone nobody works says so, once, and a staffed one does not

@@ -596,6 +596,11 @@ Last updated: 3 December 2026.
 
 | 442 | Audit finding, fixed: the music mood and the duck were set every frame — two gain automation events scheduled sixty times a second. Both are called only when the mood or the ducking changes | Done | `play/src/main.js` | pushed |
 
+| 443 | Docs drift: the landing page and the README claimed 23 CC0 asset kits. The manifest names 14 model kits and 3 audio kits; the texture pack is a tenth source with no licence file and is not counted as CC0 | Done | `index.html`, `README.md` | pushed |
+| 444 | The landing page footer pill still read v0.5.0; it reads the current build now | Done | `index.html` | pushed |
+
+| 445 | The version check now also reads the landing page pill, so it cannot drift again | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
