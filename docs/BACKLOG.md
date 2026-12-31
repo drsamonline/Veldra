@@ -28,7 +28,7 @@ Effort: **S** under a day · **M** one to three days · **L** one to two weeks �
 | Effects | Ability rings, hit stars, death splats, arrow and bolt tracers, snow — sprites from the texture pack, each optional |
 | Interface | HUD, palette grouped by category with icons, queue, hero bar, research panel, responsive, touch controls |
 | Site | Landing page, README, Pages live |
-| Engineering | 281 checks — 142 in the browser suite, 139 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
+| Engineering | 284 checks — 143 in the browser suite, 140 in the simulation suite — three CI workflows, a scripted campaign playthrough, release builds for Windows, Android and Linux |
 
 ## 2. Non-goals
 
@@ -80,8 +80,9 @@ listed under Order of work.
 
 | Step | Item | Why here |
 |---|---|---|
-| 1 | Split `sim.js` | 1552 of 5813 lines; a refactor, not a fix |
-| 2 | Draco, if the weight ever matters again | The last lever: the meshes themselves, at the cost of a decoder in the vendor tree |
+| 1 | The hero's colour | The report was a pink hero; the three classes render in their own texture here, so it needs the class and the moment it happens |
+| 2 | Split `sim.js` | 1552 of 5813 lines; the flow field came out as the first cut, the economy helpers are the next |
+| 3 | Draco, if the weight ever matters again | The last lever: the meshes themselves, at the cost of a decoder in the vendor tree |
 
 ## 5. Constraints
 

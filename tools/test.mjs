@@ -141,6 +141,26 @@ async function main() {
       `day=${tracks.day} dusk=${tracks.dusk} night=${tracks.night} battle=${tracks.battle}`);
     check('all declared models load', loaded.models === 136, `${loaded.models} of 136`);
 
+    // the hero's rig is the KayKit one: if it is read as Mixamo the clips bind
+    // nothing and the hero stands in a T-pose, sliding like a scarecrow
+    const walkPose = await page.evaluate(() => {
+      const V = window.__veldra; const h = V.hero;
+      if (!h || !h.mesh) return { none: true };
+      const bone = h.mesh.getObjectByName('upperarml') || h.mesh.getObjectByName('upperarm.l');
+      if (!bone) return { noBone: true };
+      if (!h.animator) return { noAnimator: true };
+      // drive the animator alone, so the check leaves the simulation untouched
+      h.animator.play('Jog_Fwd_Loop', 0.01, 1);
+      const before = bone.quaternion.toArray().join(',');
+      h.animator.update(0.12);
+      h.animator.update(0.12);
+      const after = bone.quaternion.toArray().join(',');
+      h.animator.play('Idle_Loop', 0.01, 1);
+      return { moved: before !== after, anim: h.animator.name };
+    });
+    check('the hero arm bone moves when it walks', walkPose.moved === true,
+      walkPose.none ? 'no hero mesh' : walkPose.noBone ? 'no arm bone' : walkPose.noAnimator ? 'no animator' : `${walkPose.anim}`);
+
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
       V.setSimLoop(false); V.setRendering(false); s.running = true;

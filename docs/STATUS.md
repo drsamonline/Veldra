@@ -604,6 +604,11 @@ Last updated: 3 December 2026.
 | 446 | Audit finding, fixed: three cast lines were named twice in the voice load list — a second fetch for one buffer. The list is 31 lines now, and a check holds no list to naming a file twice | Done | `play/src/world.js`, `tools/headless-checks.mjs` | pushed |
 | 447 | Docs drift: the README said 34 buffers loaded at runtime (16 effects, 3 ambience beds, 15 voice lines); it is 80 — 39 effects, 5 ambience beds, 31 voice lines and 5 music tracks | Done | `README.md` | pushed |
 
+| 448 | Audit finding, fixed: the hero stood in a T-pose and slid. `rigKind` looked for a bone called `handslot.l`, and three.js strips the dots out of a glTF node name — the bone arrives as `handslotl`, the hero read as a Mixamo rig, the Mixamo clips bound nothing, and the mixer moved no bone. The name is compared with punctuation and case removed now | Done | `play/src/anim.js` | pushed |
+| 449 | The same misread hit every KayKit-rigged model — the hero and the skeleton enemies. The old check passed `handslot.l` by hand, so it could never catch it | Done | `tools/headless-checks.mjs` | pushed |
+| 450 | Two checks hold it: the hero GLB's own node names, sanitised as three does, read as a KayKit rig; and the hero's arm bone moves when the walk clip is played in the browser | Done | `tools/headless-checks.mjs`, `tools/test.mjs` | pushed |
+| 451 | Replan: the hero's colour is first, the `sim.js` split second (flow.js was the first cut), Draco last | Done | `docs/BACKLOG.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

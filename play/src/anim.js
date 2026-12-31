@@ -17,8 +17,12 @@ export function clipRate(speed, clip = 'Jog_Fwd_Loop') {
 // played on a KayKit rig moves nothing at all. Both rigs carry a bone called
 // `root`, so the root is no guide — the hand slots are, and only KayKit has them.
 export function rigKind(boneNames) {
+  // three.js strips the dots out of a glTF node name, so the hand slots arrive
+  // as `handslotl` and `handslotr`: compare with the punctuation and the case
+  // taken out, or every KayKit character reads as Mixamo and stands in a T-pose.
   for (const n of boneNames) {
-    if (n === 'handslot.l' || n === 'handslot.r') return 'kaykit';
+    const k = String(n).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (k === 'handslotl' || k === 'handslotr') return 'kaykit';
   }
   return 'mixamo';
 }

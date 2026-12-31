@@ -878,13 +878,23 @@ simMod.initSim({ seed: 181, biome: MAP.biomes.temperate });
 // 31. the two rigs are told apart by their hand slots, not their root
 {
   const { rigKind } = await import('../play/src/anim.js');
-  // the real bone lists, trimmed to the ones that matter
-  const kaykit = ['root', 'hips', 'chest', 'head', 'hand.l', 'hand.r', 'handslot.l', 'handslot.r', 'foot.l'];
+  // three.js strips the dots out of a glTF node name, so the hand slots arrive
+  // as `handslotl` and `handslotr`: these are the names the animator is given.
+  const kaykit = ['root', 'hips', 'chest', 'head', 'handl', 'handr', 'handslotl', 'handslotr', 'footl'];
   const mixamo = ['root', 'Head', 'neck_01', 'clavicle_l', 'hand_l', 'index_01_l', 'ball_leaf_l', 'foot_l'];
   check('a KayKit rig is recognised', rigKind(kaykit) === 'kaykit');
   check('an outfit rig is not', rigKind(mixamo) === 'mixamo');
   check('both rigs carry a root bone, so the root decides nothing',
     kaykit.includes('root') && mixamo.includes('root'));
+  // and from the file itself: the node names a GLB holds, as three hands them over
+  const { readFile } = await import('node:fs/promises');
+  const read = await readFile(new URL('../play/assets/models/Knight.glb', import.meta.url));
+  const jsonLen = read.readUInt32LE(12);
+  const gltf = JSON.parse(read.subarray(20, 20 + jsonLen).toString('utf8'));
+  const sanitise = (n) => String(n).replace(/\s/g, '_').replace(/[\[\]\.:\/]/g, '');
+  const boneNames = gltf.nodes.map((n) => sanitise(n.name || ''));
+  check('the hero GLB reads as a KayKit rig after three sanitises its names',
+    rigKind(boneNames) === 'kaykit', boneNames.filter((n) => /handslot/.test(n)).join(', '));
 }
 
 // 32. a character stands on the ground it is placed on
