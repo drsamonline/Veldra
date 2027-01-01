@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `BUILD` in `play/src/main.js`, shown bottom left in game; `package.json` carries the same number |
-| Checks | 284 — 143 in the browser suite, 140 headless. The headless suite was run at this head; the browser suite is run by CI |
+| Checks | 285 — 144 in the browser suite, 140 headless. The headless suite was run at this head; the browser suite is run by CI |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -46,7 +46,7 @@ start of a fresh session.
 | `play/src/hero.js` | classes, exploration sites |
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
 | `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
-| `tools/test.mjs` | 143 browser checks |
+| `tools/test.mjs` | 144 browser checks |
 | `tools/headless-checks.mjs` | 140 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
 | `tools/three-loader.mjs` | Resolves `three` for Node from `play/vendor` |

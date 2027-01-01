@@ -609,6 +609,9 @@ Last updated: 3 December 2026.
 | 450 | Two checks hold it: the hero GLB's own node names, sanitised as three does, read as a KayKit rig; and the hero's arm bone moves when the walk clip is played in the browser | Done | `tools/headless-checks.mjs`, `tools/test.mjs` | pushed |
 | 451 | Replan: the hero's colour is first, the `sim.js` split second (flow.js was the first cut), Draco last | Done | `docs/BACKLOG.md` | pushed |
 
+| 452 | Audit finding, fixed: a one-shot clip took the raw clip name, not the rig's own — a death played on a KayKit rig (the hero, the skeletons) bound nothing and the unit just stopped where it stood. `once` now resolves through the same table as `play` | Done | `play/src/anim.js` | pushed |
+| 453 | One browser check: the hero death clip binds on its rig | Done | `tools/test.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

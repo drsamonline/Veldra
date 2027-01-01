@@ -44,17 +44,23 @@ export function makeAnimator(obj) {
   let current = null;
   let currentName = '';
 
+  // KayKit characters bring a different clip vocabulary; fall back to it. Both
+  // play and once go through this, or a death played on a KayKit rig binds
+  // nothing and the unit just stops where it stood.
+  const KK = { Jog_Fwd_Loop: 'Walking_A', Sprint_Loop: 'Running_A',
+    Idle_Loop: 'Idle_A', Interact: 'Interact', Death01: 'Death_A', Hit01: 'Hit_A' };
+  const resolveClip = (name) => {
+    const kkName = KK[name] ? `kk:${KK[name]}` : null;
+    const plain = state.clips.get(name) || null;
+    const kaykitClip = kkName ? state.clips.get(kkName) : null;
+    return rig === 'kaykit' ? (kaykitClip || plain) : (plain || kaykitClip);
+  };
+
   return {
     get name() { return currentName; },
     // rate scales the clip to the unit's speed, so feet stop sliding.
     play(name, fade = 0.18, rate = 1) {
-      // KayKit characters bring a different clip vocabulary; fall back to it.
-      const KK = { Jog_Fwd_Loop: 'Walking_A', Sprint_Loop: 'Running_A',
-        Idle_Loop: 'Idle_A', Interact: 'Interact', Death01: 'Death_A', Hit01: 'Hit_A' };
-      const kkName = KK[name] ? `kk:${KK[name]}` : null;
-      const plain = state.clips.get(name) || null;
-      const kaykitClip = kkName ? state.clips.get(kkName) : null;
-      const clip = rig === 'kaykit' ? (kaykitClip || plain) : (plain || kaykitClip);
+      const clip = resolveClip(name);
       if (!clip) return;
       if (currentName === name) {
         if (current) current.setEffectiveTimeScale(rate);
@@ -70,7 +76,7 @@ export function makeAnimator(obj) {
       currentName = name;
     },
     once(name) {
-      const clip = state.clips.get(name);
+      const clip = resolveClip(name);
       if (!clip) return;
       const action = mixer.clipAction(clip);
       action.setLoop(THREE.LoopOnce, 1);

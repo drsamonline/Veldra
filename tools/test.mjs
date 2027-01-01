@@ -161,6 +161,25 @@ async function main() {
     check('the hero arm bone moves when it walks', walkPose.moved === true,
       walkPose.none ? 'no hero mesh' : walkPose.noBone ? 'no arm bone' : walkPose.noAnimator ? 'no animator' : `${walkPose.anim}`);
 
+    // a one-shot clip takes the same route through the rig: the death played on
+    // a KayKit rig used to bind nothing and the unit just stopped where it stood
+    const deathPose = await page.evaluate(() => {
+      const V = window.__veldra; const h = V.hero;
+      if (!h || !h.mesh || !h.animator) return { skip: true };
+      const bone = h.mesh.getObjectByName('upperarml') || h.mesh.getObjectByName('upperarm.l');
+      if (!bone) return { skip: true };
+      h.animator.play('Idle_Loop', 0.01, 1);
+      h.animator.update(0.05);
+      const before = bone.quaternion.toArray().join(',');
+      h.animator.once('Death01');
+      h.animator.update(0.15);
+      h.animator.update(0.15);
+      const after = bone.quaternion.toArray().join(',');
+      h.animator.play('Idle_Loop', 0.01, 1);
+      return { moved: before !== after };
+    });
+    check('the hero death clip binds on its rig', deathPose.moved === true, deathPose.skip ? 'skipped' : '');
+
     await page.evaluate(() => {
       const V = window.__veldra; const s = V.sim;
       V.setSimLoop(false); V.setRendering(false); s.running = true;
