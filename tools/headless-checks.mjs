@@ -616,6 +616,29 @@ check('the edge is decided at dusk', Number.isInteger(seen.edge));
 check('ember sight says which edge, before the night',
   /They will come from the/.test(seen.said), seen.said.slice(0, 60));
 
+// 19b. the dusk promise is the wave's own budget, nests included
+{
+  const { waveBudget } = await import('../play/src/horde.js');
+  freshWorld();
+  simMod.initSim({ seed: 341, biome: MAP.biomes.temperate, difficulty: 'normal' });
+  const sim = simMod.sim;
+  simMod.setPhase('dusk');
+  const withNests = sim.incoming;
+  const nests = sim.lairs.filter((l) => l.alive).length;
+  const expected = waveBudget({
+    night: sim.waveNumber + 1, campaign: !!sim.mission, difficulty: simMod.difficulty(),
+    pressure: simMod.pressure(), tribute: 0, lairs: nests,
+  });
+  check('the dusk promise is the wave budget', withNests === expected, `${withNests} vs ${expected}`);
+  check('a live nest counts in the promise', nests > 0 && withNests > waveBudget({
+    night: sim.waveNumber + 1, campaign: !!sim.mission, difficulty: simMod.difficulty(),
+    pressure: simMod.pressure(), tribute: 0, lairs: 0,
+  }), `${nests} nests, ${withNests}`);
+  for (const l of sim.lairs) l.alive = false;
+  simMod.setPhase('dusk');
+  check('a cleared nest lowers the promise', sim.incoming < withNests, `${withNests} to ${sim.incoming}`);
+}
+
 // 20. every research unlock does something
 {
   const { readFile } = await import('node:fs/promises');

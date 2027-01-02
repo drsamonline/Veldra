@@ -616,6 +616,9 @@ Last updated: 3 December 2026.
 | 455 | Five checks on the arithmetic: no wonder is no lift, one wonder lifts, wonders stop after two, a mill lifts every farm, the lumber research lifts the lumber camp | Done | `tools/headless-checks.mjs` | pushed |
 | 456 | The research-effect check reads both modules now that the output multipliers live in `economy.js` | Done | `tools/headless-checks.mjs` | pushed |
 
+| 457 | Audit finding, fixed: the dusk promise left the beast nests out of its count while the wave included them — the clock said "~4 coming" and the night sent more. The budget is one function in `play/src/horde.js`, called by both | Done | `play/src/horde.js`, `play/src/sim.js` | pushed |
+| 458 | Three checks: the dusk promise is the wave budget, a live nest counts in it, and a cleared nest lowers it (40 with three nests, 22 without) | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
