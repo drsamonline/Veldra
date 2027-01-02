@@ -622,6 +622,9 @@ Last updated: 3 December 2026.
 | 459 | Docs drift: the README said the town centre mends 12% at every dawn; the code adds 6%. It also said 26 enemies by the eighth night (the wave spawns 43) and zoom 12–260 m (the clamp is 8–400) | Done | `README.md` | pushed |
 | 460 | The check's own name called the repair "a sixth of the centre"; it is six per cent | Done | `tools/headless-checks.mjs` | pushed |
 
+| 461 | Docs drift: the README said the barracks unlocks after the first night (it is eight people) and that nine building types swap to SecondAge models (eleven zone types and the town centre do) | Done | `README.md` | pushed |
+| 462 | Verified against the code and already right: tier output 1.0/1.6/2.5, lair budget 6, hero +12 HP and +2 damage a level, caches 250, ruins 60 XP, survivors +4, lairs 80 gold, Siege Bolts ×3, Age 2 in 60 s, six hold missions, eight objective types | Done | — | — |
+
 ## Open
 
 | Item | State | Blocking what |
