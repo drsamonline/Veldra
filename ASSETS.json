@@ -65,20 +65,6 @@
       "note": "an icon, screenshot or card this project ships"
     },
     {
-      "path": "docs/play/assets/readme/shot-dawn.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
-      "path": "docs/play/assets/readme/shot-day.png",
-      "source": "own",
-      "licence": "own",
-      "author": "Dr Sohil Momin",
-      "note": "an icon, screenshot or card this project ships"
-    },
-    {
       "path": "play/assets/audio/ambience/rain_chimney_01.ogg",
       "source": "own",
       "licence": "own",
