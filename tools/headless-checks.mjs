@@ -639,6 +639,29 @@ check('ember sight says which edge, before the night',
   check('a cleared nest lowers the promise', sim.incoming < withNests, `${withNests} to ${sim.incoming}`);
 }
 
+// 19c. a malformed campaign store does not take the picker down
+{
+  const { loadCampaign, saveCampaign } = await import('../play/src/missions.js');
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  };
+  localStorage.setItem('veldra.campaign.v1', '{}');
+  const bad = loadCampaign();
+  check('a malformed campaign store falls back to a fresh campaign',
+    bad.unlocked === 1 && Array.isArray(bad.completed), JSON.stringify(bad));
+  localStorage.setItem('veldra.campaign.v1', 'not json at all');
+  const worse = loadCampaign();
+  check('unparseable campaign storage falls back too',
+    worse.unlocked === 1 && Array.isArray(worse.completed), JSON.stringify(worse));
+  saveCampaign({ unlocked: 4, completed: [1, 2, 3] });
+  const good = loadCampaign();
+  check('a good campaign store is kept', good.unlocked === 4 && good.completed.length === 3, JSON.stringify(good));
+  delete globalThis.localStorage;
+}
+
 // 20. every research unlock does something
 {
   const { readFile } = await import('node:fs/promises');

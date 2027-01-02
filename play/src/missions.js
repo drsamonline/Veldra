@@ -92,7 +92,12 @@ export const MISSIONS = [
 export function loadCampaign() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const c = JSON.parse(raw);
+      // A store written by an older build, or one half-written, must not take
+      // the mission picker down with it: the shape is checked, not trusted.
+      if (c && Number.isFinite(c.unlocked) && Array.isArray(c.completed)) return c;
+    }
   } catch { /* storage unavailable */ }
   return { unlocked: 1, completed: [] };
 }

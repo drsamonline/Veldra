@@ -627,6 +627,9 @@ Last updated: 3 December 2026.
 
 | 463 | Docs drift: the README still said a hundred and twenty-eight browser checks, and the total said 293. It is 144 browser, 148 headless, 292 in all | Done | `README.md`, `docs/HANDOFF.md`, `docs/BACKLOG.md` | pushed |
 
+| 464 | Audit finding, fixed: the campaign store was trusted as read — a value written by an older build, or half-written, gave a campaign with no `completed` array and the mission picker threw on `campaign.completed.includes`. The shape is checked now and a bad store falls back to a fresh campaign | Done | `play/src/missions.js` | pushed |
+| 465 | Three checks: a malformed campaign store falls back, unparseable storage falls back, a good store is kept | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
