@@ -621,9 +621,12 @@ check('ember sight says which edge, before the night',
   const { readFile } = await import('node:fs/promises');
   const cfg = await readFile(new URL('../play/src/config.js', import.meta.url), 'utf8');
   const sim = await readFile(new URL('../play/src/sim.js', import.meta.url), 'utf8');
+  // the economy arithmetic moved to its own module; the effects are read there
+  const econ = await readFile(new URL('../play/src/economy.js', import.meta.url), 'utf8');
+  const reads = sim + econ;
   const effects = [...new Set([...cfg.matchAll(/effect: '([a-zA-Z]+)'/g)].map((m) => m[1]))];
-  const dead = effects.filter((e) => !sim.includes(`m.${e}`)
-    && !sim.includes(`mods().${e}`) && !sim.includes(`r.effect === '${e}'`));
+  const dead = effects.filter((e) => !reads.includes(`m.${e}`)
+    && !reads.includes(`mods().${e}`) && !reads.includes(`r.effect === '${e}'`));
   check('every research unlock is read by the simulation', dead.length === 0,
     dead.length ? `dead: ${dead.join(', ')}` : `${effects.length} effects`);
 }
@@ -895,6 +898,25 @@ simMod.initSim({ seed: 181, biome: MAP.biomes.temperate });
   const boneNames = gltf.nodes.map((n) => sanitise(n.name || ''));
   check('the hero GLB reads as a KayKit rig after three sanitises its names',
     rigKind(boneNames) === 'kaykit', boneNames.filter((n) => /handslot/.test(n)).join(', '));
+}
+
+// 31b. the economy arithmetic: a wonder lifts the town, a mill lifts its farms
+{
+  const { prestige, outputMultiplier } = await import('../play/src/economy.js');
+  const { ZONES } = await import('../play/src/config.js');
+  const none = prestige([]);
+  const one = prestige([{ type: 'wonder', built: true }]);
+  const three = prestige([{ type: 'wonder', built: true }, { type: 'wonder', built: true }, { type: 'wonder', built: true }]);
+  const per = ZONES.wonder.prestige || 0.1;
+  check('no wonder is no lift', Math.abs(none - 1) < 1e-9, `${none}`);
+  check('one wonder lifts the town', Math.abs(one - (1 + per)) < 1e-9, `${one.toFixed(2)}`);
+  check('wonders stop lifting after two', Math.abs(three - (1 + per * 2)) < 1e-9, `${three.toFixed(2)}`);
+  const m = { farmOutput: 0, lumberOutput: 0, mineOutput: 0 };
+  const plainFarm = outputMultiplier('farm', m, []);
+  const milled = outputMultiplier('farm', m, [{ type: 'mill', built: true }]);
+  check('a mill lifts every farm', milled > plainFarm, `${plainFarm.toFixed(2)} to ${milled.toFixed(2)}`);
+  const withLumber = outputMultiplier('lumber', { farmOutput: 0, lumberOutput: 0.3, mineOutput: 0 }, []);
+  check('the lumber research lifts the lumber camp', Math.abs(withLumber - 1.3) < 1e-9, `${withLumber.toFixed(2)}`);
 }
 
 // 32. a character stands on the ground it is placed on

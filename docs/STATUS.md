@@ -612,6 +612,10 @@ Last updated: 3 December 2026.
 | 452 | Audit finding, fixed: a one-shot clip took the raw clip name, not the rig's own — a death played on a KayKit rig (the hero, the skeletons) bound nothing and the unit just stopped where it stood. `once` now resolves through the same table as `play` | Done | `play/src/anim.js` | pushed |
 | 453 | One browser check: the hero death clip binds on its rig | Done | `tools/test.mjs` | pushed |
 
+| 454 | The `sim.js` split, second cut: `prestige` and `outputMultiplier` moved to `play/src/economy.js` as pure functions of the building list, so the economy arithmetic can be checked without a simulation. `sim.js` is 1534 lines now | Done | `play/src/economy.js`, `play/src/sim.js` | pushed |
+| 455 | Five checks on the arithmetic: no wonder is no lift, one wonder lifts, wonders stop after two, a mill lifts every farm, the lumber research lifts the lumber camp | Done | `tools/headless-checks.mjs` | pushed |
+| 456 | The research-effect check reads both modules now that the output multipliers live in `economy.js` | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

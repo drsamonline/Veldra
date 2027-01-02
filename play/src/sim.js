@@ -10,6 +10,7 @@ import { hero, stepHero, damageHero, addXp, reviveHero, placeSites } from './her
 import { checkObjective, actFor } from './missions.js';
 import { rollEvent, openEvent } from './events.js';
 import { computeFlow } from './flow.js';
+import { outputMultiplier } from './economy.js';
 import { people, initPeople, stepPeople, seedPeople } from './people.js';
 import { makeAnimator, clipRate } from './anim.js';
 import { spawnRing, spawnBurst, spawnBolt, stepFx } from './fx.js';
@@ -719,25 +720,6 @@ function stepBuildQueue(dt) {
   }
 }
 
-function prestige() {
-  const wonders = sim.buildings.filter((b) => b.built && b.type === 'wonder').length;
-  return 1 + (ZONES.wonder.prestige || 0.1) * Math.min(2, wonders);
-}
-
-function outputMultiplier(type, m) {
-  const p = prestige();
-  // a mill grinds grain for every farm in the town
-  if (type === 'farm') {
-    const mills = sim.buildings.filter((b) => b.built && b.type === 'mill').length;
-    return (1 + m.farmOutput) * (1 + 0.15 * Math.min(4, mills)) * p;
-  }
-  if (type === 'lumber') return (1 + m.lumberOutput) * p;
-  if (type === 'quarry' || type === 'mine') return (1 + m.mineOutput) * p;
-  return p;
-}
-
-// How much of its full output a camp can still reach. A zone with nothing left
-// around it produces nothing; the anti-stall trickle is what keeps a run alive.
 function harvestFactor(b, dt = 0) {
   const kind = HARVEST.works[b.type];
   if (!kind) return 1;
@@ -836,7 +818,7 @@ function stepProduction(dt) {
       b.unstaffed = 0;
       b.staffSaid = false;
     }
-    const mult = (ECON.tierOutput[b.tier] || 1) * outputMultiplier(b.type, m) * harvest * staffed;
+    const mult = (ECON.tierOutput[b.tier] || 1) * outputMultiplier(b.type, m, sim.buildings) * harvest * staffed;
     b.yield = harvest;
     drainNodes(b, dt);
     if (b.type === 'farm') {
