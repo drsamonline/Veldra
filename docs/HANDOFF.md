@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `BUILD` in `play/src/main.js`, shown bottom left in game; `package.json` carries the same number |
-| Checks | 293 — 144 in the browser suite, 148 headless. The headless suite was run at this head; the browser suite is run by CI |
+| Checks | 292 — 144 in the browser suite, 148 headless. The headless suite was run at this head; the browser suite is run by CI |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |

@@ -625,6 +625,8 @@ Last updated: 3 December 2026.
 | 461 | Docs drift: the README said the barracks unlocks after the first night (it is eight people) and that nine building types swap to SecondAge models (eleven zone types and the town centre do) | Done | `README.md` | pushed |
 | 462 | Verified against the code and already right: tier output 1.0/1.6/2.5, lair budget 6, hero +12 HP and +2 damage a level, caches 250, ruins 60 XP, survivors +4, lairs 80 gold, Siege Bolts ×3, Age 2 in 60 s, six hold missions, eight objective types | Done | — | — |
 
+| 463 | Docs drift: the README still said a hundred and twenty-eight browser checks, and the total said 293. It is 144 browser, 148 headless, 292 in all | Done | `README.md`, `docs/HANDOFF.md`, `docs/BACKLOG.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |
