@@ -619,6 +619,9 @@ Last updated: 3 December 2026.
 | 457 | Audit finding, fixed: the dusk promise left the beast nests out of its count while the wave included them — the clock said "~4 coming" and the night sent more. The budget is one function in `play/src/horde.js`, called by both | Done | `play/src/horde.js`, `play/src/sim.js` | pushed |
 | 458 | Three checks: the dusk promise is the wave budget, a live nest counts in it, and a cleared nest lowers it (40 with three nests, 22 without) | Done | `tools/headless-checks.mjs` | pushed |
 
+| 459 | Docs drift: the README said the town centre mends 12% at every dawn; the code adds 6%. It also said 26 enemies by the eighth night (the wave spawns 43) and zoom 12–260 m (the clamp is 8–400) | Done | `README.md` | pushed |
+| 460 | The check's own name called the repair "a sixth of the centre"; it is six per cent | Done | `tools/headless-checks.mjs` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

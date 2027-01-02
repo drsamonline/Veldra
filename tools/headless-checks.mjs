@@ -1467,7 +1467,7 @@ simMod.initSim({ seed: 321, biome: MAP.biomes.temperate });
 const dawnRepair = await import('node:fs/promises').then((fs) => fs.readFile(
   new URL('../play/src/sim.js', import.meta.url), 'utf8',
 ));
-check('the dawn repair is a sixth of the centre, not an eighth of nothing',
+check('the dawn repair is six per cent of the centre',
   dawnRepair.includes('sim.townCentre.maxHp * 0.06'));
 check('a hold is judged before the dawn repair',
   dawnRepair.indexOf('centreHpAtDawn') < dawnRepair.indexOf('maxHp * 0.06'));
