@@ -73,7 +73,7 @@ listed under Order of work.
 | Foot-slide | Done: one clip-rate table, every unit's rate is its speed over its clip's stride |
 | Villager work | Done: a zone runs at full rate only while one of its workers stands at it |
 | Events beyond four | Done: seven events, each with a choice that costs something |
-| Repo weight | 93 MB. The GLB packing is in place but both files ship, because deleting the glTF broke every client holding the previous build. The glTF copy can go once clients have cycled — not before |
+| Repo weight | 100 MB of assets. The GLB packing is in place but both files ship, because deleting the glTF broke every client holding the previous build. The glTF copy can go once clients have cycled — not before |
 | Beast lairs | Done: three nests, one per act, each adding to the night until the hero clears it |
 
 ## 4. Order of work
@@ -81,7 +81,7 @@ listed under Order of work.
 | Step | Item | Why here |
 |---|---|---|
 | 1 | The hero's colour | The report was a pink hero; the three classes render in their own texture here, so it needs the class and the moment it happens |
-| 2 | Split `sim.js` | 1552 of 5813 lines; the flow field came out as the first cut, the economy helpers are the next |
+| 2 | Split `sim.js` | 1538 of 5877 lines; the flow field, the economy arithmetic and the night's budget have come out, the rest of the simulation's helpers are next |
 | 3 | Draco, if the weight ever matters again | The last lever: the meshes themselves, at the cost of a decoder in the vendor tree |
 
 ## 5. Constraints

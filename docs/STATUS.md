@@ -630,6 +630,8 @@ Last updated: 3 December 2026.
 | 464 | Audit finding, fixed: the campaign store was trusted as read — a value written by an older build, or half-written, gave a campaign with no `completed` array and the mission picker threw on `campaign.completed.includes`. The shape is checked now and a bad store falls back to a fresh campaign | Done | `play/src/missions.js` | pushed |
 | 465 | Three checks: a malformed campaign store falls back, unparseable storage falls back, a good store is kept | Done | `tools/headless-checks.mjs` | pushed |
 
+| 466 | Session save: `docs/HANDOFF.md` refreshed to 2 January 2027 — the three new modules in the file list, five new traps, the sandbox limits now that Chromium and the browser suite run here, and the next three items. Asset size corrected to 100 MB (93 models, 7.2 audio) in the handoff and the backlog; line counts to 1538 of 5877 in the backlog and the audit | Done | `docs/HANDOFF.md`, `docs/BACKLOG.md`, `docs/AUDIT.md` | pushed |
+
 ## Open
 
 | Item | State | Blocking what |

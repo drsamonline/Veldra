@@ -105,6 +105,6 @@ Verified: one `fetch` in the whole source, for `assets/audio/*.ogg`. No `XMLHttp
 
 | Priority | Item |
 |---|---|
-| 1 | `sim.js` is 1534 lines of 5849 — a split is a refactor, not a fix |
+| 1 | `sim.js` is 1538 lines of 5877 — a split is a refactor, not a fix |
 | 2 | Draco, if the weight ever matters again |
 | 3 | Nothing else is open: every finding above is closed or reported. All 80 audio files are loaded and played |

@@ -1,6 +1,6 @@
 # Handoff
 
-State of Veldra at the current head, 21 December 2026. Written to be read at the
+State of Veldra at the current head, 2 January 2027. Written to be read at the
 start of a fresh session.
 
 ## Where the work lives
@@ -19,7 +19,7 @@ start of a fresh session.
 |---|---|
 | Head | see `git log -1` |
 | Build stamp | `BUILD` in `play/src/main.js`, shown bottom left in game; `package.json` carries the same number |
-| Checks | 295 — 144 in the browser suite, 151 headless. The headless suite was run at this head; the browser suite is run by CI |
+| Checks | 295 — 144 in the browser suite, 151 headless. Both suites run in the sandbox at this head; CI runs them too |
 | Workflows | three, all green |
 | Zones | 18, every model in use |
 | Resources | 5 — wood, stone, food, gold, iron |
@@ -27,7 +27,7 @@ start of a fresh session.
 | Campaign | 15 missions, 4 acts |
 | Music | 5 tracks by mood |
 | Audio library | 80 files, 7.2 MB, Ogg Vorbis |
-| Assets | 93 MB; the 60 MB gate is relaxed by decision |
+| Assets | 100 MB — 93 MB models, 7.2 MB audio; the 60 MB gate is relaxed by decision |
 | Difficulty | Three tiers — easy, normal, hard |
 | Campaign playthrough | 15 of 15 at Easy, Normal and Hard |
 | Lairs | Three nests, opened one per act |
@@ -45,7 +45,10 @@ start of a fresh session.
 | `play/src/world.js` — `nodesNear`, `hideNode` | the finite trees and rocks |
 | `play/src/hero.js` | classes, exploration sites |
 | `play/src/main.js` | CONTROLS, HUD, campaign, saves |
-| `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses |
+| `play/src/anim.js` | animator, KayKit clip aliases, rig bind poses, `rigKind` |
+| `play/src/flow.js` | the flow field: a breadth-first distance from the town centre |
+| `play/src/economy.js` | prestige and the output multiplier, pure functions of the building list |
+| `play/src/horde.js` | the night's budget, shared by the dusk promise and the wave |
 | `tools/test.mjs` | 144 browser checks |
 | `tools/headless-checks.mjs` | 151 simulation checks, no browser |
 | `tools/missions.mjs` | Scripted player that plays the campaign |
@@ -87,18 +90,27 @@ start of a fresh session.
 | Deleting an asset a deployed client still asks for | Packing the models into GLB deleted the glTF files, and every browser holding the previous build lost every model. Both ship now |
 | Assuming an art kit has hair | No model in this kit does; the base character is a bald skull with brows. Every human was bald until a cap was cut from the head geometry |
 | Chromium left behind by a killed run | Nine of them took the pod's load average to 18 and every command began to time out |
+| A bone name with a dot in it | three.js strips the dot from a glTF node name, so `handslot.l` arrives as `handslotl`; a rig test that compares the dotted name never matches and the character plays no clip |
+| A one-shot clip read by its raw name | `once('Death01')` skipped the rig's own clip table, so a death on a KayKit rig bound nothing |
+| A breadth-first search started on a blocked cell | The flow field began on the town centre's own blocked cell, could not leave it, and every enemy walked straight at the centre |
+| A save replayed before the scalars | Zones replayed before population, day and age are set are refused by their unlock rule, and the building is gone on reload |
+| A promise computed apart from the wave | The dusk count left the beast nests out while the wave spent them |
 
 ## Sandbox limits
 
 | Limit | Effect |
 |---|---|
-| Software GL at about one frame a second | Booting the game and rendering a frame exceeds the pod's memory and time |
-| 1.6 GB memory, 300 s per command | A game boot plus screenshot does not fit |
-| Screen verification | Happens on the user's machine, not here |
-| Simulation | Runs headless in Node in about a second; the campaign, economy and difficulty are all playable without a browser |
+| Software GL at a few frames a second | The browser suite runs, about two minutes; live play advances slowly, so sim steps are driven by hand |
+| Chromium and `npm ci` | Available in the sandbox; `node tools/test.mjs` passes here as it does in CI |
+| Screenshots | `page.screenshot` works; the hero and the villagers were checked on screen this way |
+| Simulation | Runs headless in Node in about two seconds; the campaign, economy and difficulty are all playable without a browser |
 
 ## Next
 
-`docs/BACKLOG.md` holds the ranked list. Appearance and the three balance items the
-playthrough raised are closed. What is left is repo weight against the release gate, and one
-animation clamp.
+`docs/BACKLOG.md` holds the ranked list.
+
+| Order | Item | Note |
+|---|---|---|
+| 1 | The hero's colour | A report of a pink hero; the three classes render in their own texture here, so it needs the class and the moment. The build stamp bottom right carries the build and the seed |
+| 2 | Split `sim.js` | 1538 lines; the flow field, the economy arithmetic and the night's budget have come out |
+| 3 | Draco | The last lever on repo weight, only if the weight matters again |
